@@ -2046,6 +2046,12 @@
       }
 
       function speakKo(text, rate = 0.9) {
+        if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+          try {
+            window.AndroidTTS.speak(String(text), Number(rate) || 0.9);
+            return;
+          } catch (e) {}
+        }
         if (!('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();

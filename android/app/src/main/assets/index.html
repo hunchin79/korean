@@ -1,0 +1,3710 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ef4444" />
+  <title>포켓몬 &amp; 터닝메카드 한글 에너지 게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #fef3c7;
+      --bg-bottom: #e0f2fe;
+      --card-bg: #ffffff;
+      --primary-red: #ef4444;
+      --primary-red-dark: #b91c1c;
+      --primary-blue: #2563eb;
+      --primary-blue-dark: #1d4ed8;
+      --primary-yellow: #facc15;
+      --primary-yellow-dark: #ca8a04;
+      --primary-green: #22c55e;
+      --primary-green-dark: #15803d;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border-soft: #e2e8f0;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Jua', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(170deg, var(--bg-top) 0%, #fffbeb 42%, var(--bg-bottom) 100%);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 14px 16px;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* Header & Top Controls */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.15;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid #93c5fd;
+      white-space: nowrap;
+    }
+
+    .parent-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.9);
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      transition: transform 0.1s;
+    }
+
+    .parent-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Pokeball Energy Gauge */
+    .energy-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      border: 2px solid #fee2e2;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .energy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .energy-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .pokeball-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      transition: transform 0.4s ease;
+    }
+
+    .pokeball-icon.spin {
+      animation: pokeballBounce 0.65s ease;
+    }
+
+    @keyframes pokeballBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.28) rotate(-22deg); }
+      65% { transform: scale(1.2) rotate(22deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .energy-time {
+      color: var(--primary-red);
+      font-size: 1.06rem;
+    }
+
+    .energy-queue-info {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      background: #f8fafc;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .gauge-track {
+      position: relative;
+      height: 18px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #cbd5e1;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f97316 55%, #facc15 100%);
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .gauge-fill::after {
+      content: '';
+      position: absolute;
+      inset: 2px 6px auto 6px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .goal-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 6px 16px rgba(249, 115, 22, 0.35);
+      animation: bannerPulse 2s infinite ease-in-out;
+    }
+
+    .goal-banner.visible {
+      display: flex;
+    }
+
+    @keyframes bannerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.018); }
+    }
+
+    /* Main Question Card */
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 26px;
+      padding: 12px 14px 14px;
+      box-shadow: var(--shadow-card);
+      border: 3px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      position: relative;
+    }
+
+    .card-meta-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-pokemon {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-mecard {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-etc {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge-stage {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .badge-box {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .badge-box.due {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fdba74;
+    }
+
+    /* Missing image parent hint banner */
+    .missing-name-banner {
+      width: 100%;
+      background: #fff7ed;
+      border: 2px dashed #fb923c;
+      border-radius: 14px;
+      padding: 6px 10px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: #9a3412;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .missing-name-banner strong {
+      color: #dc2626;
+      font-size: 0.98rem;
+      background: #fef2f2;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    /* Character Visual Frame */
+    .image-stage {
+      width: 100%;
+      min-height: 175px;
+      max-height: 215px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e2e8f0 100%);
+      border: 2px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .image-stage img.char-img {
+      max-width: 100%;
+      max-height: 176px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.16));
+      transition: transform 0.25s ease;
+    }
+
+    .image-stage.pop img.char-img {
+      transform: scale(1.08);
+    }
+
+    .fallback-illustration {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .fallback-illustration svg {
+      width: 120px;
+      height: 120px;
+      filter: drop-shadow(0 5px 8px rgba(15, 23, 42, 0.15));
+    }
+
+    .image-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .img-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .img-action-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .img-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .img-action-btn.primary {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .img-action-btn.danger {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    /* Word Tiles + Listen Button */
+    .word-prompt-area {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .word-tiles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-tile {
+      min-width: 54px;
+      height: 60px;
+      padding: 0 10px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    .char-tile.blank {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #ca8a04;
+      box-shadow: 0 4px 0 #eab308;
+      animation: blankPulse 1.6s infinite ease-in-out;
+    }
+
+    .char-tile.blank.solved {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #15803d;
+      box-shadow: 0 4px 0 #16a34a;
+      animation: none;
+      transform: scale(1.08);
+    }
+
+    @keyframes blankPulse {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+
+    .listen-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 5px 0 #0369a1, 0 8px 16px rgba(2, 132, 199, 0.25);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .listen-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #0369a1;
+    }
+
+    .feedback-msg {
+      min-height: 26px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: center;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .feedback-msg.success {
+      color: #15803d;
+    }
+
+    .feedback-msg.retry {
+      color: #c2410c;
+    }
+
+    /* Answer Choices Grid */
+    .choices-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .choice-btn {
+      height: 82px;
+      border-radius: 22px;
+      border: 3px solid #bfdbfe;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 2.45rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #93c5fd, 0 8px 15px rgba(37, 99, 235, 0.1);
+      transition: transform 0.1s, box-shadow 0.1s, background 0.15s, border-color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #93c5fd;
+    }
+
+    .choice-btn.correct {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 5px 0 #15803d;
+      animation: choicePop 0.4s ease;
+    }
+
+    .choice-btn.wrong {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+      box-shadow: 0 3px 0 #fed7aa;
+      opacity: 0.6;
+      animation: choiceShake 0.36s ease;
+    }
+
+    @keyframes choicePop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes choiceShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Floating Energy Gain */
+    .floating-reward {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-size: 1.45rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(22, 163, 74, 0.45);
+      pointer-events: none;
+      z-index: 90;
+      animation: floatUpReward 1.15s ease forwards;
+    }
+
+    @keyframes floatUpReward {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -75%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -115%) scale(0.95); }
+    }
+
+    /* Done / Empty Queue State */
+    .done-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 24px 16px;
+      background: #ffffff;
+      border-radius: 26px;
+      box-shadow: var(--shadow-card);
+      flex: 1;
+    }
+
+    .done-screen.visible {
+      display: flex;
+    }
+
+    .big-action-btn {
+      width: 100%;
+      max-width: 300px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .big-action-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #15803d;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #0f172a;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .small-btn.blue {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .small-btn.red {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .small-btn.green {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .leitner-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .leitner-stat {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .leitner-stat .num {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .leitner-stat .lbl {
+      font-size: 0.68rem;
+      color: #64748b;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: #ffffff;
+    }
+
+    .char-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .char-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    .char-list-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .char-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .char-list-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .char-list-name {
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .char-list-sub {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    /* Celebration Modal & Confetti */
+    .celebration-box {
+      background: linear-gradient(160deg, #fffbeb 0%, #ffffff 55%, #fef2f2 100%);
+      border-radius: 28px;
+      padding: 26px 20px;
+      text-align: center;
+      max-width: 360px;
+      width: 100%;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+      border: 4px solid #facc15;
+      animation: choicePop 0.5s ease;
+    }
+
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confettiFall linear forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(720deg); opacity: 0.3; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 150;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Wrong Letter Writing Bar & Tracing Modal */
+    .writing-review-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+      border: 2px solid #fb923c;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.18);
+      cursor: pointer;
+    }
+
+    .writing-review-bar.visible {
+      display: flex;
+    }
+
+    .writing-review-bar:active {
+      transform: scale(0.985);
+    }
+
+    .writing-review-cta {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: none;
+      font-family: inherit;
+    }
+
+    .writing-panel {
+      max-width: 420px;
+      background: #fffbeb;
+    }
+
+    .writing-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .writing-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .writing-chip.active {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .rep-dots {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+
+    .rep-dot {
+      height: 26px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #64748b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #cbd5e1;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .rep-dot.done {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: #ffffff;
+      transform: scale(1.05);
+    }
+
+    .canvas-stage-wrap {
+      position: relative;
+      width: 276px;
+      height: 276px;
+      margin: 0 auto;
+      border-radius: 24px;
+      background: #ffffff;
+      border: 4px solid #93c5fd;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-stage-wrap.shake {
+      animation: choiceShake 0.35s ease;
+      border-color: #f97316;
+    }
+
+    .canvas-stage-wrap.success-flash {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.25);
+    }
+
+    #traceCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .writing-hint {
+      min-height: 24px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .writing-hint.warn {
+      color: #c2410c;
+    }
+
+    .writing-hint.ok {
+      color: #15803d;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Compact mobile heights */
+    @media (max-height: 700px) {
+      .image-stage {
+        min-height: 142px;
+        max-height: 168px;
+      }
+      .image-stage img.char-img {
+        max-height: 136px;
+      }
+      .fallback-illustration svg {
+        width: 96px;
+        height: 96px;
+      }
+      .choice-btn {
+        height: 68px;
+        font-size: 2.15rem;
+      }
+      .char-tile {
+        min-width: 48px;
+        height: 52px;
+        font-size: 1.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <span>⚡ 한글 에너지 게임</span>
+        <span id="stageBadge" class="stage-pill">전체</span>
+      </div>
+      <button id="parentMenuBtn" class="parent-btn" title="클릭 또는 길게 눌러 부모님 설정 열기">
+        🔒 부모님 설정
+      </button>
+    </header>
+
+    <!-- Pokeball Energy Gauge -->
+    <section class="energy-card" aria-label="포켓몬고 에너지 게이지">
+      <div class="energy-header">
+        <div class="energy-label-wrap">
+          <svg id="pokeballIcon" class="pokeball-icon" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <path d="M4,50 A46,46 0 0,1 96,50 Z" fill="#ef4444" stroke="#1e293b" stroke-width="6"/>
+            <line x1="4" y1="50" x2="96" y2="50" stroke="#1e293b" stroke-width="7"/>
+            <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
+            <circle cx="50" cy="50" r="6" fill="#e2e8f0"/>
+          </svg>
+          <span>현재 모은 게임 시간: <span id="energyText" class="energy-time">0분 / 목표 30분</span></span>
+        </div>
+        <span id="queueCountPill" class="energy-queue-info">남은 카드 0</span>
+      </div>
+      <div class="gauge-track">
+        <div id="energyGaugeFill" class="gauge-fill"></div>
+      </div>
+    </section>
+
+    <!-- 30 Min Goal Banner -->
+    <div id="goalBanner" class="goal-banner" role="status">
+      🏆 포켓몬고 30분 획득! 신나게 즐겨요! 🎉
+    </div>
+
+    <!-- Wrong Letter Finger Writing Bar -->
+    <div id="writingReviewBar" class="writing-review-bar" role="button" tabindex="0">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <span style="font-size:0.92rem;font-weight:700;color:#9a3412;">✏️ 틀린 글자 손가락 쓰기 (<span id="wrongCountBadge">0</span>개)</span>
+        <span style="font-size:0.74rem;color:#c2410c;">순서대로 10번 따라 쓰면 +1분 에너지!</span>
+      </div>
+      <span class="writing-review-cta">쓰기 복습 →</span>
+    </div>
+
+    <!-- Main Question Card -->
+    <main id="questionCard" class="question-card">
+      <div class="card-meta-row">
+        <div class="meta-badges">
+          <span id="seriesBadge" class="badge badge-pokemon">포켓몬</span>
+          <span id="cardStageBadge" class="badge badge-stage">1단계</span>
+        </div>
+        <span id="boxBadge" class="badge badge-box">신규 카드</span>
+      </div>
+
+      <!-- Shown when character has no image -->
+      <div id="missingNameBanner" class="missing-name-banner hidden">
+        이미지 없음 - 정답 이름: <strong id="missingCharName"></strong>
+      </div>
+
+      <!-- Character Image / Illustration Stage -->
+      <div id="imageStage" class="image-stage">
+        <img id="charImg" class="char-img hidden" alt="캐릭터 이미지" />
+        <div id="fallbackIllustration" class="fallback-illustration hidden"></div>
+      </div>
+
+      <!-- Parent Quick Image Controls (Upload / Paste / Replace / Delete) -->
+      <div class="image-actions-bar">
+        <button id="uploadImgBtn" class="img-action-btn primary" type="button">📷 사진 넣기</button>
+        <button id="pasteImgBtn" class="img-action-btn" type="button" title="Ctrl+V로도 붙여넣기 가능">📋 붙여넣기 (Ctrl+V)</button>
+        <button id="deleteImgBtn" class="img-action-btn danger hidden" type="button">🗑️ 삭제</button>
+      </div>
+
+      <!-- Word Blanks & Listen Button -->
+      <div class="word-prompt-area">
+        <div id="wordTiles" class="word-tiles" aria-label="빈칸 단어"></div>
+        <button id="listenBtn" class="listen-btn" type="button">
+          🔊 소리 듣기
+        </button>
+        <div id="feedbackMsg" class="feedback-msg">빈칸에 들어갈 글자를 눌러보세요!</div>
+      </div>
+
+      <!-- 4 Large Choice Buttons -->
+      <div id="choicesGrid" class="choices-grid"></div>
+    </main>
+
+    <!-- Completed Today Screen -->
+    <section id="doneScreen" class="done-screen">
+      <div style="font-size: 3.4rem;">🎉</div>
+      <h2 style="margin: 0; font-size: 1.5rem; color: #0f172a;">오늘의 카드를 모두 풀었어요!</h2>
+      <p id="doneSummaryText" style="margin: 0; color: #475569; font-size: 1rem; line-height: 1.5;">
+        복습 카드와 새로운 단어를 멋지게 다 맞췄어요!
+      </p>
+      <button id="moreCardsBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 5px 0 #0369a1;" type="button">➕ 10개 더 풀기!</button>
+      <button id="doneWriteReviewBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 5px 0 #c2410c;" type="button">✏️ 틀린 글자 10번 쓰기 (+1분)</button>
+      <button id="freePracticeBtn" class="big-action-btn" type="button">🔁 재미로 한 번 더 연습하기</button>
+    </section>
+  </div>
+
+  <!-- Hidden file input for gallery / file selection -->
+  <input id="hiddenFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Parent Lock Modal -->
+  <div id="lockModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width: 340px;">
+      <div class="modal-header">
+        <h2>🔒 부모님 확인</h2>
+        <button id="closeLockBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="lockQuestion" style="margin: 0; font-size: 1.05rem; font-weight: 700; text-align: center;"></p>
+        <input id="lockAnswerInput" class="text-input" type="number" inputmode="numeric" placeholder="정답 숫자 입력" />
+        <button id="unlockSubmitBtn" class="small-btn blue" style="padding: 11px; font-size: 0.95rem;" type="button">확인</button>
+        <p style="margin: 0; font-size: 0.75rem; color: #64748b; text-align: center;">
+          팁: '부모님 설정' 버튼을 1.2초 길게 누르면 바로 열려요.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Settings Modal -->
+  <div id="parentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>🛠️ 부모님 설정 &amp; 학습 현황</h2>
+        <button id="closeParentBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Difficulty Filter -->
+        <div class="section-box">
+          <h3 class="section-title">1. 학습 단계 선택</h3>
+          <div class="segmented-group" id="stageFilterGroup">
+            <button type="button" class="seg-btn" data-stage="1">1단계만<br><small>(받침 없음)</small></button>
+            <button type="button" class="seg-btn" data-stage="2">2단계만<br><small>(받침 포함)</small></button>
+            <button type="button" class="seg-btn" data-stage="all">전체<br><small>(1+2단계)</small></button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+            <span style="font-size:0.84rem;font-weight:700;">하루 목표 개수 (모음 순서: ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)</span>
+            <select id="dailyLimitSelect" class="select-input" style="width:auto;padding:6px 10px;">
+              <option value="5">5개</option>
+              <option value="10">10개 (추천)</option>
+              <option value="15">15개</option>
+              <option value="20">20개</option>
+              <option value="0">전체</option>
+            </select>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
+            <input id="autoSpeakToggle" type="checkbox" />
+            새 문제가 나올 때 자동으로 소리 읽어주기
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
+            <input id="autoOpenWriteToggle" type="checkbox" />
+            틀리면 바로 손가락 따라쓰기 창 열기
+          </label>
+        </div>
+
+        <!-- Energy Management -->
+        <div class="section-box">
+          <h3 class="section-title">
+            <span>2. 포켓몬고 에너지 관리</span>
+            <span id="parentEnergyReadout" style="color: #ef4444;">0분 / 30분</span>
+          </h3>
+          <div class="btn-row">
+            <button type="button" class="small-btn" data-energy-delta="-5">-5분 차감</button>
+            <button type="button" class="small-btn" data-energy-delta="-10">-10분 차감</button>
+            <button type="button" class="small-btn" data-energy-delta="-30">-30분 사용</button>
+            <button type="button" class="small-btn red" id="resetEnergyBtn">0분 리셋</button>
+          </div>
+        </div>
+
+        <!-- Leitner Box Overview -->
+        <div class="section-box">
+          <h3 class="section-title">
+            <span>3. 라이트너 박스 현황</span>
+            <span id="dueTodayCountText" style="font-size: 0.78rem; color: #ea580c;"></span>
+          </h3>
+          <div class="leitner-grid" id="leitnerGrid"></div>
+        </div>
+
+        <!-- Add Custom Word -->
+        <div class="section-box">
+          <h3 class="section-title">4. 새 단어 직접 추가</h3>
+          <div class="form-grid">
+            <div class="form-row">
+              <input id="newWordName" class="text-input" type="text" placeholder="캐릭터 이름 (예: 메가리자몽)" maxlength="12" />
+            </div>
+            <div class="form-row">
+              <select id="newWordSeries" class="select-input">
+                <option value="포켓몬">포켓몬</option>
+                <option value="터닝메카드">터닝메카드</option>
+                <option value="기타">기타 캐릭터</option>
+              </select>
+              <select id="newWordStage" class="select-input">
+                <option value="1">1단계 (받침 없음)</option>
+                <option value="2">2단계 (받침 포함)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <input id="newWordPokeId" class="text-input" type="number" placeholder="포켓몬 도감번호 (선택)" min="1" max="1025" />
+              <button id="addNewWordBtn" type="button" class="small-btn green" style="white-space: nowrap;">+ 단어 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Character & Image Manager -->
+        <div class="section-box">
+          <h3 class="section-title">
+            <span>5. 캐릭터 이미지 &amp; 카드 관리</span>
+            <span id="totalCharCountText" style="font-size: 0.76rem; color: #64748b;"></span>
+          </h3>
+          <input id="charSearchInput" class="text-input" type="text" placeholder="이름 검색 (예: 에반, 지우, 피카츄)" />
+          <div id="charManagerList" class="char-list"></div>
+        </div>
+
+        <!-- Reset Controls -->
+        <div class="section-box">
+          <h3 class="section-title">6. 초기화</h3>
+          <div class="btn-row">
+            <button id="resetProgressBtn" type="button" class="small-btn red">학습 기록만 초기화</button>
+            <button id="resetAllBtn" type="button" class="small-btn red">전체 초기화 (이미지 포함)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30 Min Celebration Modal -->
+  <div id="celebrationModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="celebration-box">
+      <div style="font-size: 3.6rem;">🎉⚡🏆</div>
+      <h2 style="margin: 8px 0 6px; font-size: 1.75rem; color: #b91c1c;">포켓몬고 30분 획득!</h2>
+      <p style="margin: 0 0 18px; font-size: 1.02rem; color: #334155; line-height: 1.5;">
+        우와! 정말 대단해요!<br />열심히 한글을 읽어서 에너지를 가득 채웠어요!
+      </p>
+      <button id="closeCelebrationBtn" class="big-action-btn" type="button">계속 놀기 / 확인</button>
+    </div>
+  </div>
+
+  <!-- Wrong Letter Finger Writing Modal (Strict Stroke Order x 10) -->
+  <div id="writingModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel writing-panel">
+      <div class="modal-header" style="background: #ffedd5; border-color: #fed7aa;">
+        <h2>✏️ 순서대로 10번 따라 쓰기 (+1분)</h2>
+        <button id="closeWritingBtn" class="close-btn" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="gap: 11px; align-items: center;">
+        <div id="writingChips" class="writing-chips"></div>
+        <div style="text-align: center;">
+          <div style="font-size: 0.84rem; color: #64748b;" id="writingWordContext"></div>
+          <div style="font-size: 1.08rem; font-weight: 900; color: #0f172a;">
+            글자: <span id="writingTargetLetter" style="color: #ea580c; font-size: 1.35rem;"></span>
+            · <span id="writingRepLabel">0 / 10번</span>
+          </div>
+        </div>
+        <div id="repDots" class="rep-dots"></div>
+        <div id="canvasStageWrap" class="canvas-stage-wrap">
+          <canvas id="traceCanvas" width="300" height="300"></canvas>
+        </div>
+        <div id="writingHint" class="writing-hint">1번 파란 동그라미부터 순서대로 그려보세요!</div>
+        <div class="btn-row" style="justify-content: center; width: 100%;">
+          <button id="writingSpeakBtn" type="button" class="small-btn blue">🔊 글자 듣기</button>
+          <button id="writingResetRepBtn" type="button" class="small-btn">🔄 이번 글자 다시</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="confettiLayer" class="confetti-layer"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================
+      // 1. Built-in Character Database (Exact User Specification)
+      // =========================================================
+      const BUILTIN_CHARACTERS = [
+        // 1단계 - 포켓몬 (받침 없음)
+        { name: '피카츄', series: '포켓몬', stage: 1, pokeId: 25 },
+        { name: '라이츄', series: '포켓몬', stage: 1, pokeId: 26 },
+        { name: '꼬부기', series: '포켓몬', stage: 1, pokeId: 7 },
+        { name: '이브이', series: '포켓몬', stage: 1, pokeId: 133 },
+        { name: '치코리타', series: '포켓몬', stage: 1, pokeId: 152 },
+        { name: '리아코', series: '포켓몬', stage: 1, pokeId: 158 },
+        { name: '토게피', series: '포켓몬', stage: 1, pokeId: 175 },
+        { name: '뮤', series: '포켓몬', stage: 1, pokeId: 151 },
+        { name: '뮤츠', series: '포켓몬', stage: 1, pokeId: 150 },
+        { name: '지우', series: '포켓몬', stage: 1, pokeId: null },
+        { name: '갸라도스', series: '포켓몬', stage: 1, pokeId: 130 },
+        { name: '디그다', series: '포켓몬', stage: 1, pokeId: 50 },
+        { name: '포니타', series: '포켓몬', stage: 1, pokeId: 77 },
+        { name: '두두', series: '포켓몬', stage: 1, pokeId: 84 },
+        { name: '쥬쥬', series: '포켓몬', stage: 1, pokeId: 86 },
+        { name: '슬리프', series: '포켓몬', stage: 1, pokeId: 96 },
+        { name: '시드라', series: '포켓몬', stage: 1, pokeId: 117 },
+        { name: '아쿠스타', series: '포켓몬', stage: 1, pokeId: 121 },
+        { name: '마그마', series: '포켓몬', stage: 1, pokeId: 126 },
+        { name: '샤미드', series: '포켓몬', stage: 1, pokeId: 134 },
+        { name: '부스터', series: '포켓몬', stage: 1, pokeId: 136 },
+
+        // 1단계 - 터닝메카드
+        { name: '테로', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '미리내', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '슈마', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '알타', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '독꼬리', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '베노사', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '코카트', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '크로키', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '우르스', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '만타리', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '이소벨', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '다비', series: '터닝메카드', stage: 1, pokeId: null },
+        { name: '다나', series: '터닝메카드', stage: 1, pokeId: null },
+
+        // 2단계 - 포켓몬 (받침 포함)
+        { name: '파이리', series: '포켓몬', stage: 2, pokeId: 4 },
+        { name: '리자드', series: '포켓몬', stage: 2, pokeId: 5 },
+        { name: '리자몽', series: '포켓몬', stage: 2, pokeId: 6 },
+        { name: '이상해씨', series: '포켓몬', stage: 2, pokeId: 1 },
+        { name: '거북왕', series: '포켓몬', stage: 2, pokeId: 9 },
+        { name: '버터플', series: '포켓몬', stage: 2, pokeId: 12 },
+        { name: '피죤투', series: '포켓몬', stage: 2, pokeId: 18 },
+        { name: '고라파덕', series: '포켓몬', stage: 2, pokeId: 54 },
+        { name: '윈디', series: '포켓몬', stage: 2, pokeId: 59 },
+        { name: '팬텀', series: '포켓몬', stage: 2, pokeId: 94 },
+        { name: '롱스톤', series: '포켓몬', stage: 2, pokeId: 95 },
+        { name: '잠만보', series: '포켓몬', stage: 2, pokeId: 143 },
+        { name: '망나뇽', series: '포켓몬', stage: 2, pokeId: 149 },
+        { name: '블래키', series: '포켓몬', stage: 2, pokeId: 197 },
+        { name: '루카리오', series: '포켓몬', stage: 2, pokeId: 448 },
+        { name: '개굴닌자', series: '포켓몬', stage: 2, pokeId: 658 },
+
+        // 2단계 - 터닝메카드
+        { name: '에반', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '타나토스', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '피닉스', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '무간', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '게리온', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '타돌', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '바벨', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '파이온', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '킹죠스', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '옥타', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '센뿔', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '그리폰', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '스핑크스', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '윙라이온', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '카이온', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '디스크캐논', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '나찬', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '리안', series: '터닝메카드', stage: 2, pokeId: null },
+        { name: '반다인', series: '터닝메카드', stage: 2, pokeId: null },
+      ];
+
+      const STORAGE_KEY = 'poke_mecard_hangul_v1';
+      const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
+      const IDB_NAME = 'poke_mecard_images_db';
+      const IDB_STORE = 'images';
+      const GOAL_MINUTES = 30;
+      const LEITNER_INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 15 };
+
+      // =========================================================
+      // 2. Date & Hangul Utilities
+      // =========================================================
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysStr(dateStr, days) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      const CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const JUNG = ['ㅏ','ㅐ','ㅑ','ㅒ','ㅓ','ㅔ','ㅕ','ㅖ','ㅗ','ㅘ','ㅙ','ㅚ','ㅛ','ㅜ','ㅝ','ㅞ','ㅟ','ㅠ','ㅡ','ㅢ','ㅣ'];
+      const JONG = ['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+      const COMMON_CHO = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+      const COMMON_JUNG = ['ㅏ','ㅓ','ㅗ','ㅜ','ㅡ','ㅣ','ㅐ','ㅔ','ㅑ','ㅕ','ㅛ','ㅠ'];
+      const COMMON_JONG = ['', 'ㄱ', 'ㄴ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅇ'];
+      const VOWEL_LEVEL_ORDER = ['ㅏ','ㅑ','ㅓ','ㅕ','ㅗ','ㅛ','ㅜ','ㅠ','ㅡ','ㅣ'];
+
+      function getSyllableDifficulty(ch) {
+        const parts = decomposeSyllable(ch);
+        if (!parts) return { hasJong: 0, vowelRank: 99, choRank: 99 };
+        const vIdx = VOWEL_LEVEL_ORDER.indexOf(parts.jung);
+        const vowelRank = vIdx >= 0 ? vIdx : 10 + JUNG.indexOf(parts.jung);
+        const choIdx = COMMON_CHO.indexOf(parts.cho);
+        return {
+          hasJong: parts.jong ? 1 : 0,
+          vowelRank,
+          choRank: choIdx >= 0 ? choIdx : 20 + CHO.indexOf(parts.cho),
+        };
+      }
+
+      function getWordOrderedBlankIndices(name) {
+        const chars = [...name];
+        return chars
+          .map((ch, idx) => ({ idx, diff: getSyllableDifficulty(ch) }))
+          .sort((a, b) =>
+            (a.diff.hasJong - b.diff.hasJong) ||
+            (a.diff.vowelRank - b.diff.vowelRank) ||
+            (a.diff.choRank - b.diff.choRank) ||
+            (a.idx - b.idx)
+          )
+          .map((x) => x.idx);
+      }
+
+      function getWordDifficultyScore(char) {
+        const chars = [...char.name];
+        const diffs = chars.map(getSyllableDifficulty);
+        let minDiff = diffs[0];
+        let maxVowelRank = 0;
+        for (const d of diffs) {
+          if (d.vowelRank > maxVowelRank) maxVowelRank = d.vowelRank;
+          if (
+            d.hasJong < minDiff.hasJong ||
+            (d.hasJong === minDiff.hasJong && (d.vowelRank < minDiff.vowelRank || (d.vowelRank === minDiff.vowelRank && d.choRank < minDiff.choRank)))
+          ) {
+            minDiff = d;
+          }
+        }
+        return {
+          stage: char.stage,
+          minHasJong: minDiff.hasJong,
+          minVowelRank: minDiff.vowelRank,
+          maxVowelRank,
+          minChoRank: minDiff.choRank,
+        };
+      }
+
+      function compareWordDifficulty(a, b) {
+        const sa = getWordDifficultyScore(a);
+        const sb = getWordDifficultyScore(b);
+        return (
+          (sa.stage - sb.stage) ||
+          (sa.minHasJong - sb.minHasJong) ||
+          (sa.minVowelRank - sb.minVowelRank) ||
+          (sa.maxVowelRank - sb.maxVowelRank) ||
+          (sa.minChoRank - sb.minChoRank)
+        );
+      }
+
+      function decomposeSyllable(ch) {
+        const code = ch.charCodeAt(0) - 0xAC00;
+        if (code < 0 || code > 11171) return null;
+        const choIdx = Math.floor(code / 588);
+        const jungIdx = Math.floor((code % 588) / 28);
+        const jongIdx = code % 28;
+        return {
+          cho: CHO[choIdx],
+          jung: JUNG[jungIdx],
+          jong: JONG[jongIdx],
+        };
+      }
+
+      function composeSyllable(cho, jung, jong = '') {
+        const ci = CHO.indexOf(cho);
+        const ji = JUNG.indexOf(jung);
+        const ki = JONG.indexOf(jong);
+        if (ci < 0 || ji < 0 || ki < 0) return null;
+        return String.fromCharCode(0xAC00 + ci * 588 + ji * 28 + ki);
+      }
+
+      function generateChoices(targetChar, allCharsPool) {
+        const set = new Set([targetChar]);
+        const parts = decomposeSyllable(targetChar);
+
+        if (parts) {
+          // 1. Prioritize same-vowel consonants first (e.g., 가, 나, 다, 라...)
+          const sameVowel = [];
+          const isCommonJong = COMMON_JONG.includes(parts.jong);
+          if (isCommonJong) {
+            for (const c of COMMON_CHO) {
+              const s = composeSyllable(c, parts.jung, parts.jong);
+              if (s && s !== targetChar) sameVowel.push(s);
+            }
+          }
+          shuffleArray(sameVowel);
+          for (const c of sameVowel) {
+            if (set.size >= 4) break;
+            set.add(c);
+          }
+
+          // 2. Same-consonant vowels in VOWEL_LEVEL_ORDER if more needed
+          if (set.size < 4 && isCommonJong) {
+            const sameCons = [];
+            for (const j of VOWEL_LEVEL_ORDER) {
+              const s = composeSyllable(parts.cho, j, parts.jong);
+              if (s && s !== targetChar) sameCons.push(s);
+            }
+            shuffleArray(sameCons);
+            for (const c of sameCons) {
+              if (set.size >= 4) break;
+              set.add(c);
+            }
+          }
+        }
+
+        // 3. Real syllables from existing character names
+        const poolCopy = shuffleArray([...allCharsPool]);
+        for (const ch of poolCopy) {
+          if (set.size >= 4) break;
+          if (/^[가-힣]$/.test(ch)) set.add(ch);
+        }
+
+        // 4. Fallback common syllables (가나다라마바사...)
+        const fallback = ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하'];
+        for (const ch of fallback) {
+          if (set.size >= 4) break;
+          set.add(ch);
+        }
+
+        return shuffleArray([...set]);
+      }
+
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // =========================================================
+      // 3. Hybrid Image Store (localStorage + IndexedDB Fallback)
+      // =========================================================
+      const ImageStore = {
+        cache: new Map(),
+        db: null,
+
+        async init() {
+          // Load from localStorage first
+          try {
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith(IMG_LS_PREFIX)) {
+                const name = k.slice(IMG_LS_PREFIX.length);
+                const val = localStorage.getItem(k);
+                if (val) this.cache.set(name, val);
+              }
+            }
+          } catch (e) {
+            console.warn('localStorage read warning:', e);
+          }
+
+          // Open IndexedDB and load fallback entries
+          try {
+            this.db = await this._openDB();
+            const entries = await this._getAllIDB();
+            for (const { name, dataUrl } of entries) {
+              if (name && dataUrl && !this.cache.has(name)) {
+                this.cache.set(name, dataUrl);
+              }
+            }
+          } catch (e) {
+            console.warn('IndexedDB unavailable:', e);
+          }
+        },
+
+        get(name) {
+          return this.cache.get(name) || null;
+        },
+
+        has(name) {
+          return this.cache.has(name);
+        },
+
+        async save(name, dataUrl) {
+          this.cache.set(name, dataUrl);
+          // Try localStorage first
+          try {
+            localStorage.setItem(IMG_LS_PREFIX + name, dataUrl);
+            // If previously in IDB, remove duplicate to keep clean
+            if (this.db) await this._deleteIDB(name).catch(() => {});
+            return 'localStorage';
+          } catch (err) {
+            // QuotaExceededError or localStorage failure -> fallback to IndexedDB
+            try {
+              localStorage.removeItem(IMG_LS_PREFIX + name);
+            } catch (_) {}
+            if (!this.db) {
+              this.db = await this._openDB();
+            }
+            await this._putIDB(name, dataUrl);
+            return 'indexedDB';
+          }
+        },
+
+        async remove(name) {
+          this.cache.delete(name);
+          try {
+            localStorage.removeItem(IMG_LS_PREFIX + name);
+          } catch (_) {}
+          if (this.db) {
+            await this._deleteIDB(name).catch(() => {});
+          }
+        },
+
+        async clearAll() {
+          this.cache.clear();
+          try {
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith(IMG_LS_PREFIX)) keysToRemove.push(k);
+            }
+            keysToRemove.forEach((k) => localStorage.removeItem(k));
+          } catch (_) {}
+          if (this.db) {
+            await new Promise((resolve) => {
+              const tx = this.db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).clear();
+              tx.oncomplete = resolve;
+              tx.onerror = resolve;
+            });
+          }
+        },
+
+        _openDB() {
+          return new Promise((resolve, reject) => {
+            if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'name' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        _getAllIDB() {
+          return new Promise((resolve, reject) => {
+            if (!this.db) return resolve([]);
+            const tx = this.db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        _putIDB(name, dataUrl) {
+          return new Promise((resolve, reject) => {
+            const tx = this.db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put({ name, dataUrl });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+
+        _deleteIDB(name) {
+          return new Promise((resolve, reject) => {
+            const tx = this.db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(name);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+      };
+
+      // Compress & resize user-uploaded or pasted image for fast mobile storage
+      function compressImageBlob(blob, maxSize = 480) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('파일 읽기 실패'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('이미지 로드 실패'));
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxSize || height > maxSize) {
+                if (width >= height) {
+                  height = Math.round((height * maxSize) / width);
+                  width = maxSize;
+                } else {
+                  width = Math.round((width * maxSize) / height);
+                  height = maxSize;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.clearRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              let dataUrl = canvas.toDataURL('image/webp', 0.84);
+              if (!dataUrl.startsWith('data:image/webp')) {
+                dataUrl = canvas.toDataURL('image/png');
+              }
+              resolve(dataUrl);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // =========================================================
+      // 4. App State & Persistence
+      // =========================================================
+      const DEFAULT_STATE = {
+        energyMinutes: 0,
+        celebrated30: false,
+        settings: {
+          stageFilter: 'all', // '1' | '2' | 'all'
+          dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
+          autoSpeak: true,
+          autoOpenWrite: false,
+        },
+        cards: {}, // { [name]: { box: 1..4, nextReviewDate: string|null, correct: number, wrong: number, blankCursor: number } }
+        customWords: [], // [{ name, series, stage, pokeId }]
+        wrongLetters: [], // [{ letter, word, count }]
+        dailyQueue: null, // { date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
+      };
+
+      let appState = loadState();
+      let currentQuestion = null; // { char, blankIdx, choices, solved, pokeFailed }
+      let freePracticeMode = false;
+      let pendingUploadTargetName = null;
+      let pasteTargetName = null; // when uploading/pasting inside parent modal
+      let toastTimer = null;
+      let advanceTimer = null;
+      let feedbackSpeakTimer = null;
+      let lockExpectedAnswer = 0;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneCompat(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const rawLimit = Number(parsed.settings?.dailyLimit);
+          return {
+            energyMinutes: Number(parsed.energyMinutes) || 0,
+            celebrated30: Boolean(parsed.celebrated30),
+            settings: {
+              stageFilter: ['1', '2', 'all'].includes(parsed.settings?.stageFilter) ? parsed.settings.stageFilter : 'all',
+              dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
+              autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
+              autoOpenWrite: Boolean(parsed.settings?.autoOpenWrite),
+            },
+            cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
+            customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
+            wrongLetters: Array.isArray(parsed.wrongLetters) ? parsed.wrongLetters : [],
+            dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
+          };
+        } catch (e) {
+          return structuredCloneCompat(DEFAULT_STATE);
+        }
+      }
+
+      function structuredCloneCompat(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {
+          showToast('설정 저장 공간이 부족합니다.');
+        }
+      }
+
+      function getAllCharacters() {
+        const map = new Map();
+        for (const c of BUILTIN_CHARACTERS) map.set(c.name, c);
+        for (const c of appState.customWords) map.set(c.name, c);
+        return [...map.values()];
+      }
+
+      function getFilteredCharacters() {
+        const filter = appState.settings.stageFilter;
+        return getAllCharacters().filter((c) => {
+          if (filter === '1') return c.stage === 1;
+          if (filter === '2') return c.stage === 2;
+          return true;
+        });
+      }
+
+      function getCardState(name) {
+        if (!appState.cards[name]) {
+          appState.cards[name] = {
+            box: 1,
+            nextReviewDate: null,
+            correct: 0,
+            wrong: 0,
+          };
+        }
+        return appState.cards[name];
+      }
+
+      // =========================================================
+      // 5. Leitner Queue, Vowel Leveling & Fixed Daily Session
+      // =========================================================
+      function getRemainingQueue() {
+        const today = getTodayStr();
+        const chars = getFilteredCharacters();
+
+        const dueReview = [];
+        const newCards = [];
+
+        for (const ch of chars) {
+          const st = getCardState(ch.name);
+          if (st.nextReviewDate === null) {
+            newCards.push({ char: ch, card: st });
+          } else if (st.nextReviewDate <= today) {
+            dueReview.push({ char: ch, card: st });
+          }
+        }
+
+        // Priority 1: due reviews (lowest box -> earliest due date -> vowel progression)
+        dueReview.sort((a, b) => {
+          if (a.card.box !== b.card.box) return a.card.box - b.card.box;
+          const cmpDate = a.card.nextReviewDate.localeCompare(b.card.nextReviewDate);
+          if (cmpDate !== 0) return cmpDate;
+          return compareWordDifficulty(a.char, b.char);
+        });
+
+        // Priority 2: new cards ordered by Stage & Vowel Level (ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)
+        newCards.sort((a, b) => compareWordDifficulty(a.char, b.char));
+
+        return { dueReview, newCards, total: dueReview.length + newCards.length };
+      }
+
+      function buildDailyQueueItems(excludeNames = new Set()) {
+        const { dueReview, newCards } = getRemainingQueue();
+        const ordered = [...dueReview, ...newCards].filter((x) => !excludeNames.has(x.char.name));
+        const limit = appState.settings.dailyLimit;
+        const slice = limit > 0 ? ordered.slice(0, limit) : ordered;
+
+        return slice.map(({ char, card }) => {
+          const orderedBlanks = getWordOrderedBlankIndices(char.name);
+          const cursor = (card.blankCursor || 0) % orderedBlanks.length;
+          return {
+            name: char.name,
+            blankIdx: orderedBlanks[cursor],
+            wasWrong: false,
+          };
+        });
+      }
+
+      function ensureDailyQueue() {
+        const today = getTodayStr();
+        const dq = appState.dailyQueue;
+        const valid =
+          dq &&
+          dq.date === today &&
+          dq.stageFilter === appState.settings.stageFilter &&
+          dq.limit === appState.settings.dailyLimit &&
+          Array.isArray(dq.items);
+
+        if (!valid) {
+          appState.dailyQueue = {
+            date: today,
+            stageFilter: appState.settings.stageFilter,
+            limit: appState.settings.dailyLimit,
+            items: buildDailyQueueItems(),
+          };
+          saveState();
+        }
+        return appState.dailyQueue;
+      }
+
+      function rebuildDailyQueue() {
+        appState.dailyQueue = null;
+        ensureDailyQueue();
+      }
+
+      function appendMoreToDailyQueue() {
+        const dq = ensureDailyQueue();
+        const existingNames = new Set(dq.items.map((it) => it.name));
+        const more = buildDailyQueueItems(existingNames);
+        if (more.length === 0) return 0;
+        dq.items.push(...more);
+        saveState();
+        return more.length;
+      }
+
+      function getActiveQueueItem() {
+        if (freePracticeMode) {
+          const chars = getFilteredCharacters();
+          if (chars.length === 0) return null;
+          const ch = chars[Math.floor(Math.random() * chars.length)];
+          const orderedBlanks = getWordOrderedBlankIndices(ch.name);
+          return {
+            char: ch,
+            blankIdx: orderedBlanks[Math.floor(Math.random() * orderedBlanks.length)],
+            wasWrong: false,
+          };
+        }
+
+        const dq = ensureDailyQueue();
+        // Drop any item whose character was deleted
+        const allMap = new Map(getAllCharacters().map((c) => [c.name, c]));
+        dq.items = dq.items.filter((it) => allMap.has(it.name));
+        if (dq.items.length === 0) return null;
+
+        const front = dq.items[0];
+        return {
+          char: allMap.get(front.name),
+          blankIdx: front.blankIdx,
+          wasWrong: Boolean(front.wasWrong),
+        };
+      }
+
+      // =========================================================
+      // 6. Web Speech TTS (Korean)
+      // =========================================================
+      let cachedKoVoice = null;
+
+      function loadKoreanVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return null;
+        cachedKoVoice =
+          voices.find((v) => v.lang === 'ko-KR' && v.localService) ||
+          voices.find((v) => v.lang.startsWith('ko')) ||
+          null;
+        return cachedKoVoice;
+      }
+
+      if ('speechSynthesis' in window) {
+        loadKoreanVoice();
+        window.speechSynthesis.onvoiceschanged = loadKoreanVoice;
+      }
+
+      function speakKo(text, rate = 0.9) {
+        if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+          try {
+            window.AndroidTTS.speak(String(text), Number(rate) || 0.9);
+            return;
+          } catch (e) {}
+        }
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = rate;
+          u.pitch = 1.08;
+          const voice = cachedKoVoice || loadKoreanVoice();
+          if (voice) u.voice = voice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          // Ignore TTS errors on restricted browsers
+        }
+      }
+
+      function speakQuestionPrompt(q) {
+        if (!q) return;
+        const len = q.char.name.length;
+        let hint = '';
+        if (len === 1) {
+          hint = `이 친구의 이름은 ${q.char.name}! 어떤 글자일까요?`;
+        } else if (q.blankIdx === 0) {
+          hint = `${q.char.name}! 첫 번째 글자는 무엇일까요?`;
+        } else if (q.blankIdx === len - 1) {
+          hint = `${q.char.name}! 마지막 글자는 무엇일까요?`;
+        } else if (len === 3 && q.blankIdx === 1) {
+          hint = `${q.char.name}! 가운데 글자는 무엇일까요?`;
+        } else {
+          hint = `${q.char.name}! ${q.blankIdx + 1}번째 글자는 무엇일까요?`;
+        }
+        speakKo(hint, 0.88);
+      }
+
+      // =========================================================
+      // 7. Fallback SVG Illustrations (Mechanimal / Trainer)
+      // =========================================================
+      function hashName(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+          h = (h * 31 + str.charCodeAt(i)) >>> 0;
+        }
+        return h;
+      }
+
+      function renderFallbackIllustration(char) {
+        const palettes = [
+          { main: '#3b82f6', accent: '#facc15', visor: '#38bdf8' },
+          { main: '#ef4444', accent: '#fde047', visor: '#fb923c' },
+          { main: '#8b5cf6', accent: '#34d399', visor: '#a78bfa' },
+          { main: '#10b981', accent: '#fbbf24', visor: '#6ee7b7' },
+          { main: '#f97316', accent: '#60a5fa', visor: '#fde047' },
+          { main: '#0ea5e9', accent: '#f472b6', visor: '#7dd3fc' },
+        ];
+        const p = palettes[hashName(char.name) % palettes.length];
+
+        if (char.name === '지우') {
+          return `
+            <svg viewBox="0 0 140 140" aria-hidden="true">
+              <circle cx="70" cy="70" r="60" fill="#dbeafe"/>
+              <!-- Cap -->
+              <path d="M36,56 C36,30 104,30 104,56 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+              <path d="M55,34 L85,34 L85,54 L55,54 Z" fill="#ffffff"/>
+              <path d="M32,56 L114,56 C114,64 102,66 70,64 C44,62 32,61 32,56 Z" fill="#dc2626" stroke="#1e293b" stroke-width="3.5"/>
+              <!-- Face -->
+              <circle cx="70" cy="80" r="26" fill="#fde68a" stroke="#1e293b" stroke-width="4"/>
+              <circle cx="60" cy="78" r="3.5" fill="#1e293b"/>
+              <circle cx="80" cy="78" r="3.5" fill="#1e293b"/>
+              <path d="M62,91 Q70,97 78,91" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Jacket collar -->
+              <path d="M44,108 L96,108 L104,126 L36,126 Z" fill="#2563eb" stroke="#1e293b" stroke-width="4"/>
+            </svg>
+          `;
+        }
+
+        // Robot / Mechanimal SVG card
+        return `
+          <svg viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="72" r="56" fill="#eef2ff"/>
+            <!-- Wings / Armor -->
+            <polygon points="18,62 42,46 44,86 16,80" fill="${p.accent}" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+            <polygon points="122,62 98,46 96,86 124,80" fill="${p.accent}" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Antenna -->
+            <line x1="70" y1="16" x2="70" y2="32" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="70" cy="14" r="6" fill="${p.accent}" stroke="#1e293b" stroke-width="3"/>
+            <!-- Robot Head -->
+            <rect x="40" y="30" width="60" height="44" rx="12" fill="${p.main}" stroke="#1e293b" stroke-width="4"/>
+            <rect x="49" y="43" width="42" height="16" rx="6" fill="#0f172a"/>
+            <circle cx="60" cy="51" r="4.5" fill="${p.visor}"/>
+            <circle cx="80" cy="51" r="4.5" fill="${p.visor}"/>
+            <!-- Body -->
+            <rect x="36" y="78" width="68" height="42" rx="12" fill="#e2e8f0" stroke="#1e293b" stroke-width="4"/>
+            <polygon points="70,84 82,98 70,112 58,98" fill="${p.main}" stroke="#1e293b" stroke-width="3"/>
+            <circle cx="70" cy="98" r="4" fill="${p.accent}"/>
+          </svg>
+        `;
+      }
+
+      // =========================================================
+      // 8. UI Rendering
+      // =========================================================
+      const els = {
+        stageBadge: document.getElementById('stageBadge'),
+        energyText: document.getElementById('energyText'),
+        energyGaugeFill: document.getElementById('energyGaugeFill'),
+        pokeballIcon: document.getElementById('pokeballIcon'),
+        queueCountPill: document.getElementById('queueCountPill'),
+        goalBanner: document.getElementById('goalBanner'),
+        writingReviewBar: document.getElementById('writingReviewBar'),
+        wrongCountBadge: document.getElementById('wrongCountBadge'),
+        questionCard: document.getElementById('questionCard'),
+        doneScreen: document.getElementById('doneScreen'),
+        doneSummaryText: document.getElementById('doneSummaryText'),
+        moreCardsBtn: document.getElementById('moreCardsBtn'),
+        doneWriteReviewBtn: document.getElementById('doneWriteReviewBtn'),
+        freePracticeBtn: document.getElementById('freePracticeBtn'),
+        seriesBadge: document.getElementById('seriesBadge'),
+        cardStageBadge: document.getElementById('cardStageBadge'),
+        boxBadge: document.getElementById('boxBadge'),
+        missingNameBanner: document.getElementById('missingNameBanner'),
+        missingCharName: document.getElementById('missingCharName'),
+        imageStage: document.getElementById('imageStage'),
+        charImg: document.getElementById('charImg'),
+        fallbackIllustration: document.getElementById('fallbackIllustration'),
+        uploadImgBtn: document.getElementById('uploadImgBtn'),
+        pasteImgBtn: document.getElementById('pasteImgBtn'),
+        deleteImgBtn: document.getElementById('deleteImgBtn'),
+        wordTiles: document.getElementById('wordTiles'),
+        listenBtn: document.getElementById('listenBtn'),
+        feedbackMsg: document.getElementById('feedbackMsg'),
+        choicesGrid: document.getElementById('choicesGrid'),
+        hiddenFileInput: document.getElementById('hiddenFileInput'),
+        parentMenuBtn: document.getElementById('parentMenuBtn'),
+        lockModal: document.getElementById('lockModal'),
+        closeLockBtn: document.getElementById('closeLockBtn'),
+        lockQuestion: document.getElementById('lockQuestion'),
+        lockAnswerInput: document.getElementById('lockAnswerInput'),
+        unlockSubmitBtn: document.getElementById('unlockSubmitBtn'),
+        parentModal: document.getElementById('parentModal'),
+        closeParentBtn: document.getElementById('closeParentBtn'),
+        stageFilterGroup: document.getElementById('stageFilterGroup'),
+        dailyLimitSelect: document.getElementById('dailyLimitSelect'),
+        autoSpeakToggle: document.getElementById('autoSpeakToggle'),
+        autoOpenWriteToggle: document.getElementById('autoOpenWriteToggle'),
+        parentEnergyReadout: document.getElementById('parentEnergyReadout'),
+        resetEnergyBtn: document.getElementById('resetEnergyBtn'),
+        dueTodayCountText: document.getElementById('dueTodayCountText'),
+        leitnerGrid: document.getElementById('leitnerGrid'),
+        newWordName: document.getElementById('newWordName'),
+        newWordSeries: document.getElementById('newWordSeries'),
+        newWordStage: document.getElementById('newWordStage'),
+        newWordPokeId: document.getElementById('newWordPokeId'),
+        addNewWordBtn: document.getElementById('addNewWordBtn'),
+        charSearchInput: document.getElementById('charSearchInput'),
+        charManagerList: document.getElementById('charManagerList'),
+        totalCharCountText: document.getElementById('totalCharCountText'),
+        resetProgressBtn: document.getElementById('resetProgressBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        celebrationModal: document.getElementById('celebrationModal'),
+        closeCelebrationBtn: document.getElementById('closeCelebrationBtn'),
+        confettiLayer: document.getElementById('confettiLayer'),
+        toast: document.getElementById('toast'),
+        writingModal: document.getElementById('writingModal'),
+        closeWritingBtn: document.getElementById('closeWritingBtn'),
+        writingChips: document.getElementById('writingChips'),
+        writingWordContext: document.getElementById('writingWordContext'),
+        writingTargetLetter: document.getElementById('writingTargetLetter'),
+        writingRepLabel: document.getElementById('writingRepLabel'),
+        repDots: document.getElementById('repDots'),
+        canvasStageWrap: document.getElementById('canvasStageWrap'),
+        traceCanvas: document.getElementById('traceCanvas'),
+        writingHint: document.getElementById('writingHint'),
+        writingSpeakBtn: document.getElementById('writingSpeakBtn'),
+        writingResetRepBtn: document.getElementById('writingResetRepBtn'),
+      };
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function renderEnergyAndHeader() {
+        const mins = appState.energyMinutes;
+        els.energyText.textContent = `${mins}분 / 목표 ${GOAL_MINUTES}분`;
+        const pct = Math.min(100, Math.round((mins / GOAL_MINUTES) * 100));
+        els.energyGaugeFill.style.width = `${pct}%`;
+
+        if (mins >= GOAL_MINUTES) {
+          els.goalBanner.classList.add('visible');
+        } else {
+          els.goalBanner.classList.remove('visible');
+        }
+
+        const filterMap = { '1': '1단계', '2': '2단계', 'all': '전체' };
+        els.stageBadge.textContent = filterMap[appState.settings.stageFilter] || '전체';
+
+        const dq = ensureDailyQueue();
+        els.queueCountPill.textContent = freePracticeMode
+          ? '자유 연습 중'
+          : `오늘 남은 카드 ${dq.items.length}개`;
+
+        const wrongCount = appState.wrongLetters.length;
+        els.wrongCountBadge.textContent = String(wrongCount);
+        els.writingReviewBar.classList.toggle('visible', wrongCount > 0);
+        if (els.doneWriteReviewBtn) {
+          els.doneWriteReviewBtn.classList.toggle('hidden', wrongCount === 0);
+          if (wrongCount > 0) {
+            els.doneWriteReviewBtn.textContent = `✏️ 틀린 글자 ${wrongCount}개 10번 쓰기 (+1분)`;
+          }
+        }
+      }
+
+      function renderCharacterVisual(char, pokeFailed = false) {
+        const customUrl = ImageStore.get(char.name);
+        const hasPoke = Boolean(char.pokeId) && !pokeFailed;
+
+        // Reset stage display
+        els.charImg.onload = null;
+        els.charImg.onerror = null;
+
+        if (customUrl) {
+          // User-registered image takes priority
+          els.charImg.src = customUrl;
+          els.charImg.alt = char.name;
+          els.charImg.classList.remove('hidden');
+          els.fallbackIllustration.classList.add('hidden');
+          els.missingNameBanner.classList.add('hidden');
+          els.uploadImgBtn.textContent = '🔄 사진 변경';
+          els.deleteImgBtn.classList.remove('hidden');
+          return;
+        }
+
+        if (hasPoke) {
+          const url = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${char.pokeId}.png`;
+          els.charImg.classList.add('hidden');
+          els.fallbackIllustration.classList.remove('hidden');
+          els.fallbackIllustration.innerHTML = `<div style="font-size:0.85rem;color:#64748b;">이미지 불러오는 중...</div>`;
+          els.missingNameBanner.classList.add('hidden');
+          els.uploadImgBtn.textContent = '📷 사진 넣기';
+          els.deleteImgBtn.classList.add('hidden');
+
+          els.charImg.onload = () => {
+            if (!currentQuestion || currentQuestion.char.name !== char.name) return;
+            els.charImg.classList.remove('hidden');
+            els.fallbackIllustration.classList.add('hidden');
+            els.missingNameBanner.classList.add('hidden');
+          };
+          els.charImg.onerror = () => {
+            if (!currentQuestion || currentQuestion.char.name !== char.name) return;
+            currentQuestion.pokeFailed = true;
+            renderCharacterVisual(char, true);
+          };
+          els.charImg.src = url;
+          els.charImg.alt = char.name;
+          return;
+        }
+
+        // Unregistered / Missing image (Turning Mecard, 지우, custom words without image, or offline Pokemon)
+        els.charImg.classList.add('hidden');
+        els.fallbackIllustration.classList.remove('hidden');
+        els.fallbackIllustration.innerHTML = renderFallbackIllustration(char);
+        els.missingCharName.textContent = char.name;
+        els.missingNameBanner.classList.remove('hidden');
+        els.uploadImgBtn.textContent = '📷 사진 넣기';
+        els.deleteImgBtn.classList.add('hidden');
+      }
+
+      function renderQuestion() {
+        clearTimeout(advanceTimer);
+        clearTimeout(feedbackSpeakTimer);
+        renderEnergyAndHeader();
+
+        const activeItem = getActiveQueueItem();
+        if (!activeItem) {
+          currentQuestion = null;
+          els.questionCard.classList.add('hidden');
+          els.doneScreen.classList.add('visible');
+          const filterLabel = appState.settings.stageFilter === '1'
+            ? '1단계'
+            : appState.settings.stageFilter === '2'
+              ? '2단계'
+              : '전체';
+          const limitText = appState.settings.dailyLimit > 0 ? `${appState.settings.dailyLimit}개` : '전체';
+          els.doneSummaryText.textContent =
+            `${filterLabel} 오늘 준비된 ${limitText} 카드를 모두 끝냈어요! 현재 모은 시간은 ${appState.energyMinutes}분이에요.`;
+
+          const moreAvailable = getRemainingQueue().total > 0;
+          els.moreCardsBtn.classList.toggle('hidden', !moreAvailable);
+          if (moreAvailable) {
+            const batch = appState.settings.dailyLimit > 0 ? appState.settings.dailyLimit : '남은';
+            els.moreCardsBtn.textContent = `➕ ${batch}개 더 풀기!`;
+          }
+          return;
+        }
+
+        const nextChar = activeItem.char;
+        const blankIdx = activeItem.blankIdx;
+        els.questionCard.classList.remove('hidden');
+        els.doneScreen.classList.remove('visible');
+
+        const chars = [...nextChar.name];
+        const targetChar = chars[blankIdx];
+        const allPool = getAllCharacters().flatMap((c) => [...c.name]);
+        const choices = generateChoices(targetChar, allPool);
+
+        currentQuestion = {
+          char: nextChar,
+          blankIdx,
+          targetChar,
+          choices,
+          wasWrongToday: activeItem.wasWrong,
+          solved: false,
+          pokeFailed: false,
+        };
+
+        // Badges
+        els.seriesBadge.textContent = nextChar.series === '포켓몬' ? '⚡ 포켓몬' : nextChar.series === '터닝메카드' ? '🤖 터닝메카드' : '⭐ 친구';
+        els.seriesBadge.className = 'badge ' + (
+          nextChar.series === '포켓몬' ? 'badge-pokemon' :
+          nextChar.series === '터닝메카드' ? 'badge-mecard' : 'badge-etc'
+        );
+        els.cardStageBadge.textContent = `${nextChar.stage}단계`;
+
+        const cardState = getCardState(nextChar.name);
+        if (activeItem.wasWrong) {
+          els.boxBadge.textContent = '🔁 아까 틀린 카드 (다시 도전!)';
+          els.boxBadge.className = 'badge badge-box due';
+        } else if (cardState.nextReviewDate === null) {
+          els.boxBadge.textContent = '✨ 신규 카드 (+1분)';
+          els.boxBadge.className = 'badge badge-box';
+        } else {
+          const reward = cardState.box === 1 ? '+1분' : '+2분';
+          els.boxBadge.textContent = `📦 Box ${cardState.box} 복습 (${reward})`;
+          els.boxBadge.className = 'badge badge-box due';
+        }
+
+        // Visual
+        renderCharacterVisual(nextChar, false);
+
+        // Word Tiles
+        renderWordTiles(false);
+
+        // Feedback
+        els.feedbackMsg.textContent = '빈칸에 들어갈 글자를 눌러보세요!';
+        els.feedbackMsg.className = 'feedback-msg';
+
+        // Choices
+        els.choicesGrid.innerHTML = '';
+        choices.forEach((ch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.textContent = ch;
+          btn.addEventListener('click', () => handleChoiceTap(btn, ch));
+          els.choicesGrid.appendChild(btn);
+        });
+
+        if (appState.settings.autoSpeak) {
+          setTimeout(() => {
+            if (currentQuestion && currentQuestion.char.name === nextChar.name && !currentQuestion.solved) {
+              speakQuestionPrompt(currentQuestion);
+            }
+          }, 180);
+        }
+      }
+
+      function renderWordTiles(revealed) {
+        if (!currentQuestion) return;
+        const chars = [...currentQuestion.char.name];
+        els.wordTiles.innerHTML = '';
+        chars.forEach((ch, idx) => {
+          const tile = document.createElement('div');
+          if (idx === currentQuestion.blankIdx) {
+            tile.className = revealed ? 'char-tile blank solved' : 'char-tile blank';
+            tile.textContent = revealed ? ch : '?';
+          } else {
+            tile.className = 'char-tile';
+            tile.textContent = ch;
+          }
+          els.wordTiles.appendChild(tile);
+        });
+      }
+
+      // =========================================================
+      // 9. Answer Handling & Leitner Algorithm
+      // =========================================================
+      function handleChoiceTap(btn, chosenChar) {
+        if (!currentQuestion || currentQuestion.solved) return;
+
+        const q = currentQuestion;
+        q.solved = true;
+
+        // Lock all choice buttons immediately so child cannot mash other buttons
+        els.choicesGrid.querySelectorAll('.choice-btn').forEach((b) => {
+          b.disabled = true;
+        });
+
+        // Always read the tapped letter aloud so child connects letter & sound
+        speakKo(chosenChar, 0.85);
+
+        const card = getCardState(q.char.name);
+        const today = getTodayStr();
+
+        if (chosenChar === q.targetChar) {
+          btn.classList.add('correct');
+          renderWordTiles(true);
+          els.imageStage.classList.add('pop');
+          setTimeout(() => els.imageStage.classList.remove('pop'), 350);
+
+          let gained = 0;
+
+          if (!freePracticeMode) {
+            const dq = ensureDailyQueue();
+            const finishedItem = dq.items.shift();
+            const wasWrongToday = finishedItem ? Boolean(finishedItem.wasWrong) : q.wasWrongToday;
+
+            card.correct += 1;
+            card.blankCursor = (card.blankCursor || 0) + 1;
+
+            if (wasWrongToday) {
+              // Missed earlier today -> stays in Box 1 and comes back tomorrow, +1 min reward for conquering it
+              gained = 1;
+              card.box = 1;
+              card.nextReviewDate = addDaysStr(today, LEITNER_INTERVALS[1]);
+            } else if (card.box === 1) {
+              gained = 1;
+              card.nextReviewDate = addDaysStr(today, LEITNER_INTERVALS[1]); // +1 day
+              card.box = 2;
+            } else {
+              gained = 2;
+              const interval = LEITNER_INTERVALS[card.box] || 15;
+              card.nextReviewDate = addDaysStr(today, interval); // +3 / +7 / +15 days
+              card.box = Math.min(4, card.box + 1);
+            }
+            addEnergy(gained);
+            els.feedbackMsg.textContent = `정답! ${q.char.name}! 에너지 +${gained}분 ⚡`;
+            els.feedbackMsg.className = 'feedback-msg success';
+            showFloatingReward(`+${gained}분 ⚡`);
+            saveState();
+          } else {
+            els.feedbackMsg.textContent = `정답! ${q.char.name}! 참 잘했어요 🎉`;
+            els.feedbackMsg.className = 'feedback-msg success';
+          }
+
+          renderEnergyAndHeader();
+
+          feedbackSpeakTimer = setTimeout(() => {
+            speakKo(`정답! ${q.char.name}!`, 0.92);
+          }, 320);
+
+          advanceTimer = setTimeout(() => {
+            renderQuestion();
+          }, 1450);
+        } else {
+          // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue, Box 1 (no point loss)
+          btn.classList.add('wrong');
+          els.choicesGrid.querySelectorAll('.choice-btn').forEach((b) => {
+            if (b.textContent === q.targetChar) {
+              b.classList.add('correct');
+            }
+          });
+          renderWordTiles(true);
+
+          if (!freePracticeMode) {
+            card.wrong += 1;
+            card.box = 1;
+            card.nextReviewDate = today;
+
+            // Move front item to the very back of today's queue keeping the EXACT same blankIdx
+            const dq = ensureDailyQueue();
+            if (dq.items.length > 0 && dq.items[0].name === q.char.name) {
+              const missedItem = dq.items.shift();
+              missedItem.wasWrong = true;
+              dq.items.push(missedItem);
+            }
+
+            // Add missed letter to finger-writing review queue (if not already queued)
+            const existing = appState.wrongLetters.find((w) => w.letter === q.targetChar);
+            if (existing) {
+              existing.word = q.char.name;
+            } else {
+              appState.wrongLetters.push({ letter: q.targetChar, word: q.char.name, count: 0 });
+            }
+            saveState();
+          }
+
+          renderEnergyAndHeader();
+          els.feedbackMsg.textContent = `틀렸어요! '${chosenChar}'가 아니라 '${q.targetChar}' (${q.char.name})예요! (맨 뒤에서 다시!)`;
+          els.feedbackMsg.className = 'feedback-msg retry';
+
+          feedbackSpeakTimer = setTimeout(() => {
+            speakKo(`틀렸어요! 정답은 ${q.targetChar}, ${q.char.name}!`, 0.9);
+          }, 340);
+
+          advanceTimer = setTimeout(() => {
+            if (appState.settings.autoOpenWrite && !freePracticeMode) {
+              openWritingModal(q.targetChar);
+            }
+            renderQuestion();
+          }, 2100);
+        }
+      }
+
+      function addEnergy(minutes) {
+        if (minutes <= 0) return;
+        const prev = appState.energyMinutes;
+        appState.energyMinutes = Math.max(0, prev + minutes);
+        els.pokeballIcon.classList.remove('spin');
+        void els.pokeballIcon.offsetWidth;
+        els.pokeballIcon.classList.add('spin');
+
+        if (appState.energyMinutes >= GOAL_MINUTES && !appState.celebrated30) {
+          appState.celebrated30 = true;
+          saveState();
+          setTimeout(trigger30MinCelebration, 550);
+        }
+      }
+
+      function showFloatingReward(text) {
+        const el = document.createElement('div');
+        el.className = 'floating-reward';
+        el.textContent = text;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+
+      function trigger30MinCelebration() {
+        els.celebrationModal.classList.add('open');
+        launchConfetti();
+        speakKo('축하해요! 포켓몬고 30분 획득!', 0.92);
+      }
+
+      function launchConfetti() {
+        els.confettiLayer.innerHTML = '';
+        const colors = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#ec4899', '#f97316'];
+        for (let i = 0; i < 48; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = `${1.8 + Math.random() * 1.8}s`;
+          piece.style.animationDelay = `${Math.random() * 0.4}s`;
+          els.confettiLayer.appendChild(piece);
+        }
+        setTimeout(() => {
+          els.confettiLayer.innerHTML = '';
+        }, 4200);
+      }
+
+      // =========================================================
+      // 10. Image Registration (Gallery Upload + Ctrl+V / Clipboard)
+      // =========================================================
+      async function saveCharacterImageBlob(charName, blob) {
+        try {
+          const dataUrl = await compressImageBlob(blob);
+          const backend = await ImageStore.save(charName, dataUrl);
+          if (currentQuestion && currentQuestion.char.name === charName) {
+            renderCharacterVisual(currentQuestion.char, currentQuestion.pokeFailed);
+          }
+          if (els.parentModal.classList.contains('open')) {
+            renderCharManagerList();
+          }
+          const suffix = backend === 'indexedDB' ? ' (대용량 IndexedDB 저장)' : '';
+          showToast(`'${charName}' 사진이 저장되었어요!${suffix}`);
+        } catch (err) {
+          console.error(err);
+          showToast('이미지를 처리할 수 없습니다. 다른 이미지를 선택해 주세요.');
+        }
+      }
+
+      function triggerGalleryUpload(charName) {
+        pendingUploadTargetName = charName;
+        els.hiddenFileInput.value = '';
+        els.hiddenFileInput.click();
+      }
+
+      els.hiddenFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const target = pendingUploadTargetName || (currentQuestion ? currentQuestion.char.name : null);
+        pendingUploadTargetName = null;
+        if (!file || !target) return;
+        await saveCharacterImageBlob(target, file);
+      });
+
+      els.uploadImgBtn.addEventListener('click', () => {
+        if (!currentQuestion) return;
+        triggerGalleryUpload(currentQuestion.char.name);
+      });
+
+      els.deleteImgBtn.addEventListener('click', async () => {
+        if (!currentQuestion) return;
+        const name = currentQuestion.char.name;
+        await ImageStore.remove(name);
+        renderCharacterVisual(currentQuestion.char, currentQuestion.pokeFailed);
+        showToast(`'${name}' 등록 사진을 삭제했어요.`);
+      });
+
+      // Clipboard button (uses Async Clipboard API where available, otherwise guides Ctrl+V)
+      els.pasteImgBtn.addEventListener('click', async () => {
+        if (!currentQuestion) return;
+        const targetName = currentQuestion.char.name;
+        if (navigator.clipboard && navigator.clipboard.read) {
+          try {
+            const items = await navigator.clipboard.read();
+            for (const item of items) {
+              const imgType = item.types.find((t) => t.startsWith('image/'));
+              if (imgType) {
+                const blob = await item.getType(imgType);
+                await saveCharacterImageBlob(targetName, blob);
+                return;
+              }
+            }
+            showToast('클립보드에 복사된 이미지가 없어요. 이미지를 복사한 뒤 Ctrl+V를 눌러보세요!');
+          } catch (err) {
+            showToast('화면에서 Ctrl+V를 누르면 복사한 이미지를 바로 등록할 수 있어요!');
+          }
+        } else {
+          showToast('이미지를 복사한 뒤 Ctrl+V를 눌러 붙여넣어 주세요!');
+        }
+      });
+
+      // Global Ctrl+V paste handler
+      document.addEventListener('paste', async (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+
+        let imageFile = null;
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            imageFile = item.getAsFile();
+            break;
+          }
+        }
+        if (!imageFile) return;
+
+        // Determine target character: explicit parent-modal paste target, or active question card
+        const targetName =
+          (els.parentModal.classList.contains('open') && pasteTargetName)
+            ? pasteTargetName
+            : (currentQuestion ? currentQuestion.char.name : null);
+
+        if (!targetName) {
+          showToast('먼저 문제 화면에 등록할 캐릭터를 열어주세요.');
+          return;
+        }
+
+        e.preventDefault();
+        await saveCharacterImageBlob(targetName, imageFile);
+      });
+
+      // =========================================================
+      // 11. Parent Lock & Settings Modal
+      // =========================================================
+      let holdTimer = null;
+      let openedByHold = false;
+
+      function startHoldParentBtn() {
+        openedByHold = false;
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(() => {
+          openedByHold = true;
+          openParentModal();
+        }, 1200);
+      }
+
+      function cancelHoldParentBtn() {
+        clearTimeout(holdTimer);
+      }
+
+      els.parentMenuBtn.addEventListener('pointerdown', startHoldParentBtn);
+      els.parentMenuBtn.addEventListener('pointerup', cancelHoldParentBtn);
+      els.parentMenuBtn.addEventListener('pointerleave', cancelHoldParentBtn);
+      els.parentMenuBtn.addEventListener('pointercancel', cancelHoldParentBtn);
+
+      els.parentMenuBtn.addEventListener('click', () => {
+        if (openedByHold) {
+          openedByHold = false;
+          return;
+        }
+        openLockModal();
+      });
+
+      function openLockModal() {
+        const a = 3 + Math.floor(Math.random() * 7);
+        const b = 2 + Math.floor(Math.random() * 8);
+        lockExpectedAnswer = a + b;
+        els.lockQuestion.textContent = `${a} + ${b} = ?`;
+        els.lockAnswerInput.value = '';
+        els.lockModal.classList.add('open');
+        setTimeout(() => els.lockAnswerInput.focus(), 100);
+      }
+
+      function submitLockAnswer() {
+        const val = parseInt(els.lockAnswerInput.value, 10);
+        if (val === lockExpectedAnswer) {
+          els.lockModal.classList.remove('open');
+          openParentModal();
+        } else {
+          showToast('정답이 달라요. 다시 계산해 보세요!');
+          els.lockAnswerInput.value = '';
+          els.lockAnswerInput.focus();
+        }
+      }
+
+      els.unlockSubmitBtn.addEventListener('click', submitLockAnswer);
+      els.lockAnswerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitLockAnswer();
+      });
+      els.closeLockBtn.addEventListener('click', () => els.lockModal.classList.remove('open'));
+
+      function openParentModal() {
+        pasteTargetName = null;
+        renderParentModal();
+        els.parentModal.classList.add('open');
+      }
+
+      els.closeParentBtn.addEventListener('click', () => {
+        pasteTargetName = null;
+        els.parentModal.classList.remove('open');
+      });
+
+      function renderParentModal() {
+        // Stage buttons
+        els.stageFilterGroup.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.stage === appState.settings.stageFilter);
+        });
+        els.dailyLimitSelect.value = String(appState.settings.dailyLimit);
+        els.autoSpeakToggle.checked = appState.settings.autoSpeak;
+        els.autoOpenWriteToggle.checked = appState.settings.autoOpenWrite;
+        els.parentEnergyReadout.textContent = `${appState.energyMinutes}분 / ${GOAL_MINUTES}분`;
+
+        // Leitner counts across all characters
+        const allChars = getAllCharacters();
+        const today = getTodayStr();
+        let newCount = 0;
+        const boxes = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let dueToday = 0;
+
+        for (const ch of allChars) {
+          const st = getCardState(ch.name);
+          if (st.nextReviewDate === null) {
+            newCount++;
+          } else {
+            boxes[st.box] = (boxes[st.box] || 0) + 1;
+            if (st.nextReviewDate <= today) dueToday++;
+          }
+        }
+
+        els.dueTodayCountText.textContent = `오늘 복습 도래: ${dueToday}개`;
+        els.leitnerGrid.innerHTML = `
+          <div class="leitner-stat"><div class="num">${newCount}</div><div class="lbl">신규</div></div>
+          <div class="leitner-stat"><div class="num">${boxes[1]}</div><div class="lbl">Box 1 (1일)</div></div>
+          <div class="leitner-stat"><div class="num">${boxes[2]}</div><div class="lbl">Box 2 (3일)</div></div>
+          <div class="leitner-stat"><div class="num">${boxes[3]}</div><div class="lbl">Box 3 (7일)</div></div>
+          <div class="leitner-stat"><div class="num">${boxes[4]}</div><div class="lbl">Box 4 (15일)</div></div>
+        `;
+
+        renderCharManagerList();
+      }
+
+      function renderCharManagerList() {
+        const allChars = getAllCharacters();
+        const query = (els.charSearchInput.value || '').trim();
+        const filtered = query ? allChars.filter((c) => c.name.includes(query)) : allChars;
+        els.totalCharCountText.textContent = `총 ${allChars.length}개`;
+
+        const builtinSet = new Set(BUILTIN_CHARACTERS.map((c) => c.name));
+        els.charManagerList.innerHTML = '';
+
+        for (const ch of filtered) {
+          const st = getCardState(ch.name);
+          const customUrl = ImageStore.get(ch.name);
+          const pokeUrl = ch.pokeId
+            ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${ch.pokeId}.png`
+            : null;
+          const imgSrc = customUrl || pokeUrl;
+
+          const row = document.createElement('div');
+          row.className = 'char-list-item';
+
+          const left = document.createElement('div');
+          left.className = 'char-list-left';
+
+          if (imgSrc) {
+            const img = document.createElement('img');
+            img.className = 'char-thumb';
+            img.src = imgSrc;
+            img.alt = ch.name;
+            img.loading = 'lazy';
+            left.appendChild(img);
+          } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'char-thumb';
+            placeholder.style.display = 'flex';
+            placeholder.style.alignItems = 'center';
+            placeholder.style.justifyContent = 'center';
+            placeholder.style.fontSize = '0.9rem';
+            placeholder.textContent = '🤖';
+            left.appendChild(placeholder);
+          }
+
+          const meta = document.createElement('div');
+          meta.className = 'char-list-meta';
+          const boxText = st.nextReviewDate === null ? '신규' : `Box ${st.box} (${st.nextReviewDate})`;
+          const imgStatus = customUrl ? '📷 등록됨' : (ch.pokeId ? '🌐 공식' : '❌ 미등록');
+          meta.innerHTML = `
+            <span class="char-list-name">${ch.name} <small style="font-weight:500;color:#64748b;">(${ch.series} · ${ch.stage}단계)</small></span>
+            <span class="char-list-sub">${boxText} · ${imgStatus}</span>
+          `;
+          left.appendChild(meta);
+
+          const actions = document.createElement('div');
+          actions.style.display = 'flex';
+          actions.style.gap = '4px';
+          actions.style.flexShrink = '0';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'small-btn blue';
+          upBtn.style.padding = '5px 8px';
+          upBtn.style.fontSize = '0.72rem';
+          upBtn.textContent = customUrl ? '사진변경' : '사진넣기';
+          upBtn.addEventListener('click', () => {
+            pasteTargetName = ch.name;
+            triggerGalleryUpload(ch.name);
+          });
+          actions.appendChild(upBtn);
+
+          const rowPasteBtn = document.createElement('button');
+          rowPasteBtn.type = 'button';
+          rowPasteBtn.className = 'small-btn';
+          rowPasteBtn.style.padding = '5px 7px';
+          rowPasteBtn.style.fontSize = '0.72rem';
+          rowPasteBtn.textContent = '붙여넣기';
+          rowPasteBtn.addEventListener('click', async () => {
+            pasteTargetName = ch.name;
+            if (navigator.clipboard && navigator.clipboard.read) {
+              try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                  const imgType = item.types.find((t) => t.startsWith('image/'));
+                  if (imgType) {
+                    const blob = await item.getType(imgType);
+                    await saveCharacterImageBlob(ch.name, blob);
+                    return;
+                  }
+                }
+              } catch (_) {}
+            }
+            showToast(`'${ch.name}' 선택됨! 이미지를 복사한 뒤 Ctrl+V를 누르세요.`);
+          });
+          actions.appendChild(rowPasteBtn);
+
+          if (customUrl) {
+            const delImgBtn = document.createElement('button');
+            delImgBtn.type = 'button';
+            delImgBtn.className = 'small-btn red';
+            delImgBtn.style.padding = '5px 7px';
+            delImgBtn.style.fontSize = '0.72rem';
+            delImgBtn.textContent = '삭제';
+            delImgBtn.addEventListener('click', async () => {
+              await ImageStore.remove(ch.name);
+              renderCharManagerList();
+              if (currentQuestion && currentQuestion.char.name === ch.name) {
+                renderCharacterVisual(currentQuestion.char, currentQuestion.pokeFailed);
+              }
+              showToast(`'${ch.name}' 사진을 삭제했어요.`);
+            });
+            actions.appendChild(delImgBtn);
+          }
+
+          if (!builtinSet.has(ch.name)) {
+            const delWordBtn = document.createElement('button');
+            delWordBtn.type = 'button';
+            delWordBtn.className = 'small-btn';
+            delWordBtn.style.padding = '5px 7px';
+            delWordBtn.style.fontSize = '0.72rem';
+            delWordBtn.textContent = '단어삭제';
+            delWordBtn.addEventListener('click', async () => {
+              appState.customWords = appState.customWords.filter((w) => w.name !== ch.name);
+              delete appState.cards[ch.name];
+              await ImageStore.remove(ch.name);
+              saveState();
+              renderParentModal();
+              renderQuestion();
+              showToast(`'${ch.name}' 단어를 삭제했어요.`);
+            });
+            actions.appendChild(delWordBtn);
+          }
+
+          row.appendChild(left);
+          row.appendChild(actions);
+          els.charManagerList.appendChild(row);
+        }
+      }
+
+      // Parent modal listeners
+      els.stageFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        appState.settings.stageFilter = btn.dataset.stage;
+        freePracticeMode = false;
+        rebuildDailyQueue();
+        saveState();
+        renderParentModal();
+        renderQuestion();
+      });
+
+      els.dailyLimitSelect.addEventListener('change', () => {
+        appState.settings.dailyLimit = Number(els.dailyLimitSelect.value);
+        freePracticeMode = false;
+        rebuildDailyQueue();
+        saveState();
+        renderParentModal();
+        renderQuestion();
+      });
+
+      els.autoSpeakToggle.addEventListener('change', () => {
+        appState.settings.autoSpeak = els.autoSpeakToggle.checked;
+        saveState();
+      });
+
+      els.autoOpenWriteToggle.addEventListener('change', () => {
+        appState.settings.autoOpenWrite = els.autoOpenWriteToggle.checked;
+        saveState();
+      });
+
+      document.querySelectorAll('[data-energy-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.energyDelta);
+          appState.energyMinutes = Math.max(0, appState.energyMinutes + delta);
+          if (appState.energyMinutes < GOAL_MINUTES) {
+            appState.celebrated30 = false;
+          }
+          saveState();
+          renderParentModal();
+          renderEnergyAndHeader();
+          showToast(`게임 시간을 ${Math.abs(delta)}분 차감했어요.`);
+        });
+      });
+
+      els.resetEnergyBtn.addEventListener('click', () => {
+        appState.energyMinutes = 0;
+        appState.celebrated30 = false;
+        saveState();
+        renderParentModal();
+        renderEnergyAndHeader();
+        showToast('게임 시간을 0분으로 리셋했어요.');
+      });
+
+      els.addNewWordBtn.addEventListener('click', () => {
+        const name = els.newWordName.value.trim().replace(/\s+/g, '');
+        if (!name) {
+          showToast('캐릭터 이름을 입력해 주세요.');
+          return;
+        }
+        if (!/^[가-힣]+$/.test(name)) {
+          showToast('한글 이름만 입력해 주세요 (예: 메가리자몽).');
+          return;
+        }
+        if (getAllCharacters().some((c) => c.name === name)) {
+          showToast('이미 등록된 이름이에요!');
+          return;
+        }
+        const series = els.newWordSeries.value;
+        const stage = Number(els.newWordStage.value) || 1;
+        const pokeRaw = parseInt(els.newWordPokeId.value, 10);
+        const pokeId = Number.isFinite(pokeRaw) && pokeRaw > 0 ? pokeRaw : null;
+
+        appState.customWords.push({ name, series, stage, pokeId });
+        saveState();
+        els.newWordName.value = '';
+        els.newWordPokeId.value = '';
+        renderParentModal();
+        renderQuestion();
+        showToast(`'${name}' 단어를 추가했어요!`);
+      });
+
+      els.charSearchInput.addEventListener('input', renderCharManagerList);
+
+      els.resetProgressBtn.addEventListener('click', () => {
+        if (!confirm('라이트너 박스 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
+        appState.energyMinutes = 0;
+        appState.celebrated30 = false;
+        appState.cards = {};
+        appState.wrongLetters = [];
+        appState.dailyQueue = null;
+        freePracticeMode = false;
+        saveState();
+        renderParentModal();
+        renderQuestion();
+        showToast('학습 기록을 초기화했어요.');
+      });
+
+      els.resetAllBtn.addEventListener('click', async () => {
+        if (!confirm('등록한 사진, 추가한 단어, 학습 기록을 모두 삭제할까요?')) return;
+        await ImageStore.clearAll();
+        appState = structuredCloneCompat(DEFAULT_STATE);
+        freePracticeMode = false;
+        saveState();
+        renderParentModal();
+        renderQuestion();
+        showToast('모든 데이터를 초기화했어요.');
+      });
+
+      // Other buttons
+      els.listenBtn.addEventListener('click', () => {
+        if (currentQuestion) speakQuestionPrompt(currentQuestion);
+      });
+
+      els.moreCardsBtn.addEventListener('click', () => {
+        const added = appendMoreToDailyQueue();
+        if (added > 0) {
+          freePracticeMode = false;
+          renderQuestion();
+        } else {
+          showToast('오늘 풀 수 있는 카드를 모두 완료했어요!');
+        }
+      });
+
+      els.freePracticeBtn.addEventListener('click', () => {
+        freePracticeMode = true;
+        renderQuestion();
+      });
+
+      els.closeCelebrationBtn.addEventListener('click', () => {
+        els.celebrationModal.classList.remove('open');
+      });
+
+      // =========================================================
+      // 11.5 Hangul Stroke-Order Engine & Strict Finger Tracing
+      // =========================================================
+      const WRITE_TARGET_REPS = 10;
+
+      function makeCircleStroke(cx, cy, rx, ry, steps = 20) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          // Start at top (-PI/2) and move counter-clockwise
+          const angle = -Math.PI / 2 - (i / steps) * Math.PI * 2;
+          pts.push([cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)]);
+        }
+        return pts;
+      }
+
+      const BASE_JAMO_STROKES = {
+        'ㄱ': [[[0.18, 0.20], [0.84, 0.20], [0.84, 0.84]]],
+        'ㄴ': [[[0.20, 0.16], [0.20, 0.82], [0.86, 0.82]]],
+        'ㄷ': [[[0.18, 0.20], [0.84, 0.20]], [[0.20, 0.20], [0.20, 0.82], [0.86, 0.82]]],
+        'ㄹ': [[[0.18, 0.18], [0.82, 0.18], [0.82, 0.48]], [[0.18, 0.48], [0.82, 0.48]], [[0.20, 0.48], [0.20, 0.82], [0.86, 0.82]]],
+        'ㅁ': [[[0.20, 0.18], [0.20, 0.84]], [[0.20, 0.20], [0.80, 0.20], [0.80, 0.84]], [[0.20, 0.82], [0.82, 0.82]]],
+        'ㅂ': [[[0.22, 0.16], [0.22, 0.84]], [[0.78, 0.16], [0.78, 0.84]], [[0.22, 0.50], [0.78, 0.50]], [[0.22, 0.82], [0.78, 0.82]]],
+        'ㅅ': [[[0.52, 0.16], [0.34, 0.56], [0.14, 0.84]], [[0.48, 0.46], [0.68, 0.68], [0.86, 0.84]]],
+        'ㅇ': [makeCircleStroke(0.50, 0.50, 0.34, 0.34)],
+        'ㅈ': [[[0.16, 0.24], [0.84, 0.24], [0.50, 0.56], [0.16, 0.84]], [[0.50, 0.54], [0.84, 0.84]]],
+        'ㅊ': [[[0.50, 0.08], [0.50, 0.22]], [[0.16, 0.32], [0.84, 0.32], [0.50, 0.60], [0.16, 0.86]], [[0.50, 0.58], [0.84, 0.86]]],
+        'ㅋ': [[[0.18, 0.20], [0.84, 0.20], [0.84, 0.84]], [[0.18, 0.52], [0.82, 0.52]]],
+        'ㅌ': [[[0.18, 0.20], [0.84, 0.20]], [[0.20, 0.51], [0.80, 0.51]], [[0.20, 0.20], [0.20, 0.82], [0.86, 0.82]]],
+        'ㅍ': [[[0.16, 0.22], [0.84, 0.22]], [[0.34, 0.22], [0.34, 0.82]], [[0.66, 0.22], [0.66, 0.82]], [[0.14, 0.82], [0.86, 0.82]]],
+        'ㅎ': [[[0.50, 0.08], [0.50, 0.20]], [[0.14, 0.30], [0.86, 0.30]], makeCircleStroke(0.50, 0.63, 0.25, 0.24)],
+      };
+
+      const COMPOUND_CONSONANTS = {
+        'ㄲ': ['ㄱ', 'ㄱ'],
+        'ㄸ': ['ㄷ', 'ㄷ'],
+        'ㅃ': ['ㅂ', 'ㅂ'],
+        'ㅆ': ['ㅅ', 'ㅅ'],
+        'ㅉ': ['ㅈ', 'ㅈ'],
+        'ㄳ': ['ㄱ', 'ㅅ'],
+        'ㄵ': ['ㄴ', 'ㅈ'],
+        'ㄶ': ['ㄴ', 'ㅎ'],
+        'ㄺ': ['ㄹ', 'ㄱ'],
+        'ㄻ': ['ㄹ', 'ㅁ'],
+        'ㄼ': ['ㄹ', 'ㅂ'],
+        'ㄽ': ['ㄹ', 'ㅅ'],
+        'ㄾ': ['ㄹ', 'ㅌ'],
+        'ㄿ': ['ㄹ', 'ㅍ'],
+        'ㅀ': ['ㄹ', 'ㅎ'],
+        'ㅄ': ['ㅂ', 'ㅅ'],
+      };
+
+      const VERTICAL_VOWELS = {
+        'ㅏ': [[[0.34, 0.08], [0.34, 0.92]], [[0.34, 0.48], [0.88, 0.48]]],
+        'ㅐ': [[[0.30, 0.08], [0.30, 0.92]], [[0.30, 0.48], [0.74, 0.48]], [[0.74, 0.08], [0.74, 0.92]]],
+        'ㅑ': [[[0.34, 0.08], [0.34, 0.92]], [[0.34, 0.36], [0.86, 0.36]], [[0.34, 0.62], [0.86, 0.62]]],
+        'ㅒ': [[[0.28, 0.08], [0.28, 0.92]], [[0.28, 0.36], [0.74, 0.36]], [[0.28, 0.62], [0.74, 0.62]], [[0.74, 0.08], [0.74, 0.92]]],
+        'ㅓ': [[[0.10, 0.48], [0.62, 0.48]], [[0.62, 0.08], [0.62, 0.92]]],
+        'ㅔ': [[[0.10, 0.48], [0.52, 0.48]], [[0.52, 0.08], [0.52, 0.92]], [[0.82, 0.08], [0.82, 0.92]]],
+        'ㅕ': [[[0.10, 0.36], [0.62, 0.36]], [[0.10, 0.62], [0.62, 0.62]], [[0.62, 0.08], [0.62, 0.92]]],
+        'ㅖ': [[[0.10, 0.36], [0.52, 0.36]], [[0.10, 0.62], [0.52, 0.62]], [[0.52, 0.08], [0.52, 0.92]], [[0.82, 0.08], [0.82, 0.92]]],
+        'ㅣ': [[[0.50, 0.08], [0.50, 0.92]]],
+      };
+
+      const HORIZONTAL_VOWELS = {
+        'ㅗ': [[[0.50, 0.14], [0.50, 0.66]], [[0.08, 0.66], [0.92, 0.66]]],
+        'ㅛ': [[[0.34, 0.14], [0.34, 0.66]], [[0.66, 0.14], [0.66, 0.66]], [[0.08, 0.66], [0.92, 0.66]]],
+        'ㅜ': [[[0.08, 0.32], [0.92, 0.32]], [[0.50, 0.32], [0.50, 0.88]]],
+        'ㅠ': [[[0.08, 0.32], [0.92, 0.32]], [[0.34, 0.32], [0.34, 0.88]], [[0.66, 0.32], [0.66, 0.88]]],
+        'ㅡ': [[[0.08, 0.50], [0.92, 0.50]]],
+      };
+
+      const MIXED_VOWELS = {
+        'ㅘ': ['ㅗ', 'ㅏ'],
+        'ㅙ': ['ㅗ', 'ㅐ'],
+        'ㅚ': ['ㅗ', 'ㅣ'],
+        'ㅝ': ['ㅜ', 'ㅓ'],
+        'ㅞ': ['ㅜ', 'ㅔ'],
+        'ㅟ': ['ㅜ', 'ㅣ'],
+        'ㅢ': ['ㅡ', 'ㅣ'],
+      };
+
+      function mapStrokesToBox(strokes, x0, y0, x1, y1) {
+        const w = x1 - x0;
+        const h = y1 - y0;
+        return strokes.map((poly) =>
+          poly.map(([nx, ny]) => [x0 + nx * w, y0 + ny * h])
+        );
+      }
+
+      function getConsonantStrokesInBox(jamo, x0, y0, x1, y1) {
+        if (BASE_JAMO_STROKES[jamo]) {
+          return mapStrokesToBox(BASE_JAMO_STROKES[jamo], x0, y0, x1, y1);
+        }
+        const pair = COMPOUND_CONSONANTS[jamo];
+        if (pair) {
+          const mid = (x0 + x1) / 2;
+          const left = mapStrokesToBox(BASE_JAMO_STROKES[pair[0]], x0, y0, mid - 0.01, y1);
+          const right = mapStrokesToBox(BASE_JAMO_STROKES[pair[1]], mid + 0.01, y0, x1, y1);
+          return [...left, ...right];
+        }
+        return [];
+      }
+
+      function getSyllableStrokes(syllable) {
+        const parts = decomposeSyllable(syllable);
+        if (!parts) return [];
+
+        const hasJong = Boolean(parts.jong);
+        const strokes = [];
+
+        if (VERTICAL_VOWELS[parts.jung]) {
+          if (!hasJong) {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.08, 0.14, 0.54, 0.86));
+            strokes.push(...mapStrokesToBox(VERTICAL_VOWELS[parts.jung], 0.56, 0.08, 0.90, 0.92));
+          } else {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.10, 0.07, 0.52, 0.53));
+            strokes.push(...mapStrokesToBox(VERTICAL_VOWELS[parts.jung], 0.55, 0.05, 0.88, 0.55));
+            strokes.push(...getConsonantStrokesInBox(parts.jong, 0.18, 0.58, 0.82, 0.94));
+          }
+        } else if (HORIZONTAL_VOWELS[parts.jung]) {
+          if (!hasJong) {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.20, 0.10, 0.80, 0.52));
+            strokes.push(...mapStrokesToBox(HORIZONTAL_VOWELS[parts.jung], 0.10, 0.54, 0.90, 0.88));
+          } else {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.22, 0.05, 0.78, 0.38));
+            strokes.push(...mapStrokesToBox(HORIZONTAL_VOWELS[parts.jung], 0.10, 0.39, 0.90, 0.63));
+            strokes.push(...getConsonantStrokesInBox(parts.jong, 0.20, 0.64, 0.80, 0.95));
+          }
+        } else if (MIXED_VOWELS[parts.jung]) {
+          const [hV, vV] = MIXED_VOWELS[parts.jung];
+          if (!hasJong) {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.12, 0.10, 0.54, 0.52));
+            strokes.push(...mapStrokesToBox(HORIZONTAL_VOWELS[hV], 0.08, 0.54, 0.68, 0.88));
+            strokes.push(...mapStrokesToBox(VERTICAL_VOWELS[vV], 0.62, 0.08, 0.92, 0.92));
+          } else {
+            strokes.push(...getConsonantStrokesInBox(parts.cho, 0.12, 0.06, 0.52, 0.38));
+            strokes.push(...mapStrokesToBox(HORIZONTAL_VOWELS[hV], 0.08, 0.39, 0.66, 0.62));
+            strokes.push(...mapStrokesToBox(VERTICAL_VOWELS[vV], 0.62, 0.06, 0.90, 0.63));
+            strokes.push(...getConsonantStrokesInBox(parts.jong, 0.20, 0.65, 0.80, 0.95));
+          }
+        }
+
+        // Convert normalized [0..1] into 300x300 canvas space with padding
+        const pad = 20;
+        const size = 300 - pad * 2;
+        return strokes.map((poly) =>
+          poly.map(([x, y]) => [pad + x * size, pad + y * size])
+        );
+      }
+
+      function resamplePolyline(pts, step = 6) {
+        if (pts.length < 2) return pts;
+        const out = [pts[0]];
+        let totalLen = 0;
+        for (let i = 1; i < pts.length; i++) {
+          totalLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        }
+        const effectiveStep = Math.min(step, Math.max(2, totalLen / 7));
+
+        for (let i = 1; i < pts.length; i++) {
+          const [x0, y0] = pts[i - 1];
+          const [x1, y1] = pts[i];
+          const segLen = Math.hypot(x1 - x0, y1 - y0);
+          const count = Math.max(1, Math.ceil(segLen / effectiveStep));
+          for (let k = 1; k <= count; k++) {
+            const t = k / count;
+            out.push([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t]);
+          }
+        }
+        return out;
+      }
+
+      // Soft Web Audio chime without external files
+      let audioCtx = null;
+      function playChime(freq = 523.25, duration = 0.11) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      const writingSession = {
+        activeLetter: null,
+        strokes: [],        // Array<Array<[x, y]>> resampled waypoints
+        strokeIdx: 0,       // Current stroke index required
+        waypointIdx: 0,     // Furthest sequential waypoint reached on active stroke
+        isDrawing: false,
+        activePointerId: null,
+        userInk: [],        // Live ink points for the current in-progress stroke
+        traveledDist: 0,
+        lastPt: null,
+        repTransitioning: false,
+      };
+
+      const TOUCH_START_RADIUS = 44;
+      const CORRIDOR_RADIUS = 46;
+      const LOOKAHEAD_STEPS = 9;
+
+      function openWritingModal(preferredLetter = null) {
+        if (appState.wrongLetters.length === 0) {
+          showToast('지금은 틀린 글자가 없어요!');
+          return;
+        }
+        const target =
+          (preferredLetter && appState.wrongLetters.find((w) => w.letter === preferredLetter)) ||
+          appState.wrongLetters[0];
+
+        loadWritingLetter(target.letter);
+        els.writingModal.classList.add('open');
+      }
+
+      function loadWritingLetter(letter) {
+        const item = appState.wrongLetters.find((w) => w.letter === letter) || appState.wrongLetters[0];
+        if (!item) {
+          els.writingModal.classList.remove('open');
+          renderEnergyAndHeader();
+          return;
+        }
+
+        writingSession.activeLetter = item.letter;
+        writingSession.strokes = getSyllableStrokes(item.letter).map((s) => resamplePolyline(s, 6));
+        writingSession.strokeIdx = 0;
+        writingSession.waypointIdx = 0;
+        writingSession.isDrawing = false;
+        writingSession.activePointerId = null;
+        writingSession.userInk = [];
+        writingSession.traveledDist = 0;
+        writingSession.lastPt = null;
+        writingSession.repTransitioning = false;
+
+        renderWritingHeader();
+        drawTraceCanvas();
+        speakKo(`${item.letter}! 1번부터 순서대로 써보세요!`, 0.9);
+      }
+
+      function renderWritingHeader() {
+        const item = appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter);
+        if (!item) return;
+
+        // Chips for all missed letters
+        els.writingChips.innerHTML = '';
+        appState.wrongLetters.forEach((w) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'writing-chip' + (w.letter === item.letter ? ' active' : '');
+          chip.textContent = `${w.letter} (${w.count}/${WRITE_TARGET_REPS})`;
+          chip.addEventListener('click', () => loadWritingLetter(w.letter));
+          els.writingChips.appendChild(chip);
+        });
+
+        els.writingWordContext.textContent = `'${item.word}'에서 틀린 글자`;
+        els.writingTargetLetter.textContent = item.letter;
+        els.writingRepLabel.textContent = `${item.count} / ${WRITE_TARGET_REPS}번`;
+
+        els.repDots.innerHTML = '';
+        for (let i = 1; i <= WRITE_TARGET_REPS; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'rep-dot' + (i <= item.count ? ' done' : '');
+          dot.textContent = i <= item.count ? '★' : String(i);
+          els.repDots.appendChild(dot);
+        }
+
+        els.writingHint.textContent = `${writingSession.strokeIdx + 1}번 파란 동그라미부터 순서대로 그려보세요!`;
+        els.writingHint.className = 'writing-hint';
+      }
+
+      function drawTraceCanvas() {
+        const canvas = els.traceCanvas;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 300, 300);
+
+        // 1. Guide grid (田)
+        ctx.save();
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(150, 10);
+        ctx.lineTo(150, 290);
+        ctx.moveTo(10, 150);
+        ctx.lineTo(290, 150);
+        ctx.stroke();
+        ctx.restore();
+
+        const strokes = writingSession.strokes;
+        const curIdx = writingSession.strokeIdx;
+
+        // 2. Ghost template for all strokes
+        strokes.forEach((pts, idx) => {
+          if (pts.length < 2) return;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = idx === curIdx ? 28 : 24;
+          ctx.strokeStyle = idx === curIdx ? '#dbeafe' : '#f1f5f9';
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 3. Completed strokes (solid dark/green ink)
+        for (let idx = 0; idx < curIdx && idx < strokes.length; idx++) {
+          const pts = strokes[idx];
+          if (pts.length < 2) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 18;
+          ctx.strokeStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Current active stroke dashed center guide + Start circle + Directional arrow
+        if (curIdx < strokes.length) {
+          const activePts = strokes[curIdx];
+          if (activePts.length >= 2) {
+            // Dashed center line
+            ctx.save();
+            ctx.strokeStyle = '#60a5fa';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(activePts[0][0], activePts[0][1]);
+            for (let i = 1; i < activePts.length; i++) ctx.lineTo(activePts[i][0], activePts[i][1]);
+            ctx.stroke();
+            ctx.restore();
+
+            // Live user ink (ONLY drawn when stroke order & path are valid!)
+            if (writingSession.userInk.length >= 2) {
+              ctx.save();
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.lineWidth = 18;
+              ctx.strokeStyle = '#2563eb';
+              ctx.beginPath();
+              ctx.moveTo(writingSession.userInk[0][0], writingSession.userInk[0][1]);
+              for (let i = 1; i < writingSession.userInk.length; i++) {
+                ctx.lineTo(writingSession.userInk[i][0], writingSession.userInk[i][1]);
+              }
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Direction arrow near start (if not currently drawing)
+            if (!writingSession.isDrawing) {
+              const p0 = activePts[0];
+              const pAhead = activePts[Math.min(activePts.length - 1, 4)];
+              const ang = Math.atan2(pAhead[1] - p0[1], pAhead[0] - p0[0]);
+              const ax = p0[0] + Math.cos(ang) * 24;
+              const ay = p0[1] + Math.sin(ang) * 24;
+              ctx.save();
+              ctx.fillStyle = '#2563eb';
+              ctx.translate(ax, ay);
+              ctx.rotate(ang);
+              ctx.beginPath();
+              ctx.moveTo(8, 0);
+              ctx.lineTo(-5, -6);
+              ctx.lineTo(-5, 6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Pulsing numbered start circle
+            const startPt = activePts[0];
+            ctx.save();
+            ctx.fillStyle = writingSession.isDrawing ? '#1d4ed8' : '#2563eb';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(startPt[0], startPt[1], 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 14px "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(curIdx + 1), startPt[0], startPt[1] + 1);
+            ctx.restore();
+          }
+        }
+      }
+
+      function getCanvasPoint(e) {
+        const rect = els.traceCanvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 300;
+        const y = ((e.clientY - rect.top) / rect.height) * 300;
+        return [x, y];
+      }
+
+      function rejectWrongStroke(msg) {
+        writingSession.isDrawing = false;
+        writingSession.activePointerId = null;
+        writingSession.waypointIdx = 0;
+        writingSession.userInk = [];
+        writingSession.traveledDist = 0;
+        writingSession.lastPt = null;
+
+        els.writingHint.textContent = msg;
+        els.writingHint.className = 'writing-hint warn';
+        els.canvasStageWrap.classList.remove('shake');
+        void els.canvasStageWrap.offsetWidth;
+        els.canvasStageWrap.classList.add('shake');
+        playChime(210, 0.12);
+        drawTraceCanvas();
+      }
+
+      function completeCurrentStroke() {
+        writingSession.isDrawing = false;
+        writingSession.activePointerId = null;
+        writingSession.userInk = [];
+        writingSession.waypointIdx = 0;
+        writingSession.traveledDist = 0;
+        writingSession.lastPt = null;
+        writingSession.strokeIdx += 1;
+
+        playChime(480 + writingSession.strokeIdx * 65, 0.1);
+
+        if (writingSession.strokeIdx >= writingSession.strokes.length) {
+          // Completed 1 full letter trace!
+          writingSession.repTransitioning = true;
+          drawTraceCanvas();
+
+          const item = appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter);
+          if (item) {
+            item.count += 1;
+            saveState();
+          }
+          renderWritingHeader();
+          els.canvasStageWrap.classList.add('success-flash');
+
+          if (item && item.count >= WRITE_TARGET_REPS) {
+            // 10 reps done -> award +1 minute!
+            addEnergy(1);
+            appState.wrongLetters = appState.wrongLetters.filter((w) => w.letter !== item.letter);
+            saveState();
+            renderEnergyAndHeader();
+            showFloatingReward('+1분 ⚡');
+            els.writingHint.textContent = `🎉 10번 완료! '${item.letter}' 마스터! 에너지 +1분!`;
+            els.writingHint.className = 'writing-hint ok';
+            playChime(880, 0.22);
+            speakKo(`우와! 10번 다 썼어요! 에너지 1분 획득!`, 0.92);
+
+            setTimeout(() => {
+              els.canvasStageWrap.classList.remove('success-flash');
+              writingSession.repTransitioning = false;
+              if (appState.wrongLetters.length > 0) {
+                loadWritingLetter(appState.wrongLetters[0].letter);
+              } else {
+                els.writingModal.classList.remove('open');
+                renderEnergyAndHeader();
+                showToast('틀린 글자 쓰기 복습을 모두 마쳤어요! 🎉');
+              }
+            }, 1500);
+          } else {
+            const cnt = item ? item.count : 1;
+            els.writingHint.textContent = `잘했어요! ${cnt}번 완료! 한 번 더 써볼까요?`;
+            els.writingHint.className = 'writing-hint ok';
+            playChime(740, 0.15);
+            speakKo(`${cnt}번!`, 0.95);
+
+            setTimeout(() => {
+              els.canvasStageWrap.classList.remove('success-flash');
+              writingSession.strokeIdx = 0;
+              writingSession.repTransitioning = false;
+              renderWritingHeader();
+              drawTraceCanvas();
+            }, 520);
+          }
+        } else {
+          els.writingHint.textContent = `좋아요! 이제 ${writingSession.strokeIdx + 1}번 동그라미부터!`;
+          els.writingHint.className = 'writing-hint ok';
+          drawTraceCanvas();
+        }
+      }
+
+      els.traceCanvas.addEventListener('pointerdown', (e) => {
+        if (writingSession.repTransitioning) return;
+        if (writingSession.strokeIdx >= writingSession.strokes.length) return;
+        e.preventDefault();
+
+        const pt = getCanvasPoint(e);
+        const activePts = writingSession.strokes[writingSession.strokeIdx];
+        if (!activePts || activePts.length < 2) return;
+
+        const distToStart = Math.hypot(pt[0] - activePts[0][0], pt[1] - activePts[0][1]);
+        if (distToStart > TOUCH_START_RADIUS) {
+          rejectWrongStroke(`순서대로! ${writingSession.strokeIdx + 1}번 파란 동그라미부터 시작해요!`);
+          return;
+        }
+
+        try {
+          els.traceCanvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+
+        writingSession.isDrawing = true;
+        writingSession.activePointerId = e.pointerId;
+        writingSession.waypointIdx = 0;
+        writingSession.userInk = [pt];
+        writingSession.traveledDist = 0;
+        writingSession.lastPt = pt;
+        els.writingHint.textContent = `${writingSession.strokeIdx + 1}번 선을 따라 쭉 그려주세요!`;
+        els.writingHint.className = 'writing-hint';
+        drawTraceCanvas();
+      });
+
+      function getStrokeMinTravel(pts) {
+        if (!pts || pts.length < 2) return 4;
+        const len = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]);
+        return Math.max(4, Math.min(10, len * 0.45));
+      }
+
+      els.traceCanvas.addEventListener('pointermove', (e) => {
+        if (!writingSession.isDrawing || e.pointerId !== writingSession.activePointerId) return;
+        if (writingSession.repTransitioning) return;
+        e.preventDefault();
+
+        const pt = getCanvasPoint(e);
+        const activePts = writingSession.strokes[writingSession.strokeIdx];
+        if (!activePts) return;
+
+        const maxLook = Math.min(activePts.length - 1, writingSession.waypointIdx + LOOKAHEAD_STEPS);
+        let bestIdx = -1;
+        let bestDist = Infinity;
+
+        for (let i = writingSession.waypointIdx; i <= maxLook; i++) {
+          const d = Math.hypot(pt[0] - activePts[i][0], pt[1] - activePts[i][1]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+
+        if (bestDist > CORRIDOR_RADIUS || bestIdx < 0) {
+          rejectWrongStroke(`길을 벗어났어요! ${writingSession.strokeIdx + 1}번 순서대로 다시 써볼까요?`);
+          return;
+        }
+
+        if (writingSession.lastPt) {
+          writingSession.traveledDist += Math.hypot(pt[0] - writingSession.lastPt[0], pt[1] - writingSession.lastPt[1]);
+        }
+        writingSession.lastPt = pt;
+
+        if (bestIdx > writingSession.waypointIdx) {
+          writingSession.waypointIdx = bestIdx;
+        }
+        writingSession.userInk.push(pt);
+        drawTraceCanvas();
+
+        if (writingSession.waypointIdx >= activePts.length - 2 && writingSession.traveledDist >= getStrokeMinTravel(activePts)) {
+          completeCurrentStroke();
+        }
+      });
+
+      function handlePointerEnd(e) {
+        if (!writingSession.isDrawing || e.pointerId !== writingSession.activePointerId) return;
+        const activePts = writingSession.strokes[writingSession.strokeIdx];
+        if (activePts && writingSession.waypointIdx >= activePts.length - 2 && writingSession.traveledDist >= getStrokeMinTravel(activePts)) {
+          completeCurrentStroke();
+        } else {
+          rejectWrongStroke(`끝까지 이어서 그려주세요! (${writingSession.strokeIdx + 1}번부터 다시)`);
+        }
+      }
+
+      els.traceCanvas.addEventListener('pointerup', handlePointerEnd);
+      els.traceCanvas.addEventListener('pointercancel', handlePointerEnd);
+
+      els.writingReviewBar.addEventListener('click', () => openWritingModal());
+      els.writingReviewBar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openWritingModal();
+        }
+      });
+      els.doneWriteReviewBtn.addEventListener('click', () => openWritingModal());
+      els.closeWritingBtn.addEventListener('click', () => {
+        els.writingModal.classList.remove('open');
+      });
+      els.writingSpeakBtn.addEventListener('click', () => {
+        if (writingSession.activeLetter) {
+          speakKo(`${writingSession.activeLetter}`, 0.85);
+        }
+      });
+      els.writingResetRepBtn.addEventListener('click', () => {
+        if (writingSession.repTransitioning) return;
+        writingSession.strokeIdx = 0;
+        writingSession.waypointIdx = 0;
+        writingSession.userInk = [];
+        writingSession.isDrawing = false;
+        renderWritingHeader();
+        drawTraceCanvas();
+      });
+
+      // =========================================================
+      // 12. Boot Application
+      // =========================================================
+      async function boot() {
+        await ImageStore.init();
+        renderQuestion();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
