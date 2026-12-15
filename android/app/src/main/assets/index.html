@@ -505,6 +505,53 @@
       color: #c2410c;
     }
 
+    .post-wrong-actions {
+      display: none;
+      width: 100%;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .post-wrong-actions.visible {
+      display: grid;
+    }
+
+    .action-choice-btn {
+      padding: 11px 6px;
+      border-radius: 16px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s;
+    }
+
+    .action-choice-btn:active {
+      transform: translateY(3px);
+    }
+
+    .action-choice-btn.write {
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      box-shadow: 0 4px 0 #c2410c;
+    }
+
+    .action-choice-btn.listen {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      box-shadow: 0 4px 0 #1d4ed8;
+    }
+
+    .action-choice-btn.next {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      box-shadow: 0 4px 0 #15803d;
+    }
+
     /* Answer Choices Grid */
     .choices-grid {
       width: 100%;
@@ -1161,9 +1208,9 @@
         <span id="boxBadge" class="badge badge-box">신규 카드</span>
       </div>
 
-      <!-- Shown when character has no image -->
+      <!-- Shown when character has no image (NO spoiler name!) -->
       <div id="missingNameBanner" class="missing-name-banner hidden">
-        이미지 없음 - 정답 이름: <strong id="missingCharName"></strong>
+        사진이 아직 없어요! (🔒 부모님 설정에서 이름을 보고 사진을 넣을 수 있어요)
       </div>
 
       <!-- Character Image / Illustration Stage -->
@@ -1186,6 +1233,11 @@
           🔊 소리 듣기
         </button>
         <div id="feedbackMsg" class="feedback-msg">빈칸에 들어갈 글자를 눌러보세요!</div>
+        <div id="postWrongActions" class="post-wrong-actions" aria-label="틀렸을 때 선택">
+          <button id="wrongWriteBtn" type="button" class="action-choice-btn write">✏️ 10번 쓰기</button>
+          <button id="wrongListenBtn" type="button" class="action-choice-btn listen">🔊 다시 듣기</button>
+          <button id="wrongNextBtn" type="button" class="action-choice-btn next">➡️ 다음 문제</button>
+        </div>
       </div>
 
       <!-- 4 Large Choice Buttons -->
@@ -1316,7 +1368,17 @@
             <span>5. 캐릭터 이미지 &amp; 카드 관리</span>
             <span id="totalCharCountText" style="font-size: 0.76rem; color: #64748b;"></span>
           </h3>
-          <input id="charSearchInput" class="text-input" type="text" placeholder="이름 검색 (예: 에반, 지우, 피카츄)" />
+          <div id="parentCurrentCharBox" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:#fff7ed;border:1.5px solid #fdba74;font-size:0.84rem;">
+            <span>현재 문제 캐릭터: <strong id="parentCurrentCharName" style="color:#c2410c;"></strong></span>
+            <button id="parentUploadCurrentBtn" type="button" class="small-btn blue" style="padding:5px 9px;font-size:0.74rem;">📷 사진 넣기</button>
+          </div>
+          <div class="form-row" style="align-items:center;">
+            <input id="charSearchInput" class="text-input" type="text" placeholder="이름 검색 (예: 에반, 알타, 지우)" />
+            <label style="display:flex;align-items:center;gap:4px;font-size:0.78rem;font-weight:700;white-space:nowrap;cursor:pointer;">
+              <input id="missingOnlyCheck" type="checkbox" />
+              미등록만
+            </label>
+          </div>
           <div id="charManagerList" class="char-list"></div>
         </div>
 
@@ -2171,7 +2233,6 @@
         cardStageBadge: document.getElementById('cardStageBadge'),
         boxBadge: document.getElementById('boxBadge'),
         missingNameBanner: document.getElementById('missingNameBanner'),
-        missingCharName: document.getElementById('missingCharName'),
         imageStage: document.getElementById('imageStage'),
         charImg: document.getElementById('charImg'),
         fallbackIllustration: document.getElementById('fallbackIllustration'),
@@ -2181,6 +2242,10 @@
         wordTiles: document.getElementById('wordTiles'),
         listenBtn: document.getElementById('listenBtn'),
         feedbackMsg: document.getElementById('feedbackMsg'),
+        postWrongActions: document.getElementById('postWrongActions'),
+        wrongWriteBtn: document.getElementById('wrongWriteBtn'),
+        wrongListenBtn: document.getElementById('wrongListenBtn'),
+        wrongNextBtn: document.getElementById('wrongNextBtn'),
         choicesGrid: document.getElementById('choicesGrid'),
         hiddenFileInput: document.getElementById('hiddenFileInput'),
         parentMenuBtn: document.getElementById('parentMenuBtn'),
@@ -2204,7 +2269,11 @@
         newWordStage: document.getElementById('newWordStage'),
         newWordPokeId: document.getElementById('newWordPokeId'),
         addNewWordBtn: document.getElementById('addNewWordBtn'),
+        parentCurrentCharBox: document.getElementById('parentCurrentCharBox'),
+        parentCurrentCharName: document.getElementById('parentCurrentCharName'),
+        parentUploadCurrentBtn: document.getElementById('parentUploadCurrentBtn'),
         charSearchInput: document.getElementById('charSearchInput'),
+        missingOnlyCheck: document.getElementById('missingOnlyCheck'),
         charManagerList: document.getElementById('charManagerList'),
         totalCharCountText: document.getElementById('totalCharCountText'),
         resetProgressBtn: document.getElementById('resetProgressBtn'),
@@ -2313,10 +2382,10 @@
         }
 
         // Unregistered / Missing image (Turning Mecard, 지우, custom words without image, or offline Pokemon)
+        // Never reveal the character name on the child's question card!
         els.charImg.classList.add('hidden');
         els.fallbackIllustration.classList.remove('hidden');
         els.fallbackIllustration.innerHTML = renderFallbackIllustration(char);
-        els.missingCharName.textContent = char.name;
         els.missingNameBanner.classList.remove('hidden');
         els.uploadImgBtn.textContent = '📷 사진 넣기';
         els.deleteImgBtn.classList.add('hidden');
@@ -2400,6 +2469,7 @@
         // Feedback
         els.feedbackMsg.textContent = '빈칸에 들어갈 글자를 눌러보세요!';
         els.feedbackMsg.className = 'feedback-msg';
+        els.postWrongActions.classList.remove('visible');
 
         // Choices
         els.choicesGrid.innerHTML = '';
@@ -2545,16 +2615,18 @@
           els.feedbackMsg.textContent = `틀렸어요! '${chosenChar}'가 아니라 '${q.targetChar}' (${q.char.name})예요! (맨 뒤에서 다시!)`;
           els.feedbackMsg.className = 'feedback-msg retry';
 
+          // Let the child / parent choose what to do next instead of auto-advancing
+          els.postWrongActions.classList.add('visible');
+
           feedbackSpeakTimer = setTimeout(() => {
             speakKo(`틀렸어요! 정답은 ${q.targetChar}, ${q.char.name}!`, 0.9);
           }, 340);
 
-          advanceTimer = setTimeout(() => {
-            if (appState.settings.autoOpenWrite && !freePracticeMode) {
+          if (appState.settings.autoOpenWrite && !freePracticeMode) {
+            advanceTimer = setTimeout(() => {
               openWritingModal(q.targetChar);
-            }
-            renderQuestion();
-          }, 2100);
+            }, 1300);
+          }
         }
       }
 
@@ -2812,13 +2884,25 @@
           <div class="leitner-stat"><div class="num">${boxes[4]}</div><div class="lbl">Box 4 (15일)</div></div>
         `;
 
+        if (currentQuestion) {
+          els.parentCurrentCharBox.classList.remove('hidden');
+          els.parentCurrentCharName.textContent = currentQuestion.char.name;
+        } else {
+          els.parentCurrentCharBox.classList.add('hidden');
+        }
+
         renderCharManagerList();
       }
 
       function renderCharManagerList() {
         const allChars = getAllCharacters();
         const query = (els.charSearchInput.value || '').trim();
-        const filtered = query ? allChars.filter((c) => c.name.includes(query)) : allChars;
+        const missingOnly = Boolean(els.missingOnlyCheck && els.missingOnlyCheck.checked);
+        const filtered = allChars.filter((c) => {
+          if (query && !c.name.includes(query)) return false;
+          if (missingOnly && (ImageStore.has(c.name) || c.pokeId)) return false;
+          return true;
+        });
         els.totalCharCountText.textContent = `총 ${allChars.length}개`;
 
         const builtinSet = new Set(BUILTIN_CHARACTERS.map((c) => c.name));
@@ -3034,6 +3118,12 @@
       });
 
       els.charSearchInput.addEventListener('input', renderCharManagerList);
+      els.missingOnlyCheck.addEventListener('change', renderCharManagerList);
+      els.parentUploadCurrentBtn.addEventListener('click', () => {
+        if (!currentQuestion) return;
+        pasteTargetName = currentQuestion.char.name;
+        triggerGalleryUpload(currentQuestion.char.name);
+      });
 
       els.resetProgressBtn.addEventListener('click', () => {
         if (!confirm('라이트너 박스 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
@@ -3063,6 +3153,20 @@
       // Other buttons
       els.listenBtn.addEventListener('click', () => {
         if (currentQuestion) speakQuestionPrompt(currentQuestion);
+      });
+
+      els.wrongWriteBtn.addEventListener('click', () => {
+        if (!currentQuestion) return;
+        openWritingModal(currentQuestion.targetChar);
+      });
+
+      els.wrongListenBtn.addEventListener('click', () => {
+        if (!currentQuestion) return;
+        speakKo(`정답은 ${currentQuestion.targetChar}, ${currentQuestion.char.name}예요!`, 0.88);
+      });
+
+      els.wrongNextBtn.addEventListener('click', () => {
+        renderQuestion();
       });
 
       els.moreCardsBtn.addEventListener('click', () => {
