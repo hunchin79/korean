@@ -2,6 +2,8 @@ package com.koreanstudy.hangulenergy;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -13,6 +15,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,13 +24,32 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String APP_URL = "https://appassets.androidplatform.net/assets/index.html";
+    private static final String REMOTE_INDEX_URL = "https://raw.githubusercontent.com/hunchin79/korean/main/index.html";
+    private static final String CACHED_INDEX_NAME = "cached_index.html";
+    private static final String PREFS_NAME = "hangul_updater_prefs";
+    private static final String KEY_APK_UPDATE_TIME = "apk_update_time";
 
     private WebView webView;
     private ValueCallback<Uri[]> pendingFilePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
+    private volatile boolean isDestroyedFlag = false;
 
     private TextToSpeech tts;
     private volatile boolean ttsReady = false;
@@ -38,6 +60,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        clearStaleCacheIfApkUpdated();
 
         webView = new WebView(this);
         setContentView(webView);
@@ -100,7 +124,28 @@ public class MainActivity extends AppCompatActivity {
             @Nullable
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                Uri url = request.getUrl();
+                if (url != null
+                        && "appassets.androidplatform.net".equals(url.getHost())
+                        && "/assets/index.html".equals(url.getPath())) {
+                    File cached = new File(getFilesDir(), CACHED_INDEX_NAME);
+                    if (cached.exists() && cached.length() > 10000) {
+                        try {
+                            WebResourceResponse resp = new WebResourceResponse(
+                                    "text/html",
+                                    "UTF-8",
+                                    new FileInputStream(cached)
+                            );
+                            Map<String, String> headers = new HashMap<>();
+                            headers.put("Cache-Control", "no-store, no-cache, must-revalidate");
+                            resp.setResponseHeaders(headers);
+                            return resp;
+                        } catch (Exception ignored) {
+                            // Fall back to bundled asset
+                        }
+                    }
+                }
+                return assetLoader.shouldInterceptRequest(url);
             }
         });
 
@@ -132,7 +177,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
         webView.addJavascriptInterface(new AndroidTtsBridge(), "AndroidTTS");
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        webView.loadUrl(APP_URL);
+
+        // Background check for GitHub index.html updates (offline-safe)
+        checkForWebUpdateInBackground();
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -144,6 +192,109 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void clearStaleCacheIfApkUpdated() {
+        try {
+            PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+            long apkUpdateTime = pi.lastUpdateTime;
+            SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            long savedTime = prefs.getLong(KEY_APK_UPDATE_TIME, 0L);
+            if (apkUpdateTime != savedTime) {
+                File cached = new File(getFilesDir(), CACHED_INDEX_NAME);
+                if (cached.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    cached.delete();
+                }
+                prefs.edit().putLong(KEY_APK_UPDATE_TIME, apkUpdateTime).apply();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void checkForWebUpdateInBackground() {
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(REMOTE_INDEX_URL + "?t=" + System.currentTimeMillis());
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(8000);
+                conn.setUseCaches(false);
+                conn.setRequestProperty("Cache-Control", "no-cache");
+                conn.setRequestProperty("User-Agent", "HangulEnergyGame-Android");
+
+                if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) return;
+
+                byte[] remoteBytes = readAllBytes(conn.getInputStream());
+                if (remoteBytes.length < 20000) return;
+
+                String text = new String(remoteBytes, StandardCharsets.UTF_8);
+                if (!text.contains("<!DOCTYPE html>") || !text.contains("</html>")) return;
+
+                byte[] currentBytes = readCurrentlyActiveIndexBytes();
+                if (currentBytes != null && Arrays.equals(sha256(remoteBytes), sha256(currentBytes))) {
+                    return; // Already up to date
+                }
+
+                File tmpFile = new File(getFilesDir(), CACHED_INDEX_NAME + ".tmp");
+                File targetFile = new File(getFilesDir(), CACHED_INDEX_NAME);
+                try (FileOutputStream fos = new FileOutputStream(tmpFile)) {
+                    fos.write(remoteBytes);
+                    fos.flush();
+                }
+                if (!tmpFile.renameTo(targetFile)) {
+                    // Fallback direct write if rename fails
+                    try (FileOutputStream fos = new FileOutputStream(targetFile)) {
+                        fos.write(remoteBytes);
+                        fos.flush();
+                    }
+                    //noinspection ResultOfMethodCallIgnored
+                    tmpFile.delete();
+                }
+
+                runOnUiThread(() -> {
+                    if (!isDestroyedFlag && webView != null) {
+                        Toast.makeText(this, "최신 업데이트를 반영합니다!", Toast.LENGTH_SHORT).show();
+                        webView.reload();
+                    }
+                });
+            } catch (Exception ignored) {
+                // Offline or network error: silently keep using cached/bundled index.html
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
+    private byte[] readCurrentlyActiveIndexBytes() {
+        File cached = new File(getFilesDir(), CACHED_INDEX_NAME);
+        if (cached.exists() && cached.length() > 10000) {
+            try (InputStream is = new FileInputStream(cached)) {
+                return readAllBytes(is);
+            } catch (Exception ignored) {
+            }
+        }
+        try (InputStream is = getAssets().open("index.html")) {
+            return readAllBytes(is);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static byte[] readAllBytes(InputStream is) throws Exception {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        int n;
+        while ((n = is.read(chunk)) != -1) {
+            buffer.write(chunk, 0, n);
+        }
+        return buffer.toByteArray();
+    }
+
+    private static byte[] sha256(byte[] data) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        return md.digest(data);
     }
 
     private void speakNative(String text, float rate) {
@@ -174,6 +325,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        isDestroyedFlag = true;
         if (tts != null) {
             tts.stop();
             tts.shutdown();
