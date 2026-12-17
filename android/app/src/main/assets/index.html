@@ -3301,7 +3301,8 @@
           dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
           writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
           autoSpeak: true,
-          autoOpenWrite: false,
+          autoOpenWrite: true,
+          autoWriteVersion: 2,
         },
         cards: {}, // { [name]: { box: 1..4, nextReviewDate: string|null, correct: number, wrong: number, blankCursor: number } }
         customWords: [], // [{ name, series, stage, pokeId }]
@@ -3346,11 +3347,12 @@
               dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
               writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
               autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
-              autoOpenWrite: Boolean(parsed.settings?.autoOpenWrite),
+              autoOpenWrite: parsed.settings?.autoWriteVersion === 2 ? Boolean(parsed.settings?.autoOpenWrite) : true,
+              autoWriteVersion: 2,
             },
             cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
             customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
-            wrongLetters: Array.isArray(parsed.wrongLetters) ? parsed.wrongLetters : [],
+            wrongLetters: [],
             caughtCounts: parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? parsed.caughtCounts : {},
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             inventory: {
@@ -4402,13 +4404,8 @@
               dq.items.push(missedItem);
             }
 
-            // Add missed letter to finger-writing review queue (if not already queued)
-            const existing = appState.wrongLetters.find((w) => w.letter === q.targetChar);
-            if (existing) {
-              existing.word = q.char.name;
-            } else {
-              appState.wrongLetters.push({ letter: q.targetChar, word: q.char.name, count: 0 });
-            }
+            // Do not keep an old wrong-letter backlog across sessions/questions
+            appState.wrongLetters = [];
             saveState();
           }
 
@@ -4423,10 +4420,10 @@
             speakKo(`틀렸어요! 정답은 ${q.targetChar}, ${q.char.name}!`, 0.9);
           }, 340);
 
-          if (appState.settings.autoOpenWrite && !freePracticeMode) {
+          if (appState.settings.autoOpenWrite) {
             advanceTimer = setTimeout(() => {
-              openWritingModal(q.targetChar);
-            }, 1300);
+              openWritingModal(q.targetChar, q.char.name);
+            }, 850);
           }
         }
       }
@@ -4975,7 +4972,7 @@
 
       els.wrongWriteBtn.addEventListener('click', () => {
         if (!currentQuestion) return;
-        openWritingModal(currentQuestion.targetChar);
+        openWritingModal(currentQuestion.targetChar, currentQuestion.char.name);
       });
 
       els.wrongListenBtn.addEventListener('click', () => {
@@ -5211,6 +5208,7 @@
 
       const writingSession = {
         activeLetter: null,
+        activeItem: null,
         isTestMode: false,
         testItem: null,
         strokes: [],        // Array<Array<[x, y]>> resampled waypoints
@@ -5264,18 +5262,21 @@
       const CORRIDOR_RADIUS = 46;
       const LOOKAHEAD_STEPS = 9;
 
-      function openWritingModal(preferredLetter = null) {
-        if (appState.wrongLetters.length === 0) {
-          showToast('지금은 틀린 글자가 없어요!');
+      function openWritingModal(preferredLetter = null, wordName = '') {
+        if (!preferredLetter) {
+          showToast('지금은 연습할 틀린 글자가 없어요!');
           return;
         }
         writingSession.isTestMode = false;
         writingSession.testItem = null;
-        const target =
-          (preferredLetter && appState.wrongLetters.find((w) => w.letter === preferredLetter)) ||
-          appState.wrongLetters[0];
+        writingSession.activeItem = {
+          letter: preferredLetter,
+          word: wordName || preferredLetter,
+          count: 0,
+          bestTime: null,
+        };
 
-        loadWritingLetter(target.letter);
+        loadWritingLetter(preferredLetter);
         els.writingModal.classList.add('open');
       }
 
@@ -5290,13 +5291,11 @@
         if (writingSession.isTestMode && writingSession.testItem) {
           return writingSession.testItem;
         }
-        return appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter) || appState.wrongLetters[0];
+        return writingSession.activeItem;
       }
 
       function loadWritingLetter(letter) {
-        const item = writingSession.isTestMode
-          ? writingSession.testItem
-          : (appState.wrongLetters.find((w) => w.letter === letter) || appState.wrongLetters[0]);
+        const item = getActiveWritingItem();
         if (!item) {
           els.writingModal.classList.remove('open');
           renderEnergyAndHeader();
@@ -5324,7 +5323,7 @@
         const item = getActiveWritingItem();
         if (!item) return;
 
-        // Chips for all missed letters (or test samples in test mode)
+        // Chips for current missed letter (or test samples in test mode)
         els.writingChips.innerHTML = '';
         if (writingSession.isTestMode) {
           ['나', '카', '피', '잠', '망'].forEach((sample) => {
@@ -5337,15 +5336,11 @@
           });
           els.writingWordContext.textContent = '부모님 속도 측정 모드 (에너지 적립 없음)';
         } else {
-          appState.wrongLetters.forEach((w) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'writing-chip' + (w.letter === item.letter ? ' active' : '');
-            chip.textContent = `${w.letter} (${w.count}/${WRITE_TARGET_REPS})`;
-            chip.addEventListener('click', () => loadWritingLetter(w.letter));
-            els.writingChips.appendChild(chip);
-          });
-          els.writingWordContext.textContent = `'${item.word}'에서 틀린 글자`;
+          const chip = document.createElement('span');
+          chip.className = 'writing-chip active';
+          chip.textContent = `방금 틀린 글자: ${item.letter} (${item.count}/${WRITE_TARGET_REPS})`;
+          els.writingChips.appendChild(chip);
+          els.writingWordContext.textContent = `'${item.word}'에서 방금 틀린 글자`;
         }
         els.writingTargetLetter.textContent = item.letter;
         els.writingRepLabel.textContent = `${item.count} / ${WRITE_TARGET_REPS}번`;
@@ -5581,7 +5576,7 @@
             } else {
               // 10 reps done -> award +1 minute!
               addEnergy(1);
-              appState.wrongLetters = appState.wrongLetters.filter((w) => w.letter !== item.letter);
+              appState.wrongLetters = [];
               saveState();
               renderEnergyAndHeader();
               showFloatingReward('+1분 ⚡');
@@ -5592,16 +5587,18 @@
               playChime(880, 0.22);
               speakKo(stepJump > 1 ? `우와! 엄청 빨라요! 바로 통과! 에너지 1분 획득!` : `우와! 10번 다 썼어요! 에너지 1분 획득!`, 0.92);
 
+              const finishedLetter = item.letter;
               setTimeout(() => {
                 els.canvasStageWrap.classList.remove('success-flash');
                 writingSession.repTransitioning = false;
+                writingSession.activeItem = null;
                 stopWritingTimer(true);
-                if (appState.wrongLetters.length > 0) {
-                  loadWritingLetter(appState.wrongLetters[0].letter);
-                } else {
-                  els.writingModal.classList.remove('open');
-                  renderEnergyAndHeader();
-                  showToast('틀린 글자 쓰기 복습을 모두 마쳤어요! 🎉');
+                els.writingModal.classList.remove('open');
+                renderEnergyAndHeader();
+                showToast(`'${finishedLetter}' 쓰기 완료! (+1분 ⚡)`);
+                if (pending30Celebration) {
+                  pending30Celebration = false;
+                  setTimeout(trigger30MinCelebration, 500);
                 }
               }, 1500);
             }
