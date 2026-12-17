@@ -1184,21 +1184,121 @@
     }
 
     .catch-top-hud {
-      padding: 12px 14px;
-      background: rgba(255, 255, 255, 0.9);
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       border-bottom: 2px solid #e2e8f0;
-      z-index: 5;
+      z-index: 7;
     }
 
     .catch-title-badge {
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: #0f172a;
+    }
+
+    .catch-hud-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .guide-toggle-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .guide-toggle-btn.active {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    .catch-guide-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.2s;
+    }
+
+    .catch-guide-path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.92);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 10 10;
+      animation: dashMarch 0.9s linear infinite;
+      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
+    }
+
+    .catch-guide-path.charged {
+      stroke: #fde047;
+      stroke-width: 6;
+    }
+
+    .catch-spin-ring {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.65);
+      stroke-width: 3;
+      stroke-dasharray: 6 6;
+    }
+
+    .catch-spin-ring.charged {
+      stroke: #38bdf8;
+      stroke-width: 4;
+    }
+
+    @keyframes dashMarch {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .catch-ball-wrap.curve-charged svg {
+      animation: ballSpinLoop 0.45s linear infinite;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.95)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35)) !important;
+    }
+
+    @keyframes ballSpinLoop {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .catch-ball-wrap.curve-ccw svg {
+      animation: ballSpinLoopCCW 0.45s linear infinite;
+    }
+
+    @keyframes ballSpinLoopCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .catch-hits-bar {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #0f172a;
+      z-index: 6;
     }
 
     .catch-arena {
@@ -1724,9 +1824,23 @@
     <div class="modal-panel catch-panel">
       <div class="catch-top-hud">
         <span id="catchBannerTitle" class="catch-title-badge">⚡ 피카츄가 나타났다!</span>
-        <span id="catchRewardBadge" class="badge badge-stage">+1분 &amp; 포켓볼 1개!</span>
+        <div class="catch-hud-right">
+          <button id="catchGuideBtn" type="button" class="guide-toggle-btn active">〰️ 회전 선 ON</button>
+          <span id="catchRewardBadge" class="badge badge-stage">+1분</span>
+        </div>
       </div>
       <div id="catchArena" class="catch-arena">
+        <div id="catchHitsBar" class="catch-hits-bar">남은 힘: ●●</div>
+        <svg id="catchGuideSvg" class="catch-guide-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="guideArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fde047" />
+            </marker>
+          </defs>
+          <circle id="catchSpinRing" class="catch-spin-ring" cx="180" cy="400" r="56" />
+          <path id="catchGuidePath" class="catch-guide-path" d="" marker-end="url(#guideArrow)" />
+        </svg>
+
         <div id="catchPokemonZone" class="catch-pokemon-zone">
           <div class="catch-target-ring"></div>
           <div class="catch-target-inner"></div>
@@ -2739,7 +2853,12 @@
         catchModal: document.getElementById('catchModal'),
         catchArena: document.getElementById('catchArena'),
         catchBannerTitle: document.getElementById('catchBannerTitle'),
+        catchGuideBtn: document.getElementById('catchGuideBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
+        catchHitsBar: document.getElementById('catchHitsBar'),
+        catchGuideSvg: document.getElementById('catchGuideSvg'),
+        catchSpinRing: document.getElementById('catchSpinRing'),
+        catchGuidePath: document.getElementById('catchGuidePath'),
         catchPokemonZone: document.getElementById('catchPokemonZone'),
         catchPokeImg: document.getElementById('catchPokeImg'),
         catchPokeSvg: document.getElementById('catchPokeSvg'),
@@ -4448,17 +4567,24 @@
       });
 
       // =========================================================
-      // 11.7 Pokemon GO Catch Mini-Game & Pokedex
+      // 11.7 Pokemon GO Catch Mini-Game & Curveball Trainer
       // =========================================================
       const catchState = {
         char: null,
         phase: 'ready', // 'ready' | 'flying' | 'wiggling' | 'caught'
+        requiredHits: 1,
+        hitsLanded: 0,
+        showGuide: true,
+        isCurveCharged: false,
+        spinDir: 1, // +1 clockwise (throw right -> curves left), -1 counter-clockwise (throw left -> curves right)
+        spinAccumRad: 0,
+        prevTheta: null,
+        trail: [], // recent [{ x, y, t }] for flick velocity
         pointerId: null,
         startX: 0,
         startY: 0,
-        lastX: 0,
-        lastY: 0,
-        startTime: 0,
+        ballDockCx: 0,
+        ballDockCy: 0,
         animId: null,
       };
 
@@ -4471,22 +4597,73 @@
         return null;
       }
 
+      function renderCatchHitsBar() {
+        const left = Math.max(0, catchState.requiredHits - catchState.hitsLanded);
+        const dots = '●'.repeat(left) + '○'.repeat(catchState.requiredHits - left);
+        els.catchHitsBar.textContent = `남은 힘: ${dots}`;
+      }
+
+      function updateCatchGuideLine() {
+        if (!els.catchModal.classList.contains('open')) return;
+        els.catchGuideSvg.style.opacity = (catchState.showGuide && catchState.phase === 'ready') ? '1' : '0';
+        els.catchGuideBtn.classList.toggle('active', catchState.showGuide);
+        els.catchGuideBtn.textContent = catchState.showGuide ? '〰️ 회전 선 ON' : '〰️ 회전 선 OFF';
+
+        const arenaRect = els.catchArena.getBoundingClientRect();
+        if (arenaRect.width < 10 || arenaRect.height < 10) return;
+
+        const ballRect = els.catchBallWrap.getBoundingClientRect();
+        const targetRect = els.catchPokemonZone.getBoundingClientRect();
+
+        const sx = (ballRect.left + ballRect.width / 2) - arenaRect.left;
+        const sy = (ballRect.top + ballRect.height / 2) - arenaRect.top;
+        const ex = (targetRect.left + targetRect.width / 2) - arenaRect.left;
+        const ey = (targetRect.top + targetRect.height / 2) - arenaRect.top;
+
+        els.catchGuideSvg.setAttribute('viewBox', `0 0 ${arenaRect.width} ${arenaRect.height}`);
+        els.catchSpinRing.setAttribute('cx', String(sx));
+        els.catchSpinRing.setAttribute('cy', String(sy));
+        els.catchSpinRing.classList.toggle('charged', catchState.isCurveCharged);
+
+        // Real Pokemon GO physics:
+        // Clockwise spin (+1) curves LEFT, so throw outward RIGHT (+1) -> bends back LEFT to center.
+        // Counter-clockwise (-1) curves RIGHT, so throw outward LEFT (-1) -> bends back RIGHT to center.
+        const side = catchState.spinDir >= 0 ? 1 : -1;
+        const bend = Math.min(145, arenaRect.width * 0.36);
+        const cx = sx + side * bend;
+        const cy = (sy + ey) * 0.48;
+
+        els.catchGuidePath.setAttribute('d', `M ${sx} ${sy} Q ${cx} ${cy} ${ex} ${ey}`);
+        els.catchGuidePath.classList.toggle('charged', catchState.isCurveCharged);
+      }
+
+      function resetCatchBallReady() {
+        catchState.phase = 'ready';
+        catchState.isCurveCharged = false;
+        catchState.spinAccumRad = 0;
+        catchState.prevTheta = null;
+        catchState.trail = [];
+        els.catchBallWrap.classList.remove('wiggle', 'curve-charged', 'curve-ccw');
+        els.catchBallWrap.style.transition = '';
+        els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
+        els.catchBallWrap.style.opacity = '1';
+        requestAnimationFrame(updateCatchGuideLine);
+      }
+
       function openCatchModal(char, gainedMinutes) {
         cancelAnimationFrame(catchState.animId);
         catchState.char = char;
-        catchState.phase = 'ready';
+        catchState.requiredHits = 1 + Math.floor(Math.random() * 3); // 1 ~ 3 hits!
+        catchState.hitsLanded = 0;
         catchState.pointerId = null;
 
         els.catchBannerTitle.textContent = `⚡ ${char.name}(이)가 나타났다!`;
-        els.catchRewardBadge.textContent = gainedMinutes > 0 ? `+${gainedMinutes}분 & 포켓볼 1개!` : '보너스 포켓볼 1개!';
-        els.catchStatusPill.textContent = '포켓볼을 위로 쓱 던지거나 톡 눌러보세요!';
+        els.catchRewardBadge.textContent = gainedMinutes > 0 ? `+${gainedMinutes}분` : '포켓볼 보너스!';
+        els.catchStatusPill.textContent = '공을 빙글빙글 돌린 뒤 점선대로 던져보세요! (커브볼 2배!)';
 
         // Reset visual elements
         els.catchPokemonZone.classList.remove('absorbed');
         els.catchFlashBurst.classList.remove('active');
-        els.catchBallWrap.classList.remove('wiggle');
-        els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
-        els.catchBallWrap.style.opacity = '1';
         els.catchStars.classList.remove('show');
         els.catchNextBtn.classList.remove('visible');
 
@@ -4507,14 +4684,20 @@
           els.catchPokeSvg.innerHTML = renderFallbackIllustration(char);
         }
 
+        renderCatchHitsBar();
         els.catchModal.classList.add('open');
+        resetCatchBallReady();
+        setTimeout(updateCatchGuideLine, 80);
       }
 
-      function launchPokeballThrow(dx = 0, dy = -260) {
+      function launchPokeballThrow(flickDx = 0, flickDy = -260, isTapThrow = false) {
         if (catchState.phase !== 'ready' || !catchState.char) return;
+        const wasCurve = catchState.isCurveCharged && !isTapThrow;
+        const spinDir = catchState.spinDir;
         catchState.phase = 'flying';
-        els.catchStatusPill.textContent = '얍! 포켓볼 날아간다!';
-        playChime(587.33, 0.08);
+        els.catchGuideSvg.style.opacity = '0';
+        els.catchStatusPill.textContent = wasCurve ? '🌀 회전 커브볼 발사!!' : '얍! 포켓볼 날아간다!';
+        playChime(wasCurve ? 698.46 : 587.33, 0.09);
 
         const arenaRect = els.catchArena.getBoundingClientRect();
         const ballRect = els.catchBallWrap.getBoundingClientRect();
@@ -4525,92 +4708,142 @@
         const targetCx = targetRect.left + targetRect.width / 2;
         const targetCy = targetRect.top + targetRect.height / 2;
 
-        // Horizontal offset scaled from swipe angle (clamped for fun kid-friendly aim)
         const baseDx = targetCx - ballCx;
-        const swipeAimOffset = Math.max(-130, Math.min(130, dx * 0.85));
-        const isTapThrow = Math.hypot(dx, dy) < 22;
-        const endX = isTapThrow ? baseDx : baseDx + swipeAimOffset * 0.55;
-        const endY = targetCy - ballCy;
+        const baseDy = targetCy - ballCy;
 
-        // Hit if close enough to the Pokemon target ring
-        const missThreshold = Math.max(76, arenaRect.width * 0.23);
-        const hit = isTapThrow || Math.abs(swipeAimOffset * 0.55) <= missThreshold;
+        let endX = baseDx;
+        let endY = baseDy;
+        let ctrlX = baseDx * 0.5;
+        let ctrlY = baseDy * 0.5 - 45;
+        let hit = true;
 
-        const duration = 420;
+        if (wasCurve) {
+          // Curveball flight along Bezier arc matching real Pokemon GO!
+          const expectedSide = spinDir >= 0 ? 1 : -1;
+          const outwardStrength = Math.min(145, arenaRect.width * 0.36);
+
+          // If player threw strongly into the WRONG opposite side, curve misses away!
+          if (flickDx * expectedSide < -58) {
+            hit = false;
+            endX = baseDx - expectedSide * 165;
+            ctrlX = endX * 0.45;
+            ctrlY = baseDy * 0.5;
+          } else {
+            // Smooth curve matching the guide path right into center target!
+            hit = true;
+            endX = baseDx;
+            ctrlX = baseDx + expectedSide * outwardStrength;
+            ctrlY = baseDy * 0.52;
+          }
+        } else if (!isTapThrow) {
+          const swipeAimOffset = Math.max(-135, Math.min(135, flickDx * 0.75));
+          endX = baseDx + swipeAimOffset * 0.55;
+          ctrlX = endX * 0.5;
+          ctrlY = baseDy * 0.5 - 52;
+          const missThreshold = Math.max(76, arenaRect.width * 0.23);
+          hit = Math.abs(swipeAimOffset * 0.55) <= missThreshold;
+        }
+
+        const duration = wasCurve ? 490 : 420;
         const startT = performance.now();
 
         function step(now) {
           const t = Math.min(1, (now - startT) / duration);
-          const ease = 1 - Math.pow(1 - t, 2);
-          const arcLift = Math.sin(t * Math.PI) * 58;
-          const x = endX * ease;
-          const y = endY * ease - arcLift;
-          const scale = 1 - 0.48 * ease;
-          const rot = 540 * ease;
+          const u = 1 - t;
+          // Quadratic Bezier B(t) = u^2 P0 + 2 u t P_ctrl + t^2 P_end
+          const x = 2 * u * t * ctrlX + t * t * endX;
+          const y = 2 * u * t * ctrlY + t * t * endY;
+          const scale = 1 - 0.48 * t;
+          const rot = (wasCurve ? 900 : 540) * t * (spinDir >= 0 ? 1 : -1);
 
           els.catchBallWrap.style.transform = `translate(${x}px, ${y}px) scale(${scale}) rotate(${rot}deg)`;
 
           if (t < 1) {
             catchState.animId = requestAnimationFrame(step);
           } else if (hit) {
-            onPokeballHit(endX, endY);
+            onPokeballHit(endX, endY, wasCurve);
           } else {
-            onPokeballMiss();
+            onPokeballMiss(wasCurve);
           }
         }
         catchState.animId = requestAnimationFrame(step);
       }
 
-      function onPokeballMiss() {
+      function onPokeballMiss(wasCurve = false) {
         els.catchBallWrap.style.opacity = '0';
-        els.catchStatusPill.textContent = '어이쿠! 살짝 빗나갔어요! 한 번 더 던져봐요!';
+        els.catchStatusPill.textContent = wasCurve
+          ? '앗! 커브볼이 빗나갔어요! 점선 쪽으로 던져봐요!'
+          : '어이쿠! 살짝 빗나갔어요! 다시 던져봐요!';
         playChime(240, 0.12);
         setTimeout(() => {
           if (!els.catchModal.classList.contains('open')) return;
-          catchState.phase = 'ready';
-          els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
-          els.catchBallWrap.style.opacity = '1';
-        }, 550);
+          resetCatchBallReady();
+        }, 620);
       }
 
-      function onPokeballHit(hitX, hitY) {
+      function onPokeballHit(hitX, hitY, wasCurve = false) {
         catchState.phase = 'wiggling';
-        playChime(784, 0.12);
+        const power = wasCurve ? 2 : 1;
+        catchState.hitsLanded += power;
+        const willCatch = catchState.hitsLanded >= catchState.requiredHits;
+
+        playChime(wasCurve ? 880 : 784, 0.12);
         els.catchFlashBurst.classList.remove('active');
         void els.catchFlashBurst.offsetWidth;
         els.catchFlashBurst.classList.add('active');
         els.catchPokemonZone.classList.add('absorbed');
-        els.catchStatusPill.textContent = '쏙 들어갔다! 잡힐까...? 두근두근!';
+        els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
+        els.catchStatusPill.textContent = wasCurve
+          ? '🌀 나이스 커브볼! (포획력 2배!) 두근두근...'
+          : '쏙 들어갔다! 잡힐까...? 두근두근!';
 
-        // Drop Pokeball slightly onto the grass
+        // Drop Pokeball onto the grass
         const dropY = hitY + 46;
         els.catchBallWrap.style.transition = 'transform 0.35s ease-in';
         els.catchBallWrap.style.transform = `translate(${hitX}px, ${dropY}px) scale(0.72) rotate(0deg)`;
 
         setTimeout(() => {
           els.catchBallWrap.style.transition = '';
-          // Return Pokeball smoothly to center dock for clear wiggle celebration
           els.catchBallWrap.style.transform = 'translate(0px, -18px) scale(0.95) rotate(0deg)';
           els.catchBallWrap.classList.add('wiggle');
 
-          // 3 suspense wiggles with soft boops
-          playChime(392, 0.08);
-          setTimeout(() => playChime(440, 0.08), 550);
-          setTimeout(() => playChime(493.88, 0.08), 1100);
-
-          setTimeout(() => {
-            onCatchSuccess();
-          }, 1650);
+          if (willCatch) {
+            playChime(392, 0.08);
+            setTimeout(() => playChime(440, 0.08), 550);
+            setTimeout(() => playChime(493.88, 0.08), 1100);
+            setTimeout(() => {
+              renderCatchHitsBar();
+              onCatchSuccess(wasCurve);
+            }, 1650);
+          } else {
+            // Break out after 1~2 wiggles!
+            playChime(392, 0.08);
+            setTimeout(() => playChime(330, 0.1), 550);
+            setTimeout(() => {
+              if (!els.catchModal.classList.contains('open')) return;
+              els.catchBallWrap.classList.remove('wiggle');
+              els.catchFlashBurst.classList.remove('active');
+              void els.catchFlashBurst.offsetWidth;
+              els.catchFlashBurst.classList.add('active');
+              els.catchPokemonZone.classList.remove('absorbed');
+              renderCatchHitsBar();
+              playChime(280, 0.14);
+              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요! 커브볼로 다시 던져봐요!`;
+              resetCatchBallReady();
+            }, 1050);
+          }
         }, 380);
       }
 
-      function onCatchSuccess() {
+      function onCatchSuccess(wasCurve = false) {
         if (!catchState.char) return;
         catchState.phase = 'caught';
         const name = catchState.char.name;
         els.catchBallWrap.classList.remove('wiggle');
         els.catchStars.classList.add('show');
-        els.catchStatusPill.textContent = `🎉 신난다! ${name}(을)를 잡았다!`;
+        els.catchStatusPill.textContent = wasCurve
+          ? `🌀🎉 대단해! 커브볼로 ${name}(을)를 잡았다!`
+          : `🎉 신난다! ${name}(을)를 잡았다!`;
 
         appState.caughtCounts[name] = (appState.caughtCounts[name] || 0) + 1;
         saveState();
@@ -4632,15 +4865,23 @@
         }
       }
 
+      els.catchGuideBtn.addEventListener('click', () => {
+        catchState.showGuide = !catchState.showGuide;
+        updateCatchGuideLine();
+      });
+
       els.catchBallWrap.addEventListener('pointerdown', (e) => {
         if (catchState.phase !== 'ready') return;
         e.preventDefault();
         catchState.pointerId = e.pointerId;
         catchState.startX = e.clientX;
         catchState.startY = e.clientY;
-        catchState.lastX = e.clientX;
-        catchState.lastY = e.clientY;
-        catchState.startTime = performance.now();
+        const rect = els.catchBallWrap.getBoundingClientRect();
+        catchState.ballDockCx = rect.left + rect.width / 2;
+        catchState.ballDockCy = rect.top + rect.height / 2;
+        catchState.prevTheta = Math.atan2(e.clientY - catchState.ballDockCy, e.clientX - catchState.ballDockCx);
+        catchState.spinAccumRad = 0;
+        catchState.trail = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
         try {
           els.catchBallWrap.setPointerCapture(e.pointerId);
         } catch (_) {}
@@ -4649,35 +4890,80 @@
       els.catchBallWrap.addEventListener('pointermove', (e) => {
         if (catchState.phase !== 'ready' || e.pointerId !== catchState.pointerId) return;
         e.preventDefault();
-        catchState.lastX = e.clientX;
-        catchState.lastY = e.clientY;
-        const dx = Math.max(-90, Math.min(90, e.clientX - catchState.startX));
-        const dy = Math.max(-120, Math.min(25, e.clientY - catchState.startY));
+
+        const now = performance.now();
+        catchState.trail.push({ x: e.clientX, y: e.clientY, t: now });
+        // Keep last 180ms of drag samples for accurate release flick direction
+        while (catchState.trail.length > 2 && now - catchState.trail[0].t > 180) {
+          catchState.trail.shift();
+        }
+
+        // Measure circular spin around Pokeball dock
+        const theta = Math.atan2(e.clientY - catchState.ballDockCy, e.clientX - catchState.ballDockCx);
+        const radius = Math.hypot(e.clientX - catchState.ballDockCx, e.clientY - catchState.ballDockCy);
+        if (catchState.prevTheta !== null && radius > 10) {
+          let dTheta = theta - catchState.prevTheta;
+          while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+          while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+          catchState.spinAccumRad += dTheta;
+        }
+        catchState.prevTheta = theta;
+
+        if (!catchState.isCurveCharged && Math.abs(catchState.spinAccumRad) >= 2.7) {
+          catchState.isCurveCharged = true;
+          catchState.spinDir = catchState.spinAccumRad >= 0 ? 1 : -1;
+          els.catchBallWrap.classList.add('curve-charged');
+          els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
+          els.catchStatusPill.textContent = '🌀 커브볼 충전 완료! 노란 점선을 따라 던져봐요!';
+          playChime(740, 0.08);
+          updateCatchGuideLine();
+        } else if (catchState.isCurveCharged && Math.abs(catchState.spinAccumRad) >= 1.5) {
+          const newDir = catchState.spinAccumRad >= 0 ? 1 : -1;
+          if (newDir !== catchState.spinDir) {
+            catchState.spinDir = newDir;
+            els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
+            updateCatchGuideLine();
+          }
+        }
+
+        const dx = Math.max(-95, Math.min(95, e.clientX - catchState.startX));
+        const dy = Math.max(-130, Math.min(45, e.clientY - catchState.startY));
         els.catchBallWrap.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
       });
 
       function handleCatchBallPointerEnd(e) {
         if (catchState.phase !== 'ready' || e.pointerId !== catchState.pointerId) return;
         catchState.pointerId = null;
-        const dx = e.clientX - catchState.startX;
-        const dy = e.clientY - catchState.startY;
-        const dist = Math.hypot(dx, dy);
 
-        if (dist < 22 || dy < -32) {
-          launchPokeballThrow(dx, dy);
+        const first = catchState.trail[0] || { x: catchState.startX, y: catchState.startY };
+        const flickDx = e.clientX - first.x;
+        const flickDy = e.clientY - first.y;
+        const totalDx = e.clientX - catchState.startX;
+        const totalDy = e.clientY - catchState.startY;
+        const totalDist = Math.hypot(totalDx, totalDy);
+
+        // Upward flick (either recent flick or overall upward drag)
+        if (flickDy < -32 || totalDy < -45) {
+          launchPokeballThrow(flickDx, flickDy, false);
+        } else if (totalDist < 20 && !catchState.isCurveCharged) {
+          // Simple tap throw for younger kids
+          launchPokeballThrow(0, -260, true);
         } else {
-          // Pulled down or tiny accidental nudge -> snap back cleanly
+          // Finished spinning or small drag -> snap ball back ready (keep curve charge!)
           els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1)';
+          if (catchState.isCurveCharged) {
+            els.catchStatusPill.textContent = '🌀 회전 중! 이제 노란 점선 방향으로 쓱 던져보세요!';
+          }
         }
       }
 
       els.catchBallWrap.addEventListener('pointerup', handleCatchBallPointerEnd);
       els.catchBallWrap.addEventListener('pointercancel', handleCatchBallPointerEnd);
 
-      // Tapping directly on the Pokemon target also throws a clean Pokeball!
+      // Tapping directly on the Pokemon target throws a straight Pokeball
       els.catchPokemonZone.addEventListener('click', () => {
         if (catchState.phase === 'ready') {
-          launchPokeballThrow(0, -260);
+          launchPokeballThrow(0, -260, true);
         }
       });
 
