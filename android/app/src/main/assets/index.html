@@ -1301,6 +1301,248 @@
       z-index: 6;
     }
 
+    /* Throw Velocity Power Meter (Left side of Catch Arena) */
+    .catch-power-wrap {
+      position: absolute;
+      left: 10px;
+      top: 52%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .catch-power-track {
+      width: 14px;
+      height: 156px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ef4444 0%, #ef4444 22%, #22c55e 24%, #22c55e 68%, #f59e0b 70%, #f59e0b 100%);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: visible;
+    }
+
+    .catch-power-needle {
+      position: absolute;
+      left: -6px;
+      width: 22px;
+      height: 7px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      bottom: 50%;
+      transform: translateY(50%);
+      opacity: 0;
+      transition: bottom 0.22s ease, opacity 0.2s ease;
+    }
+
+    .catch-power-needle.show {
+      opacity: 1;
+    }
+
+    .catch-power-lbl {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.68);
+      padding: 2px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Pokemon GO Overworld Map Screen */
+    .map-screen {
+      flex: 1;
+      min-height: 415px;
+      border-radius: 26px;
+      background: radial-gradient(circle at 50% 48%, #dcfce7 0%, #86efac 48%, #4ade80 100%);
+      border: 3px solid #ffffff;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .map-terrain-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .map-top-banner {
+      position: relative;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #bbf7d0;
+      border-radius: 16px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #166534;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .map-field {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 310px;
+      z-index: 4;
+    }
+
+    .map-trainer-hub {
+      position: absolute;
+      left: 50%;
+      top: 49%;
+      transform: translate(-50%, -50%);
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .map-radar-ring {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      border: 3px solid rgba(59, 130, 246, 0.55);
+      background: rgba(147, 197, 253, 0.16);
+      animation: mapRadarPulse 2.4s ease-out infinite;
+    }
+
+    .map-radar-ring.r2 {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes mapRadarPulse {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      100% { transform: scale(3.6); opacity: 0; }
+    }
+
+    .map-trainer-avatar {
+      position: relative;
+      z-index: 2;
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 3.5px solid #2563eb;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .map-wild-spawn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 96px;
+      height: 96px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 5;
+      transition: transform 0.15s ease;
+    }
+
+    .map-wild-spawn:active {
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    .map-wild-ring {
+      position: absolute;
+      bottom: 8px;
+      width: 66px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+      animation: spawnRingGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes spawnRingGlow {
+      0%, 100% { transform: scale(0.92); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    .map-wild-img {
+      position: relative;
+      z-index: 2;
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.28));
+      animation: wildMapBob 2.1s ease-in-out infinite;
+    }
+
+    @keyframes wildMapBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .map-wild-badge {
+      position: absolute;
+      top: 0;
+      right: 2px;
+      z-index: 4;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1.5px solid #facc15;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    .map-wild-badge.retry {
+      background: #ffedd5;
+      color: #c2410c;
+      border-color: #fb923c;
+    }
+
+    .map-bottom-bar {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .map-back-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #86efac;
+      background: #f0fdf4;
+      color: #166534;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .catch-arena {
       flex: 1;
       position: relative;
@@ -1613,10 +1855,49 @@
       <span class="writing-review-cta">쓰기 복습 →</span>
     </div>
 
+    <!-- Pokemon GO Overworld Map Screen -->
+    <section id="mapScreen" class="map-screen" aria-label="주변 포켓몬 지도">
+      <svg class="map-terrain-svg" viewBox="0 0 400 480" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-20,110 Q140,145 200,240 T420,370" fill="none" stroke="#fef3c7" stroke-width="26" stroke-linecap="round" opacity="0.72"/>
+        <path d="M410,95 Q270,150 200,240 T-10,395" fill="none" stroke="#fef3c7" stroke-width="22" stroke-linecap="round" opacity="0.65"/>
+        <ellipse cx="70" cy="435" rx="75" ry="38" fill="#7dd3fc" opacity="0.55"/>
+        <circle cx="345" cy="70" r="46" fill="#22c55e" opacity="0.22"/>
+        <circle cx="48" cy="215" r="34" fill="#22c55e" opacity="0.2"/>
+      </svg>
+
+      <div id="mapTopBanner" class="map-top-banner">
+        🗺️ 주변에 포켓몬이 나타났어요! 잡을 포켓몬을 눌러보세요!
+      </div>
+
+      <div id="mapField" class="map-field">
+        <div class="map-trainer-hub" aria-hidden="true">
+          <div class="map-radar-ring"></div>
+          <div class="map-radar-ring r2"></div>
+          <div class="map-trainer-avatar">
+            <svg viewBox="0 0 100 100" style="width:48px;height:48px;">
+              <path d="M22,44 C22,20 78,20 78,44 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
+              <rect x="40" y="26" width="20" height="14" fill="#ffffff"/>
+              <path d="M18,44 L84,44 C84,50 72,52 50,51 C30,50 18,49 18,44 Z" fill="#dc2626" stroke="#1e293b" stroke-width="3"/>
+              <circle cx="50" cy="64" r="20" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
+              <circle cx="43" cy="62" r="2.8" fill="#1e293b"/>
+              <circle cx="57" cy="62" r="2.8" fill="#1e293b"/>
+              <path d="M44,72 Q50,77 56,72" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div id="mapSpawnsLayer"></div>
+      </div>
+
+      <div class="map-bottom-bar">
+        <button id="mapShuffleBtn" type="button" class="small-btn green hidden" style="border-radius:999px;padding:7px 14px;">🔄 다른 포켓몬 찾기</button>
+      </div>
+    </section>
+
     <!-- Main Question Card -->
-    <main id="questionCard" class="question-card">
+    <main id="questionCard" class="question-card hidden">
       <div class="card-meta-row">
         <div class="meta-badges">
+          <button id="backToMapBtn" type="button" class="map-back-pill">🗺️ 지도</button>
           <span id="seriesBadge" class="badge badge-pokemon">포켓몬</span>
           <span id="cardStageBadge" class="badge badge-stage">1단계</span>
         </div>
@@ -1651,7 +1932,7 @@
         <div id="postWrongActions" class="post-wrong-actions" aria-label="틀렸을 때 선택">
           <button id="wrongWriteBtn" type="button" class="action-choice-btn write">✏️ 10번 쓰기</button>
           <button id="wrongListenBtn" type="button" class="action-choice-btn listen">🔊 다시 듣기</button>
-          <button id="wrongNextBtn" type="button" class="action-choice-btn next">➡️ 다음 문제</button>
+          <button id="wrongNextBtn" type="button" class="action-choice-btn next">🗺️ 지도로</button>
         </div>
       </div>
 
@@ -1831,6 +2112,13 @@
       </div>
       <div id="catchArena" class="catch-arena">
         <div id="catchHitsBar" class="catch-hits-bar">남은 힘: ●●</div>
+        <div class="catch-power-wrap" aria-hidden="true">
+          <span class="catch-power-lbl">세게</span>
+          <div class="catch-power-track">
+            <div id="catchPowerNeedle" class="catch-power-needle"></div>
+          </div>
+          <span class="catch-power-lbl">약함</span>
+        </div>
         <svg id="catchGuideSvg" class="catch-guide-svg" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <marker id="guideArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -1862,7 +2150,7 @@
               <circle cx="50" cy="50" r="7" fill="#e2e8f0"/>
             </svg>
           </div>
-          <button id="catchNextBtn" type="button" class="catch-next-btn">➡️ 다음 포켓몬 만나기!</button>
+          <button id="catchNextBtn" type="button" class="catch-next-btn">🗺️ 주변 포켓몬 찾으러 가기!</button>
         </div>
       </div>
     </div>
@@ -2819,6 +3107,12 @@
         goalBanner: document.getElementById('goalBanner'),
         writingReviewBar: document.getElementById('writingReviewBar'),
         wrongCountBadge: document.getElementById('wrongCountBadge'),
+        mapScreen: document.getElementById('mapScreen'),
+        mapTopBanner: document.getElementById('mapTopBanner'),
+        mapField: document.getElementById('mapField'),
+        mapSpawnsLayer: document.getElementById('mapSpawnsLayer'),
+        mapShuffleBtn: document.getElementById('mapShuffleBtn'),
+        backToMapBtn: document.getElementById('backToMapBtn'),
         questionCard: document.getElementById('questionCard'),
         doneScreen: document.getElementById('doneScreen'),
         doneSummaryText: document.getElementById('doneSummaryText'),
@@ -2856,6 +3150,7 @@
         catchGuideBtn: document.getElementById('catchGuideBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
         catchHitsBar: document.getElementById('catchHitsBar'),
+        catchPowerNeedle: document.getElementById('catchPowerNeedle'),
         catchGuideSvg: document.getElementById('catchGuideSvg'),
         catchSpinRing: document.getElementById('catchSpinRing'),
         catchGuidePath: document.getElementById('catchGuidePath'),
@@ -3020,14 +3315,52 @@
         els.deleteImgBtn.classList.add('hidden');
       }
 
-      function renderQuestion() {
+      const MAP_SLOTS = [
+        { left: '22%', top: '20%' },
+        { left: '78%', top: '22%' },
+        { left: '18%', top: '54%' },
+        { left: '82%', top: '55%' },
+        { left: '50%', top: '80%' },
+      ];
+      let freePracticeSpawns = [];
+
+      function refreshFreePracticeSpawns() {
+        const chars = [...getFilteredCharacters()];
+        shuffleArray(chars);
+        freePracticeSpawns = chars.slice(0, MAP_SLOTS.length).map((ch) => {
+          const orderedBlanks = getWordOrderedBlankIndices(ch.name);
+          return {
+            char: ch,
+            blankIdx: orderedBlanks[Math.floor(Math.random() * orderedBlanks.length)],
+            wasWrong: false,
+          };
+        });
+      }
+
+      function getMapSpawnItems() {
+        if (freePracticeMode) {
+          if (freePracticeSpawns.length === 0) refreshFreePracticeSpawns();
+          return freePracticeSpawns;
+        }
+        const dq = ensureDailyQueue();
+        const allMap = new Map(getAllCharacters().map((c) => [c.name, c]));
+        dq.items = dq.items.filter((it) => allMap.has(it.name));
+        return dq.items.slice(0, MAP_SLOTS.length).map((it) => ({
+          char: allMap.get(it.name),
+          blankIdx: it.blankIdx,
+          wasWrong: Boolean(it.wasWrong),
+        }));
+      }
+
+      function renderMapScreen() {
         clearTimeout(advanceTimer);
         clearTimeout(feedbackSpeakTimer);
+        currentQuestion = null;
         renderEnergyAndHeader();
 
-        const activeItem = getActiveQueueItem();
-        if (!activeItem) {
-          currentQuestion = null;
+        const spawns = getMapSpawnItems();
+        if (spawns.length === 0 && !freePracticeMode) {
+          els.mapScreen.classList.add('hidden');
           els.questionCard.classList.add('hidden');
           els.doneScreen.classList.add('visible');
           const filterLabel = appState.settings.stageFilter === '1'
@@ -3048,8 +3381,83 @@
           return;
         }
 
+        els.doneScreen.classList.remove('visible');
+        els.questionCard.classList.add('hidden');
+        els.mapScreen.classList.remove('hidden');
+
+        if (freePracticeMode) {
+          els.mapTopBanner.textContent = '🗺️ 자유 탐험 중! 주변 포켓몬을 눌러 한글을 맞혀보세요!';
+        } else {
+          const dq = ensureDailyQueue();
+          els.mapTopBanner.textContent = `🗺️ 주변 포켓몬을 눌러 한글을 맞혀보세요! (오늘 남은 ${dq.items.length}마리)`;
+        }
+        els.mapShuffleBtn.classList.toggle('hidden', !freePracticeMode);
+
+        els.mapSpawnsLayer.innerHTML = '';
+        spawns.forEach((sp, i) => {
+          const slot = MAP_SLOTS[i % MAP_SLOTS.length];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'map-wild-spawn';
+          btn.style.left = slot.left;
+          btn.style.top = slot.top;
+          btn.setAttribute('aria-label', '야생 포켓몬');
+
+          const ring = document.createElement('div');
+          ring.className = 'map-wild-ring';
+          btn.appendChild(ring);
+
+          const badge = document.createElement('span');
+          badge.className = 'map-wild-badge' + (sp.wasWrong ? ' retry' : '');
+          badge.textContent = sp.wasWrong ? '🔁' : `${sp.char.stage}단계`;
+          btn.appendChild(badge);
+
+          const src = getPokemonArtworkSrc(sp.char);
+          if (src) {
+            const img = document.createElement('img');
+            img.className = 'map-wild-img';
+            img.src = src;
+            img.alt = '야생 포켓몬';
+            img.style.animationDelay = `${i * 0.35}s`;
+            img.onerror = () => {
+              img.remove();
+              const fb = document.createElement('div');
+              fb.className = 'map-wild-img';
+              fb.style.animationDelay = `${i * 0.35}s`;
+              fb.innerHTML = renderFallbackIllustration(sp.char);
+              btn.appendChild(fb);
+            };
+            btn.appendChild(img);
+          } else {
+            const fb = document.createElement('div');
+            fb.className = 'map-wild-img';
+            fb.style.animationDelay = `${i * 0.35}s`;
+            fb.innerHTML = renderFallbackIllustration(sp.char);
+            btn.appendChild(fb);
+          }
+
+          btn.addEventListener('click', () => {
+            playChime(659.25, 0.08);
+            renderQuestion(sp);
+          });
+          els.mapSpawnsLayer.appendChild(btn);
+        });
+      }
+
+      function renderQuestion(selectedItem = null) {
+        clearTimeout(advanceTimer);
+        clearTimeout(feedbackSpeakTimer);
+        renderEnergyAndHeader();
+
+        const activeItem = selectedItem || getActiveQueueItem();
+        if (!activeItem) {
+          renderMapScreen();
+          return;
+        }
+
         const nextChar = activeItem.char;
         const blankIdx = activeItem.blankIdx;
+        els.mapScreen.classList.add('hidden');
         els.questionCard.classList.remove('hidden');
         els.doneScreen.classList.remove('visible');
 
@@ -3167,7 +3575,8 @@
 
           if (!freePracticeMode) {
             const dq = ensureDailyQueue();
-            const finishedItem = dq.items.shift();
+            const qIdx = dq.items.findIndex((it) => it.name === q.char.name);
+            const finishedItem = qIdx >= 0 ? dq.items.splice(qIdx, 1)[0] : null;
             const wasWrongToday = finishedItem ? Boolean(finishedItem.wasWrong) : q.wasWrongToday;
 
             card.correct += 1;
@@ -3194,6 +3603,7 @@
             showFloatingReward(`+${gained}분 ⚡`);
             saveState();
           } else {
+            freePracticeSpawns = freePracticeSpawns.filter((sp) => sp.char.name !== q.char.name);
             els.feedbackMsg.textContent = `정답! ${q.char.name}! 참 잘했어요 🎉`;
             els.feedbackMsg.className = 'feedback-msg success';
           }
@@ -3222,10 +3632,11 @@
             card.box = 1;
             card.nextReviewDate = today;
 
-            // Move front item to the very back of today's queue keeping the EXACT same blankIdx
+            // Move selected item to the very back of today's queue keeping the EXACT same blankIdx
             const dq = ensureDailyQueue();
-            if (dq.items.length > 0 && dq.items[0].name === q.char.name) {
-              const missedItem = dq.items.shift();
+            const qIdx = dq.items.findIndex((it) => it.name === q.char.name);
+            if (qIdx >= 0) {
+              const missedItem = dq.items.splice(qIdx, 1)[0];
               missedItem.wasWrong = true;
               dq.items.push(missedItem);
             }
@@ -3653,7 +4064,7 @@
               await ImageStore.remove(ch.name);
               saveState();
               renderParentModal();
-              renderQuestion();
+              renderMapScreen();
               showToast(`'${ch.name}' 단어를 삭제했어요.`);
             });
             actions.appendChild(delWordBtn);
@@ -3674,7 +4085,7 @@
         rebuildDailyQueue();
         saveState();
         renderParentModal();
-        renderQuestion();
+        renderMapScreen();
       });
 
       els.dailyLimitSelect.addEventListener('change', () => {
@@ -3683,7 +4094,7 @@
         rebuildDailyQueue();
         saveState();
         renderParentModal();
-        renderQuestion();
+        renderMapScreen();
       });
 
       els.writeSpeedSelect.addEventListener('change', () => {
@@ -3755,7 +4166,7 @@
         els.newWordName.value = '';
         els.newWordPokeId.value = '';
         renderParentModal();
-        renderQuestion();
+        renderMapScreen();
         showToast(`'${name}' 단어를 추가했어요!`);
       });
 
@@ -3779,7 +4190,7 @@
         freePracticeMode = false;
         saveState();
         renderParentModal();
-        renderQuestion();
+        renderMapScreen();
         showToast('학습 기록을 초기화했어요.');
       });
 
@@ -3790,7 +4201,7 @@
         freePracticeMode = false;
         saveState();
         renderParentModal();
-        renderQuestion();
+        renderMapScreen();
         showToast('모든 데이터를 초기화했어요.');
       });
 
@@ -3809,15 +4220,24 @@
         speakKo(`정답은 ${currentQuestion.targetChar}, ${currentQuestion.char.name}예요!`, 0.88);
       });
 
+      els.backToMapBtn.addEventListener('click', () => {
+        renderMapScreen();
+      });
+
+      els.mapShuffleBtn.addEventListener('click', () => {
+        refreshFreePracticeSpawns();
+        renderMapScreen();
+      });
+
       els.wrongNextBtn.addEventListener('click', () => {
-        renderQuestion();
+        renderMapScreen();
       });
 
       els.moreCardsBtn.addEventListener('click', () => {
         const added = appendMoreToDailyQueue();
         if (added > 0) {
           freePracticeMode = false;
-          renderQuestion();
+          renderMapScreen();
         } else {
           showToast('오늘 풀 수 있는 카드를 모두 완료했어요!');
         }
@@ -3825,7 +4245,8 @@
 
       els.freePracticeBtn.addEventListener('click', () => {
         freePracticeMode = true;
-        renderQuestion();
+        refreshFreePracticeSpawns();
+        renderMapScreen();
       });
 
       els.closeCelebrationBtn.addEventListener('click', () => {
@@ -4657,6 +5078,7 @@
         catchState.hitsLanded = 0;
         catchState.pointerId = null;
 
+        els.catchPowerNeedle.classList.remove('show');
         els.catchBannerTitle.textContent = `⚡ ${char.name}(이)가 나타났다!`;
         els.catchRewardBadge.textContent = gainedMinutes > 0 ? `+${gainedMinutes}분` : '포켓볼 보너스!';
         els.catchStatusPill.textContent = '공을 빙글빙글 돌린 뒤 점선대로 던져보세요! (커브볼 2배!)';
@@ -4690,7 +5112,7 @@
         setTimeout(updateCatchGuideLine, 80);
       }
 
-      function launchPokeballThrow(flickDx = 0, flickDy = -260, isTapThrow = false) {
+      function launchPokeballThrow(flickDx = 0, flickDy = -260, isTapThrow = false, powerRatio = 1.0) {
         if (catchState.phase !== 'ready' || !catchState.char) return;
         const wasCurve = catchState.isCurveCharged && !isTapThrow;
         const spinDir = catchState.spinDir;
@@ -4698,6 +5120,11 @@
         els.catchGuideSvg.style.opacity = '0';
         els.catchStatusPill.textContent = wasCurve ? '🌀 회전 커브볼 발사!!' : '얍! 포켓볼 날아간다!';
         playChime(wasCurve ? 698.46 : 587.33, 0.09);
+
+        // Show throw power needle on left meter (0.42..1.42 -> 0%..100%)
+        const needlePct = Math.max(0, Math.min(100, ((powerRatio - 0.42) / 1.0) * 100));
+        els.catchPowerNeedle.style.bottom = `${needlePct}%`;
+        els.catchPowerNeedle.classList.add('show');
 
         const arenaRect = els.catchArena.getBoundingClientRect();
         const ballRect = els.catchBallWrap.getBoundingClientRect();
@@ -4711,11 +5138,16 @@
         const baseDx = targetCx - ballCx;
         const baseDy = targetCy - ballCy;
 
+        const isShort = !isTapThrow && powerRatio < 0.76;
+        const isOver = !isTapThrow && powerRatio > 1.26;
+        const effectiveDepth = (isShort || isOver) ? powerRatio : 1.0;
+
         let endX = baseDx;
-        let endY = baseDy;
+        let endY = baseDy * effectiveDepth;
         let ctrlX = baseDx * 0.5;
-        let ctrlY = baseDy * 0.5 - 45;
-        let hit = true;
+        let ctrlY = endY * 0.5 - (isShort ? 22 : isOver ? 92 : 52);
+        let horizHit = true;
+        let missReason = null;
 
         if (wasCurve) {
           // Curveball flight along Bezier arc matching real Pokemon GO!
@@ -4724,27 +5156,41 @@
 
           // If player threw strongly into the WRONG opposite side, curve misses away!
           if (flickDx * expectedSide < -58) {
-            hit = false;
+            horizHit = false;
+            missReason = 'side';
             endX = baseDx - expectedSide * 165;
             ctrlX = endX * 0.45;
-            ctrlY = baseDy * 0.5;
+            ctrlY = endY * 0.5;
           } else {
-            // Smooth curve matching the guide path right into center target!
-            hit = true;
+            // Smooth curve matching the guide path right into target depth!
+            horizHit = true;
             endX = baseDx;
-            ctrlX = baseDx + expectedSide * outwardStrength;
-            ctrlY = baseDy * 0.52;
+            ctrlX = baseDx + expectedSide * outwardStrength * effectiveDepth;
+            ctrlY = endY * 0.52;
           }
         } else if (!isTapThrow) {
           const swipeAimOffset = Math.max(-135, Math.min(135, flickDx * 0.75));
           endX = baseDx + swipeAimOffset * 0.55;
           ctrlX = endX * 0.5;
-          ctrlY = baseDy * 0.5 - 52;
+          ctrlY = endY * 0.5 - (isShort ? 22 : isOver ? 92 : 52);
           const missThreshold = Math.max(76, arenaRect.width * 0.23);
-          hit = Math.abs(swipeAimOffset * 0.55) <= missThreshold;
+          horizHit = Math.abs(swipeAimOffset * 0.55) <= missThreshold;
+          if (!horizHit) missReason = 'side';
         }
 
-        const duration = wasCurve ? 490 : 420;
+        if (isShort) missReason = 'short';
+        else if (isOver) missReason = 'over';
+
+        const hit = horizHit && !isShort && !isOver;
+        let grade = '나이스!';
+        if (hit) {
+          const delta = Math.abs(powerRatio - 1.0);
+          if (delta <= 0.09) grade = '엑설런트!!';
+          else if (delta <= 0.17) grade = '그레이트!';
+        }
+
+        const endScale = isShort ? 0.68 : isOver ? 0.28 : 0.52;
+        const duration = isShort ? 360 : isOver ? 460 : (wasCurve ? 490 : 420);
         const startT = performance.now();
 
         function step(now) {
@@ -4753,7 +5199,7 @@
           // Quadratic Bezier B(t) = u^2 P0 + 2 u t P_ctrl + t^2 P_end
           const x = 2 * u * t * ctrlX + t * t * endX;
           const y = 2 * u * t * ctrlY + t * t * endY;
-          const scale = 1 - 0.48 * t;
+          const scale = 1 - (1 - endScale) * t;
           const rot = (wasCurve ? 900 : 540) * t * (spinDir >= 0 ? 1 : -1);
 
           els.catchBallWrap.style.transform = `translate(${x}px, ${y}px) scale(${scale}) rotate(${rot}deg)`;
@@ -4761,27 +5207,33 @@
           if (t < 1) {
             catchState.animId = requestAnimationFrame(step);
           } else if (hit) {
-            onPokeballHit(endX, endY, wasCurve);
+            onPokeballHit(endX, endY, wasCurve, grade);
           } else {
-            onPokeballMiss(wasCurve);
+            onPokeballMiss(wasCurve, missReason);
           }
         }
         catchState.animId = requestAnimationFrame(step);
       }
 
-      function onPokeballMiss(wasCurve = false) {
+      function onPokeballMiss(wasCurve = false, missReason = 'side') {
         els.catchBallWrap.style.opacity = '0';
-        els.catchStatusPill.textContent = wasCurve
-          ? '앗! 커브볼이 빗나갔어요! 점선 쪽으로 던져봐요!'
-          : '어이쿠! 살짝 빗나갔어요! 다시 던져봐요!';
+        if (missReason === 'short') {
+          els.catchStatusPill.textContent = '앗! 힘이 약해서 앞에 떨어졌어요! 조금 더 빠르게 위로 쓱!';
+        } else if (missReason === 'over') {
+          els.catchStatusPill.textContent = '우와, 너무 세게 던져서 위로 넘어갔어요! 조금만 살살!';
+        } else {
+          els.catchStatusPill.textContent = wasCurve
+            ? '앗! 커브볼이 빗나갔어요! 점선 쪽으로 던져봐요!'
+            : '어이쿠! 살짝 빗나갔어요! 다시 던져봐요!';
+        }
         playChime(240, 0.12);
         setTimeout(() => {
           if (!els.catchModal.classList.contains('open')) return;
           resetCatchBallReady();
-        }, 620);
+        }, 680);
       }
 
-      function onPokeballHit(hitX, hitY, wasCurve = false) {
+      function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!') {
         catchState.phase = 'wiggling';
         const power = wasCurve ? 2 : 1;
         catchState.hitsLanded += power;
@@ -4793,9 +5245,15 @@
         els.catchFlashBurst.classList.add('active');
         els.catchPokemonZone.classList.add('absorbed');
         els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
-        els.catchStatusPill.textContent = wasCurve
-          ? '🌀 나이스 커브볼! (포획력 2배!) 두근두근...'
-          : '쏙 들어갔다! 잡힐까...? 두근두근!';
+        if (wasCurve) {
+          els.catchStatusPill.textContent = grade === '엑설런트!!'
+            ? '🌀✨ 엑설런트 커브볼!! (포획력 2배!) 두근두근...'
+            : `🌀 ${grade} 커브볼! (포획력 2배!) 두근두근...`;
+        } else {
+          els.catchStatusPill.textContent = grade === '엑설런트!!'
+            ? '✨ 엑설런트!! 쏙 들어갔다! 잡힐까...?'
+            : `${grade} 쏙 들어갔다! 잡힐까...? 두근두근!`;
+        }
 
         // Drop Pokeball onto the grass
         const dropY = hitY + 46;
@@ -4935,19 +5393,27 @@
         if (catchState.phase !== 'ready' || e.pointerId !== catchState.pointerId) return;
         catchState.pointerId = null;
 
-        const first = catchState.trail[0] || { x: catchState.startX, y: catchState.startY };
+        const now = performance.now();
+        const first = catchState.trail[0] || { x: catchState.startX, y: catchState.startY, t: now - 120 };
+        const dt = Math.max(30, now - first.t);
         const flickDx = e.clientX - first.x;
         const flickDy = e.clientY - first.y;
         const totalDx = e.clientX - catchState.startX;
         const totalDy = e.clientY - catchState.startY;
         const totalDist = Math.hypot(totalDx, totalDy);
 
-        // Upward flick (either recent flick or overall upward drag)
-        if (flickDy < -32 || totalDy < -45) {
-          launchPokeballThrow(flickDx, flickDy, false);
+        // Velocity-sensitive throw: slow drag -> short, fast flick -> far
+        if (flickDy < -24 || totalDy < -36) {
+          const upSpeed = Math.max(0, -flickDy) / dt; // px per ms
+          const upDist = Math.max(0, -flickDy, -totalDy);
+          const powerRatio = Math.max(
+            0.42,
+            Math.min(1.42, 0.36 + upSpeed * 0.46 + Math.min(1, upDist / 240) * 0.36)
+          );
+          launchPokeballThrow(flickDx, flickDy, false, powerRatio);
         } else if (totalDist < 20 && !catchState.isCurveCharged) {
           // Simple tap throw for younger kids
-          launchPokeballThrow(0, -260, true);
+          launchPokeballThrow(0, -260, true, 1.0);
         } else {
           // Finished spinning or small drag -> snap ball back ready (keep curve charge!)
           els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1)';
@@ -4963,13 +5429,13 @@
       // Tapping directly on the Pokemon target throws a straight Pokeball
       els.catchPokemonZone.addEventListener('click', () => {
         if (catchState.phase === 'ready') {
-          launchPokeballThrow(0, -260, true);
+          launchPokeballThrow(0, -260, true, 1.0);
         }
       });
 
       els.catchNextBtn.addEventListener('click', () => {
         els.catchModal.classList.remove('open');
-        renderQuestion();
+        renderMapScreen();
       });
 
       // Pokedex Modal
@@ -5038,7 +5504,7 @@
       // =========================================================
       async function boot() {
         await ImageStore.init();
-        renderQuestion();
+        renderMapScreen();
       }
 
       boot();
