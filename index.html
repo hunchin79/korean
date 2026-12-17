@@ -1939,8 +1939,9 @@
 
     @keyframes pokeWildBob {
       0%, 100% { transform: translate(0, 0); }
-      25% { transform: translate(-10px, -6px); }
-      75% { transform: translate(10px, -4px); }
+      25% { transform: translate(-10px, -10px); }
+      50% { transform: translate(0, -3px); }
+      75% { transform: translate(10px, -8px); }
     }
 
     .catch-pokemon-zone.absorbed {
@@ -1948,6 +1949,13 @@
       transform: scale(0.08);
       opacity: 0;
       transition: transform 0.35s ease-in, opacity 0.35s ease-in;
+    }
+
+    .catch-pokemon-zone.fled {
+      animation: none;
+      transform: translateY(-48px) scale(0.18);
+      opacity: 0;
+      transition: transform 0.45s ease-in, opacity 0.45s ease-in;
     }
 
     .catch-target-ring {
@@ -1976,8 +1984,12 @@
       border-color: #facc15;
     }
 
-    .catch-target-inner.ring-hard {
+    .catch-target-inner.ring-orange {
       border-color: #f97316;
+    }
+
+    .catch-target-inner.ring-red {
+      border-color: #ef4444;
     }
 
     @keyframes targetRingShrink {
@@ -3511,6 +3523,11 @@
       // =========================================================
       // 4. App State & Persistence
       // =========================================================
+      const DAILY_ALLOWANCE = {
+        balls: { great: 99, ultra: 49, master: 3 },
+        berries: { razz: 30, nanab: 20, pinap: 10, golden: 5 },
+      };
+
       const DEFAULT_STATE = {
         energyMinutes: 0,
         celebrated30: false,
@@ -3526,10 +3543,12 @@
         customWords: [], // [{ name, series, stage, pokeId }]
         wrongLetters: [], // [{ letter, word, count }]
         caughtCounts: {}, // { [name]: number }
+        candies: {}, // { [name]: number }
         dailyQueue: null, // { deckVersion, date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
+        inventoryDate: null,
         inventory: {
-          balls: { poke: 15, great: 3, ultra: 2, master: 1 },
-          berries: { razz: 3, nanab: 3, pinap: 2, golden: 1 },
+          balls: { poke: 999, great: 99, ultra: 49, master: 3 },
+          berries: { razz: 30, nanab: 20, pinap: 10, golden: 5 },
         },
         selectedBall: 'poke',
       };
@@ -3572,10 +3591,12 @@
             customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
             wrongLetters: [],
             caughtCounts: parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? parsed.caughtCounts : {},
+            candies: parsed.candies && typeof parsed.candies === 'object' ? parsed.candies : {},
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
+            inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
               balls: parsedBalls ? {
-                poke: Math.max(0, Number(parsedBalls.poke) || 0),
+                poke: 999,
                 great: Math.max(0, Number(parsedBalls.great) || 0),
                 ultra: Math.max(0, Number(parsedBalls.ultra) || 0),
                 master: Math.max(0, Number(parsedBalls.master) || 0),
@@ -3592,6 +3613,23 @@
         } catch (e) {
           return structuredCloneCompat(DEFAULT_STATE);
         }
+      }
+
+      function ensureDailyInventory() {
+        const today = getTodayStr();
+        if (appState.inventoryDate === today) return;
+        const b = appState.inventory.balls;
+        const f = appState.inventory.berries;
+        b.poke = 999;
+        b.great = Math.max(b.great || 0, DAILY_ALLOWANCE.balls.great);
+        b.ultra = Math.max(b.ultra || 0, DAILY_ALLOWANCE.balls.ultra);
+        b.master = Math.max(b.master || 0, DAILY_ALLOWANCE.balls.master);
+        f.razz = Math.max(f.razz || 0, DAILY_ALLOWANCE.berries.razz);
+        f.nanab = Math.max(f.nanab || 0, DAILY_ALLOWANCE.berries.nanab);
+        f.pinap = Math.max(f.pinap || 0, DAILY_ALLOWANCE.berries.pinap);
+        f.golden = Math.max(f.golden || 0, DAILY_ALLOWANCE.berries.golden);
+        appState.inventoryDate = today;
+        saveState();
       }
 
       function structuredCloneCompat(obj) {
@@ -3639,18 +3677,18 @@
       // =========================================================
       const BALL_ORDER = ['poke', 'great', 'ultra', 'master'];
       const BALL_TYPES = {
-        poke: { id: 'poke', name: '몬스터볼', shortName: '몬스터볼', effect: '기본 잡기', power: 1, hitScale: 1.0, guaranteed: false },
-        great: { id: 'great', name: '슈퍼볼', shortName: '슈퍼볼', effect: '잡기 2배', power: 2, hitScale: 1.12, guaranteed: false },
-        ultra: { id: 'ultra', name: '하이퍼볼', shortName: '하이퍼볼', effect: '잡기 3배', power: 3, hitScale: 1.2, guaranteed: false },
-        master: { id: 'master', name: '마스터볼', shortName: '마스터볼', effect: '100% 한방!', power: 99, hitScale: 1.5, guaranteed: true },
+        poke: { id: 'poke', name: '몬스터볼', shortName: '몬스터볼', effect: '무한 · 기본', power: 1, rateMult: 1.0, hitScale: 1.0, infinite: true, guaranteed: false },
+        great: { id: 'great', name: '슈퍼볼', shortName: '슈퍼볼', effect: '확률 1.5배', power: 2, rateMult: 1.5, hitScale: 1.12, infinite: false, guaranteed: false },
+        ultra: { id: 'ultra', name: '하이퍼볼', shortName: '하이퍼볼', effect: '확률 2배', power: 3, rateMult: 2.0, hitScale: 1.2, infinite: false, guaranteed: false },
+        master: { id: 'master', name: '마스터볼', shortName: '마스터볼', effect: '100% 한방!', power: 99, rateMult: 99, hitScale: 1.5, infinite: false, guaranteed: true },
       };
 
       const BERRY_ORDER = ['razz', 'nanab', 'pinap', 'golden'];
       const BERRY_TYPES = {
-        razz: { id: 'razz', name: '라즈열매', shortName: '라즈열매', effect: '잡기 쉬워짐' },
-        nanab: { id: 'nanab', name: '나나열매', shortName: '나나열매', effect: '얌전해짐' },
-        pinap: { id: 'pinap', name: '파인열매', shortName: '파인열매', effect: '에너지+1분' },
-        golden: { id: 'golden', name: '황금라즈', shortName: '황금라즈', effect: '초강력 한방!' },
+        razz: { id: 'razz', name: '라즈열매', shortName: '라즈열매', effect: '포획률 상승' },
+        nanab: { id: 'nanab', name: '나나열매', shortName: '나나열매', effect: '움직임 멈춤' },
+        pinap: { id: 'pinap', name: '파인열매', shortName: '파인열매', effect: '사탕 2배!' },
+        golden: { id: 'golden', name: '황금라즈', shortName: '황금라즈', effect: '초강력 포획!' },
       };
 
       function getBallSvg(id) {
@@ -3754,30 +3792,26 @@
 
       function grantHangulItemRewards(stage, isReview, isFreePractice) {
         const drops = [];
-        const pokeQty = isFreePractice ? 1 : (Math.random() < 0.4 ? 2 : 1);
-        appState.inventory.balls.poke = (appState.inventory.balls.poke || 0) + pokeQty;
-        drops.push({ kind: 'ball', id: 'poke', shortName: BALL_TYPES.poke.shortName, qty: pokeQty });
-
         const boostHard = stage === 2 || isReview;
         const specialTable = boostHard ? [
-          { kind: 'ball', id: 'great', w: 26 },
-          { kind: 'berry', id: 'razz', w: 20 },
+          { kind: 'ball', id: 'great', w: 28 },
+          { kind: 'berry', id: 'razz', w: 22 },
           { kind: 'ball', id: 'ultra', w: 20 },
           { kind: 'berry', id: 'nanab', w: 12 },
           { kind: 'berry', id: 'pinap', w: 10 },
-          { kind: 'ball', id: 'master', w: 6 },
-          { kind: 'berry', id: 'golden', w: 6 },
+          { kind: 'ball', id: 'master', w: 4 },
+          { kind: 'berry', id: 'golden', w: 4 },
         ] : [
-          { kind: 'ball', id: 'great', w: 30 },
-          { kind: 'berry', id: 'razz', w: 22 },
+          { kind: 'ball', id: 'great', w: 32 },
+          { kind: 'berry', id: 'razz', w: 24 },
           { kind: 'ball', id: 'ultra', w: 16 },
           { kind: 'berry', id: 'nanab', w: 14 },
           { kind: 'berry', id: 'pinap', w: 10 },
-          { kind: 'ball', id: 'master', w: 4 },
-          { kind: 'berry', id: 'golden', w: 4 },
+          { kind: 'ball', id: 'master', w: 2 },
+          { kind: 'berry', id: 'golden', w: 2 },
         ];
 
-        const shouldDropSpecial = !isFreePractice || Math.random() < 0.45;
+        const shouldDropSpecial = !isFreePractice || Math.random() < 0.6;
         if (shouldDropSpecial) {
           const picked = pickWeightedItem(specialTable);
           if (picked.kind === 'ball') {
@@ -6057,9 +6091,9 @@
       // =========================================================
       const catchState = {
         char: null,
-        phase: 'ready', // 'ready' | 'flying' | 'wiggling' | 'caught'
-        requiredHits: 1,
-        hitsLanded: 0,
+        phase: 'ready', // 'ready' | 'flying' | 'wiggling' | 'caught' | 'fled'
+        baseCatchRate: 0.55,
+        attempts: 0,
         showGuide: true,
         isCurveCharged: false,
         spinDir: 1, // +1 clockwise (throw right -> curves left), -1 counter-clockwise (throw left -> curves right)
@@ -6078,6 +6112,7 @@
         cp: 320,
         openTray: null,
         activeBallType: 'poke',
+        heldItem: { kind: 'ball', id: 'poke' },
       };
 
       function getPokemonArtworkSrc(char) {
@@ -6089,26 +6124,49 @@
         return null;
       }
 
+      function computeCatchChance(ballId, berryId, wasCurve = false, grade = '나이스!') {
+        const ball = BALL_TYPES[ballId] || BALL_TYPES.poke;
+        if (ball.guaranteed) return 1.0;
+        const berryMult = berryId === 'golden' ? 2.5 : (berryId === 'razz' ? 1.55 : 1.0);
+        const curveMult = wasCurve ? 1.25 : 1.0;
+        const gradeMult = grade === '엑설런트!!' ? 1.28 : (grade === '그레이트!' ? 1.12 : 1.0);
+        const attemptBoost = catchState.attempts * 0.22;
+        return Math.min(0.99, Math.max(0.12, catchState.baseCatchRate * ball.rateMult * berryMult * curveMult * gradeMult + attemptBoost));
+      }
+
+      function getPreviewCatchRate() {
+        const selBallId = ensureUsableBallSelected();
+        const ball = BALL_TYPES[selBallId] || BALL_TYPES.poke;
+        if (ball.guaranteed) return 1.0;
+        const berryMult = catchState.activeBerry === 'golden' ? 2.5 : (catchState.activeBerry === 'razz' ? 1.55 : 1.0);
+        const attemptBoost = catchState.attempts * 0.22;
+        return Math.min(0.99, Math.max(0.12, catchState.baseCatchRate * ball.rateMult * berryMult + attemptBoost));
+      }
+
       function renderCatchHitsBar() {
-        const left = Math.max(0, catchState.requiredHits - catchState.hitsLanded);
-        const dots = '●'.repeat(left) + '○'.repeat(catchState.requiredHits - left);
-        els.catchHitsBar.textContent = dots || '✓';
+        const selBallId = ensureUsableBallSelected();
+        const ball = BALL_TYPES[selBallId] || BALL_TYPES.poke;
+        if (ball.guaranteed) {
+          els.catchHitsBar.textContent = '🟣 100% 한방';
+          return;
+        }
+        const rate = getPreviewCatchRate();
+        const pct = Math.round(rate * 100);
+        let label = '🟢 쉬움';
+        if (rate < 0.34) label = '🔴 어려움';
+        else if (rate < 0.50) label = '🟠 조금어려움';
+        else if (rate < 0.72) label = '🟡 보통';
+        els.catchHitsBar.textContent = `${label} ${pct}%`;
       }
 
       function ensureUsableBallSelected() {
         const balls = appState.inventory.balls;
-        const total = BALL_ORDER.reduce((sum, id) => sum + (balls[id] || 0), 0);
-        if (total <= 0) {
-          balls.poke = 5;
-          appState.selectedBall = 'poke';
-          saveState();
-          showToast('🎁 응원 선물! 몬스터볼 5개를 받았어요!');
-          return 'poke';
-        }
-        if ((balls[appState.selectedBall] || 0) > 0) {
+        balls.poke = 999;
+        const cur = BALL_TYPES[appState.selectedBall];
+        if (cur && (cur.infinite || (balls[appState.selectedBall] || 0) > 0)) {
           return appState.selectedBall;
         }
-        const firstAvailable = BALL_ORDER.find((id) => (balls[id] || 0) > 0) || 'poke';
+        const firstAvailable = BALL_ORDER.find((id) => BALL_TYPES[id].infinite || (balls[id] || 0) > 0) || 'poke';
         appState.selectedBall = firstAvailable;
         saveState();
         return firstAvailable;
@@ -6120,13 +6178,21 @@
         const selBallId = ensureUsableBallSelected();
         const selBall = BALL_TYPES[selBallId];
 
-        const totalBalls = BALL_ORDER.reduce((s, id) => s + (balls[id] || 0), 0);
         const totalBerries = BERRY_ORDER.reduce((s, id) => s + (berries[id] || 0), 0);
 
-        els.catchBallSvgHost.innerHTML = getBallSvg(selBallId);
-        els.catchBallCountPill.textContent = `${selBall.name} x${balls[selBallId] || 0}`;
+        if (catchState.heldItem && catchState.heldItem.kind === 'berry') {
+          const bId = catchState.heldItem.id;
+          const bInfo = BERRY_TYPES[bId];
+          els.catchBallSvgHost.innerHTML = getBerrySvg(bId);
+          els.catchBallCountPill.textContent = `${bInfo.name} x${berries[bId] || 0} (던지기!)`;
+        } else {
+          els.catchBallSvgHost.innerHTML = getBallSvg(selBallId);
+          els.catchBallCountPill.textContent = selBall.infinite
+            ? `${selBall.name} ∞`
+            : `${selBall.name} x${balls[selBallId] || 0}`;
+        }
         els.catchBallBtnIcon.innerHTML = getBallSvg(selBallId);
-        els.catchBallTotalBadge.textContent = String(totalBalls);
+        els.catchBallTotalBadge.textContent = '∞';
         els.catchBerryTotalBadge.textContent = String(totalBerries);
 
         if (catchState.activeBerry) {
@@ -6137,26 +6203,29 @@
           els.catchActiveBerryBadge.classList.add('hidden');
         }
 
-        // Target ring difficulty color relative to active ball power
-        const remainingHits = Math.max(1, catchState.requiredHits - catchState.hitsLanded);
-        els.catchTargetInner.classList.remove('ring-medium', 'ring-hard');
+        // Authentic green -> yellow -> orange -> red target ring based on live catch probability
+        const previewRate = getPreviewCatchRate();
+        els.catchTargetInner.classList.remove('ring-medium', 'ring-orange', 'ring-red');
         if (!selBall.guaranteed) {
-          if (remainingHits > selBall.power + 1) {
-            els.catchTargetInner.classList.add('ring-hard');
-          } else if (remainingHits > selBall.power) {
+          if (previewRate < 0.34) {
+            els.catchTargetInner.classList.add('ring-red');
+          } else if (previewRate < 0.50) {
+            els.catchTargetInner.classList.add('ring-orange');
+          } else if (previewRate < 0.72) {
             els.catchTargetInner.classList.add('ring-medium');
           }
         }
 
-        // Rebuild Berry Tray
+        // Rebuild Berry Tray (tap equips berry in center dock so child throws it at Pokemon!)
         els.catchBerryTray.innerHTML = '';
         BERRY_ORDER.forEach((id) => {
           const info = BERRY_TYPES[id];
           const count = berries[id] || 0;
+          const isHeld = catchState.heldItem && catchState.heldItem.kind === 'berry' && catchState.heldItem.id === id;
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'catch-tray-card' +
-            (catchState.activeBerry === id ? ' selected' : '') +
+            ((catchState.activeBerry === id || isHeld) ? ' selected' : '') +
             (count <= 0 ? ' empty' : '');
           card.innerHTML = `
             <div style="width:32px;height:32px;">${getBerrySvg(id)}</div>
@@ -6166,7 +6235,7 @@
           `;
           card.addEventListener('click', (e) => {
             e.stopPropagation();
-            feedBerry(id);
+            selectBerryToThrow(id);
           });
           els.catchBerryTray.appendChild(card);
         });
@@ -6176,27 +6245,30 @@
         BALL_ORDER.forEach((id) => {
           const info = BALL_TYPES[id];
           const count = balls[id] || 0;
+          const isSelectedBall = selBallId === id && (!catchState.heldItem || catchState.heldItem.kind === 'ball');
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'catch-tray-card' +
-            (selBallId === id ? ' selected' : '') +
-            (count <= 0 ? ' empty' : '');
+            (isSelectedBall ? ' selected' : '') +
+            (!info.infinite && count <= 0 ? ' empty' : '');
           card.innerHTML = `
             <div style="width:32px;height:32px;">${getBallSvg(id)}</div>
             <span class="catch-tray-name">${info.name}</span>
             <span class="catch-tray-effect">${info.effect}</span>
-            <span class="catch-tray-count">x${count}</span>
+            <span class="catch-tray-count">${info.infinite ? '∞' : `x${count}`}</span>
           `;
           card.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (count <= 0) {
-              els.catchStatusPill.textContent = `${info.name}이 없어요! 한글을 맞히면 더 받을 수 있어요!`;
+            if (!info.infinite && count <= 0) {
+              els.catchStatusPill.textContent = `${info.name}이 없어요! 몬스터볼은 무한대로 쓸 수 있어요!`;
               playChime(240, 0.08);
               return;
             }
             appState.selectedBall = id;
+            catchState.heldItem = { kind: 'ball', id };
             saveState();
             toggleCatchTray(null);
+            renderCatchHitsBar();
             renderCatchInventoryUI();
             playChime(659.25, 0.07);
             els.catchStatusPill.textContent = `${info.name} 선택! (${info.effect}) 위로 쓱 던져보세요!`;
@@ -6215,11 +6287,11 @@
         els.catchBallTray.classList.toggle('open', catchState.openTray === 'ball');
       }
 
-      function feedBerry(berryId) {
+      function selectBerryToThrow(berryId) {
         if (catchState.phase !== 'ready' || !catchState.char) return;
         const count = appState.inventory.berries[berryId] || 0;
         if (count <= 0) {
-          els.catchStatusPill.textContent = `${BERRY_TYPES[berryId].name}가 없어요! 한글 문제에서 모아봐요!`;
+          els.catchStatusPill.textContent = `${BERRY_TYPES[berryId].name}가 없어요! 다른 열매나 볼을 써봐요!`;
           playChime(240, 0.08);
           return;
         }
@@ -6229,48 +6301,68 @@
           playChime(330, 0.07);
           return;
         }
+        catchState.heldItem = { kind: 'berry', id: berryId };
+        catchState.isCurveCharged = false;
+        catchState.spinAccumRad = 0;
+        toggleCatchTray(null);
+        renderCatchInventoryUI();
+        playChime(659.25, 0.08);
+        const info = BERRY_TYPES[berryId];
+        els.catchStatusPill.textContent = `🎁 ${info.name} 준비! 포켓몬을 향해 위로 쓱 던져 먹여주세요!`;
+      }
 
-        appState.inventory.berries[berryId] = count - 1;
+      function onBerryThrowHit(berryId) {
+        const count = appState.inventory.berries[berryId] || 0;
+        appState.inventory.berries[berryId] = Math.max(0, count - 1);
         catchState.activeBerry = berryId;
-        catchState.openTray = null;
+        catchState.heldItem = { kind: 'ball', id: ensureUsableBallSelected() };
         saveState();
 
-        // Apply real effect per berry type
         const info = BERRY_TYPES[berryId];
         if (berryId === 'razz') {
-          catchState.requiredHits = Math.max(1, catchState.requiredHits - 1);
-          els.catchStatusPill.textContent = '🍓 라즈열매 냠냠! 포켓몬이 훨씬 잡기 쉬워졌어요!';
+          els.catchStatusPill.textContent = '🍓 라즈열매 냠냠! 포획 원이 초록빛으로 쉬워졌어요!';
         } else if (berryId === 'nanab') {
           catchState.calmed = true;
           els.catchPokemonZone.classList.add('calmed');
-          els.catchStatusPill.textContent = '🍌 나나열매 냠냠! 포켓몬이 가만히 기다려줘요!';
+          els.catchStatusPill.textContent = '🍌 나나열매 냠냠! 포켓몬이 얌전히 기다려줘요!';
         } else if (berryId === 'pinap') {
           catchState.pinapBonus = true;
-          els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 에너지 +1분과 선물이 와요!';
+          els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 사탕 2배 & 에너지 보너스!';
         } else if (berryId === 'golden') {
-          catchState.requiredHits = 1;
           catchState.calmed = true;
           els.catchPokemonZone.classList.add('calmed');
-          els.catchStatusPill.textContent = '✨ 황금라즈열매 냠냠! 이제 한 번에 쏙 잡혀요!';
+          els.catchStatusPill.textContent = '✨ 황금라즈 냠냠! 포획 확률이 엄청 높아졌어요!';
         }
 
-        // Flying berry animation toward Pokemon
-        els.catchFlyingBerry.innerHTML = getBerrySvg(berryId);
-        els.catchFlyingBerry.classList.remove('fly');
-        void els.catchFlyingBerry.offsetWidth;
-        els.catchFlyingBerry.classList.add('fly');
-
+        els.catchBallWrap.style.transition = 'opacity 0.15s ease';
+        els.catchBallWrap.style.opacity = '0';
         playChime(659.25, 0.07);
         setTimeout(() => {
           playChime(880, 0.11);
           els.catchHeartsPop.classList.remove('show');
           void els.catchHeartsPop.offsetWidth;
           els.catchHeartsPop.classList.add('show');
-        }, 320);
+        }, 120);
 
-        speakKo(`${info.name}! 맛있게 먹었어요!`, 0.94);
+        speakKo(`${info.name}! 냠냠! 맛있게 먹었어요!`, 0.94);
         renderCatchHitsBar();
         renderCatchInventoryUI();
+        setTimeout(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          resetCatchBallReady();
+        }, 380);
+      }
+
+      function onBerryThrowMiss(berryId) {
+        els.catchBallWrap.style.transition = 'opacity 0.2s ease';
+        els.catchBallWrap.style.opacity = '0';
+        els.catchStatusPill.textContent = `앗! ${BERRY_TYPES[berryId].name}가 빗나갔어요! 포켓몬 쪽으로 다시 던져봐요!`;
+        playChime(260, 0.1);
+        setTimeout(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          renderCatchInventoryUI();
+          resetCatchBallReady();
+        }, 420);
       }
 
       function resetCatchBallReady() {
@@ -6294,7 +6386,7 @@
       const WORLD_GRAVITY = 12.2;
       const WORLD_CURVE_ACCEL = 4.2;
       const WORLD_T_IDEAL = 0.64;
-      const WORLD_R_HIT = 0.72;
+      const WORLD_R_HIT = 1.38;
 
       function getCatchWorldMetrics() {
         const arenaRect = els.catchArena.getBoundingClientRect();
@@ -6387,9 +6479,9 @@
 
       function openCatchModal(char, gainedMinutes, rewardDrops = []) {
         cancelAnimationFrame(catchState.animId);
+        ensureDailyInventory();
         catchState.char = char;
-        catchState.requiredHits = 1 + Math.floor(Math.random() * 3); // 1 ~ 3 hits!
-        catchState.hitsLanded = 0;
+        catchState.attempts = 0;
         catchState.pointerId = null;
         catchState.activeBerry = null;
         catchState.pinapBonus = false;
@@ -6398,12 +6490,22 @@
         catchState.cp = char.stage === 2
           ? 480 + Math.floor(Math.random() * 870)
           : 120 + Math.floor(Math.random() * 460);
+        // Authentic Stage / CP catch difficulty (higher CP / Stage 2 = harder base rate -> yellow/orange/red ring)
+        const cpNorm = char.stage === 2
+          ? Math.min(1, Math.max(0, (catchState.cp - 480) / 870))
+          : Math.min(1, Math.max(0, (catchState.cp - 120) / 460));
+        catchState.baseCatchRate = char.stage === 2
+          ? Number((0.44 - cpNorm * 0.20).toFixed(2))
+          : Number((0.68 - cpNorm * 0.20).toFixed(2));
+        const initBall = ensureUsableBallSelected();
+        catchState.heldItem = { kind: 'ball', id: initBall };
 
         els.catchPowerNeedle.classList.remove('show');
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
         els.catchRewardBadge.textContent = gainedMinutes > 0 ? `+${gainedMinutes}분` : '자유 탐험';
-        els.catchStatusPill.textContent = '열매를 주거나 볼을 골라 위로 쓱 던져보세요!';
+        els.catchStatusPill.textContent = '볼이나 열매를 위로 쓱 던져보세요!';
+        els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
 
         if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
           const dropSummary = rewardDrops.map((d) => `${d.shortName} +${d.qty}`).join(' · ');
@@ -6414,7 +6516,7 @@
         }
 
         // Reset visual elements
-        els.catchPokemonZone.classList.remove('absorbed', 'calmed');
+        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled');
         els.catchFlashBurst.classList.remove('active');
         els.catchHeartsPop.classList.remove('show');
         els.catchFlyingBerry.classList.remove('fly');
@@ -6438,7 +6540,6 @@
           els.catchPokeSvg.innerHTML = renderFallbackIllustration(char);
         }
 
-        ensureUsableBallSelected();
         renderCatchHitsBar();
         renderCatchInventoryUI();
         els.catchModal.classList.add('open');
@@ -6449,36 +6550,46 @@
       function launchPokeballThrow(flickDx = 0, flickDy = -260, powerRatio = 1.0, releaseDx = 0, releaseDy = 0, dtSec = 0.14) {
         if (catchState.phase !== 'ready' || !catchState.char) return;
         toggleCatchTray(null);
-        const ballType = ensureUsableBallSelected();
-        const ballInfo = BALL_TYPES[ballType];
-        appState.inventory.balls[ballType] = Math.max(0, (appState.inventory.balls[ballType] || 0) - 1);
-        saveState();
-        catchState.activeBallType = ballType;
 
-        const totalBallsLeft = BALL_ORDER.reduce((s, id) => s + (appState.inventory.balls[id] || 0), 0);
-        els.catchBallCountPill.textContent = `${ballInfo.name} x${appState.inventory.balls[ballType] || 0}`;
-        els.catchBallTotalBadge.textContent = String(totalBallsLeft);
+        const isThrowingBerry = catchState.heldItem && catchState.heldItem.kind === 'berry';
+        const berryId = isThrowingBerry ? catchState.heldItem.id : null;
+        const ballType = isThrowingBerry ? null : ensureUsableBallSelected();
+        const ballInfo = ballType ? BALL_TYPES[ballType] : null;
 
-        const wasCurve = catchState.isCurveCharged;
+        if (!isThrowingBerry) {
+          if (!ballInfo.infinite) {
+            appState.inventory.balls[ballType] = Math.max(0, (appState.inventory.balls[ballType] || 0) - 1);
+            saveState();
+          }
+          catchState.activeBallType = ballType;
+          els.catchBallCountPill.textContent = ballInfo.infinite
+            ? `${ballInfo.name} ∞`
+            : `${ballInfo.name} x${appState.inventory.balls[ballType] || 0}`;
+          els.catchBallTotalBadge.textContent = '∞';
+        }
+
+        const wasCurve = !isThrowingBerry && catchState.isCurveCharged;
         const spinDir = catchState.spinDir;
         catchState.phase = 'flying';
         els.catchGuideSvg.style.opacity = '0';
         els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
-        if (ballType === 'master') {
+        if (isThrowingBerry) {
+          els.catchStatusPill.textContent = `🍓 ${BERRY_TYPES[berryId].name} 슝! 포켓몬에게 날아간다!`;
+        } else if (ballType === 'master') {
           els.catchStatusPill.textContent = '🟣 마스터볼 발사!! 100% 명중!';
         } else {
           els.catchStatusPill.textContent = wasCurve
             ? `🌀 ${ballInfo.name} 회전 커브볼 발사!!`
             : `얍! ${ballInfo.name} 날아간다!`;
         }
-        playChime(ballType === 'master' ? 880 : (wasCurve ? 698.46 : 587.33), 0.09);
+        playChime((!isThrowingBerry && ballType === 'master') ? 880 : (wasCurve ? 698.46 : 587.33), 0.09);
 
-        // Snap ball back cleanly to dock before measuring metrics
+        // Snap projectile back cleanly to dock before measuring metrics
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         const m = getCatchWorldMetrics();
 
-        // Update throw power needle on left meter (0.35..1.65 -> 0%..100%)
-        const needlePct = Math.max(0, Math.min(100, ((powerRatio - 0.35) / 1.30) * 100));
+        // Update throw power needle on left meter (0.35..1.40 -> 0%..100%)
+        const needlePct = Math.max(0, Math.min(100, ((powerRatio - 0.35) / 1.05) * 100));
         els.catchPowerNeedle.style.bottom = `${needlePct}%`;
         els.catchPowerNeedle.classList.add('show');
 
@@ -6489,7 +6600,7 @@
         canvas.height = Math.round(m.h * dpr);
         const ctx = canvas.getContext('2d');
 
-        // Compute true 3D launch state from finger release offset & flick velocity
+        // Compute forgiving 3D launch state from finger release offset & flick velocity
         const T = WORLD_T_IDEAL;
         const vzIdeal = (WORLD_Z_POKE - WORLD_Z_START) / T;
         const vyIdeal = (m.yPoke - m.yStart + 0.5 * WORLD_GRAVITY * T * T) / T;
@@ -6501,13 +6612,13 @@
         let x = xStart;
         let y = yStart;
         let z = WORLD_Z_START;
-        let vx = vxScreen * 2.15;
+        let vx = vxScreen * 1.35;
         let vy = vyIdeal * (0.62 + powerRatio * 0.38);
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
 
         // Master Ball uses an authentic homing 3D curve right to the Pokemon!
-        if (ballType === 'master') {
+        if (!isThrowingBerry && ballType === 'master') {
           x = 0;
           y = m.yStart;
           const targetRectNow = els.catchPokemonZone.getBoundingClientRect();
@@ -6543,11 +6654,11 @@
           x += vx * dt;
           y += vy * dt;
           z += vz * dt;
-          rotDeg += (wasCurve ? 1200 : 620) * dt * (spinDir >= 0 ? 1 : -1);
+          rotDeg += (isThrowingBerry ? 420 : (wasCurve ? 1200 : 620)) * dt * (spinDir >= 0 ? 1 : -1);
 
           // Ground bounce on pitched grass plane
           const groundY = getGroundYAtZ(z, m);
-          if (y <= groundY && ballType !== 'master') {
+          if (y <= groundY && (isThrowingBerry || ballType !== 'master')) {
             y = groundY;
             bounces += 1;
             vy = Math.abs(vy) * 0.42;
@@ -6573,7 +6684,7 @@
           trail3D.push({ x, y, z });
           if (trail3D.length > 18) trail3D.shift();
 
-          // True 3D collision check when ball crosses Pokemon depth plane
+          // True 3D proximity collision check when projectile crosses Pokemon depth plane
           if (!crossedPokePlane && prevZ < WORLD_Z_POKE && z >= WORLD_Z_POKE) {
             crossedPokePlane = true;
             const alpha = (WORLD_Z_POKE - prevZ) / Math.max(0.0001, z - prevZ);
@@ -6587,34 +6698,40 @@
             const livePokeX = ((livePokeCx - m.w * 0.5) / m.focal) * WORLD_Z_POKE;
 
             const dist = Math.hypot(ix - livePokeX, iy - m.yPoke);
-            const effectiveHitR = WORLD_R_HIT * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
-            if (ballType === 'master' || (dist <= effectiveHitR && bounces === 0)) {
-              // Authentic Hit! Determine accuracy grade relative to live shrinking ring
-              const ringCycle = (now % 1600) / 1600;
-              const ringScale = 0.45 + 0.55 * Math.abs(ringCycle * 2 - 1);
-              let grade = '나이스!';
-              if (ballType === 'master') grade = '마스터 캐치!!';
-              else if (dist <= 0.24 && ringScale <= 0.72) grade = '엑설런트!!';
-              else if (dist <= 0.26) grade = '엑설런트!!';
-              else if (dist <= 0.45) grade = '그레이트!';
+            if (isThrowingBerry) {
+              const nearBerry = bounces === 0 && (dist <= WORLD_R_HIT * 1.25 || (Math.abs(ix - livePokeX) <= 1.65 && iy >= m.yPoke - 1.35 && iy <= m.yPoke + 1.65));
+              if (nearBerry) {
+                clearCatchFxCanvas();
+                onBerryThrowHit(berryId);
+                return;
+              }
+            } else {
+              const effectiveHitR = WORLD_R_HIT * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
+              const nearBall = ballType === 'master' || (bounces === 0 && (dist <= effectiveHitR || (Math.abs(ix - livePokeX) <= 1.55 && iy >= m.yPoke - 1.15 && iy <= m.yPoke + 1.45)));
+              if (nearBall) {
+                let grade = '나이스!';
+                if (ballType === 'master') grade = '마스터 캐치!!';
+                else if (dist <= 0.35) grade = '엑설런트!!';
+                else if (dist <= 0.72) grade = '그레이트!';
 
-              clearCatchFxCanvas();
-              const hitProj = project3D(ballType === 'master' ? livePokeX : ix, ballType === 'master' ? m.yPoke : iy, WORLD_Z_POKE, m);
-              onPokeballHit(hitProj.sx - m.dockCx, hitProj.sy - m.dockCy, wasCurve, grade, ballType);
-              return;
+                clearCatchFxCanvas();
+                const hitProj = project3D(ballType === 'master' ? livePokeX : ix, ballType === 'master' ? m.yPoke : iy, WORLD_Z_POKE, m);
+                onPokeballHit(hitProj.sx - m.dockCx, hitProj.sy - m.dockCy, wasCurve, grade, ballType);
+                return;
+              }
             }
 
-            // Record exact miss reason while letting the ball visibly continue flying!
-            if (iy > m.yPoke + effectiveHitR * 0.78) {
+            // Record miss reason while letting the ball/berry visibly continue flying
+            if (iy > m.yPoke + 1.3) {
               missReason = 'over';
-            } else if (iy < m.yPoke - effectiveHitR * 0.78) {
+            } else if (iy < m.yPoke - 1.2) {
               missReason = 'short';
             } else {
               missReason = ix < livePokeX ? 'left' : 'right';
             }
           }
 
-          // Project current ball position
+          // Project current ball/berry position
           const proj = project3D(x, y, z, m);
           const groundProj = project3D(x, getGroundYAtZ(z, m), z, m);
 
@@ -6638,7 +6755,11 @@
               const p0 = project3D(trail3D[i - 1].x, trail3D[i - 1].y, trail3D[i - 1].z, m);
               const p1 = project3D(trail3D[i].x, trail3D[i].y, trail3D[i].z, m);
               const ratio = i / trail3D.length;
-              if (ballType === 'master') {
+              if (isThrowingBerry) {
+                ctx.strokeStyle = berryId === 'golden'
+                  ? `rgba(250, 204, 21, ${(ratio * 0.78).toFixed(2)})`
+                  : `rgba(244, 114, 182, ${(ratio * 0.75).toFixed(2)})`;
+              } else if (ballType === 'master') {
                 ctx.strokeStyle = `rgba(192, 132, 252, ${(ratio * 0.85).toFixed(2)})`;
               } else if (wasCurve) {
                 ctx.strokeStyle = `rgba(250, 204, 21, ${(ratio * 0.78).toFixed(2)})`;
@@ -6675,7 +6796,7 @@
           }
           ctx.restore();
 
-          // Move ball element in 3D perspective & send behind Pokemon once past Z_POKE
+          // Move ball/berry element in 3D perspective & send behind Pokemon once past Z_POKE
           els.catchBallWrap.style.zIndex = z > WORLD_Z_POKE ? '1' : '6';
           els.catchBallWrap.style.transform = `translate(${proj.sx - m.dockCx}px, ${proj.sy - m.dockCy}px) scale(${proj.scale}) rotate(${rotDeg}deg)`;
 
@@ -6684,7 +6805,11 @@
           if (settled || z > 12.5 || outOfBounds || flightSec > 1.75) {
             if (!crossedPokePlane && !missReason) missReason = 'short';
             clearCatchFxCanvas();
-            onPokeballMiss(wasCurve, missReason || 'side');
+            if (isThrowingBerry) {
+              onBerryThrowMiss(berryId);
+            } else {
+              onPokeballMiss(wasCurve, missReason || 'side');
+            }
             return;
           }
 
@@ -6697,13 +6822,13 @@
         els.catchBallWrap.style.transition = 'opacity 0.2s ease';
         els.catchBallWrap.style.opacity = '0';
         if (missReason === 'short') {
-          els.catchStatusPill.textContent = '앗! 힘이 약해서 앞에 떨어졌어요! 조금 더 빠르게 위로 쓱!';
+          els.catchStatusPill.textContent = '앗! 힘이 약해서 앞에 떨어졌어요! 조금 더 위로 쓱!';
         } else if (missReason === 'over') {
-          els.catchStatusPill.textContent = '우와, 너무 세게 던져서 위로 넘어갔어요! 조금만 살살!';
+          els.catchStatusPill.textContent = '우와, 너무 세게 던져서 위로 넘어갔어요! 가운데로 쓱!';
         } else if (missReason === 'left' || missReason === 'right') {
           els.catchStatusPill.textContent = wasCurve
             ? '커브볼이 옆으로 빗나갔어요! 회전 방향 반대쪽 점선으로 던져봐요!'
-            : '앗! 옆으로 빗나갔어요! 포켓몬 가운데를 향해 던져봐요!';
+            : '앗! 옆으로 빗나갔어요! 포켓몬을 향해 던져봐요!';
         } else {
           els.catchStatusPill.textContent = '어이쿠! 빗나갔어요! 다시 한 번 던져봐요!';
         }
@@ -6716,12 +6841,35 @@
         }, 560);
       }
 
+      function onPokemonFlee() {
+        if (!catchState.char) return;
+        catchState.phase = 'fled';
+        const name = catchState.char.name;
+        els.catchBallWrap.classList.remove('wiggle');
+        els.catchBallWrap.style.transition = 'opacity 0.2s ease';
+        els.catchBallWrap.style.opacity = '0';
+        els.catchFlashBurst.classList.remove('active');
+        void els.catchFlashBurst.offsetWidth;
+        els.catchFlashBurst.classList.add('active');
+        els.catchPokemonZone.classList.remove('absorbed', 'calmed');
+        els.catchPokemonZone.classList.add('fled');
+
+        playChime(392, 0.09);
+        setTimeout(() => playChime(330, 0.09), 120);
+        setTimeout(() => playChime(262, 0.18), 240);
+
+        els.catchStatusPill.textContent = `💨 앗! ${name}(이)가 도망가 버렸어요!`;
+        speakKo(`앗! ${name}가 풀숲으로 도망가 버렸어요! 다음엔 꼭 잡아봐요!`, 0.92);
+        els.catchNextBtn.textContent = '🗺️ 다른 포켓몬 찾으러 가기!';
+        els.catchNextBtn.classList.add('visible');
+      }
+
       function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!', ballType = 'poke') {
         catchState.phase = 'wiggling';
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
-        const totalPower = ballInfo.guaranteed ? 99 : (ballInfo.power + (wasCurve ? 1 : 0));
-        catchState.hitsLanded += totalPower;
-        const willCatch = ballInfo.guaranteed || catchState.hitsLanded >= catchState.requiredHits;
+        const catchChance = computeCatchChance(ballType, catchState.activeBerry, wasCurve, grade);
+        const willCatch = ballInfo.guaranteed || (Math.random() < catchChance);
+        catchState.attempts += 1;
 
         playChime(ballInfo.guaranteed ? 987.77 : (wasCurve ? 880 : 784), 0.12);
         els.catchFlashBurst.classList.remove('active');
@@ -6761,11 +6909,15 @@
               onCatchSuccess(wasCurve, ballType);
             }, 1650);
           } else {
-            // Break out after 1~2 wiggles!
+            // Break out after wiggles — 5% chance Pokemon flees after 1+ attempt!
             playChime(392, 0.08);
             setTimeout(() => playChime(330, 0.1), 550);
             setTimeout(() => {
               if (!els.catchModal.classList.contains('open')) return;
+              if (!ballInfo.guaranteed && Math.random() < 0.05) {
+                onPokemonFlee();
+                return;
+              }
               els.catchBallWrap.classList.remove('wiggle');
               els.catchFlashBurst.classList.remove('active');
               void els.catchFlashBurst.offsetWidth;
@@ -6773,11 +6925,12 @@
               els.catchPokemonZone.classList.remove('absorbed', 'calmed');
               catchState.activeBerry = null;
               catchState.calmed = false;
+              const nextBall = ensureUsableBallSelected();
+              catchState.heldItem = { kind: 'ball', id: nextBall };
               renderCatchHitsBar();
-              ensureUsableBallSelected();
               renderCatchInventoryUI();
               playChime(280, 0.14);
-              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요! 열매나 좋은 볼로 다시 던져봐요!`;
+              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요! 열매나 더 좋은 볼을 써봐요!`;
               resetCatchBallReady();
             }, 1050);
           }
@@ -6793,8 +6946,10 @@
         els.catchStars.classList.add('show');
 
         appState.caughtCounts[name] = (appState.caughtCounts[name] || 0) + 1;
+        const candyGain = catchState.pinapBonus ? 6 : 3;
+        appState.candies[name] = (appState.candies[name] || 0) + candyGain;
 
-        let bonusMsg = '';
+        let bonusMsg = ` (🍬 사탕 +${candyGain})`;
         if (catchState.pinapBonus) {
           addEnergy(1);
           const extra = pickWeightedItem([
@@ -6806,7 +6961,7 @@
           const extraLabel = extra.kind === 'ball' ? BALL_TYPES[extra.id].name : BERRY_TYPES[extra.id].name;
           if (extra.kind === 'ball') appState.inventory.balls[extra.id] = (appState.inventory.balls[extra.id] || 0) + 1;
           else appState.inventory.berries[extra.id] = (appState.inventory.berries[extra.id] || 0) + 1;
-          bonusMsg = ` (🍍 파인 보너스 +1분 & ${extraLabel}!)`;
+          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & +1분 & ${extraLabel}!)`;
         } else if (Math.random() < 0.35) {
           const gift = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 32 },
@@ -6819,7 +6974,7 @@
           const giftLabel = gift.kind === 'ball' ? BALL_TYPES[gift.id].name : BERRY_TYPES[gift.id].name;
           if (gift.kind === 'ball') appState.inventory.balls[gift.id] = (appState.inventory.balls[gift.id] || 0) + 1;
           else appState.inventory.berries[gift.id] = (appState.inventory.berries[gift.id] || 0) + 1;
-          bonusMsg = ` (🎁 ${giftLabel} +1 발견!)`;
+          bonusMsg = ` (🍬 사탕 +${candyGain} · 🎁 ${giftLabel}+1)`;
         }
 
         els.catchStatusPill.textContent = wasCurve
@@ -6838,6 +6993,7 @@
 
         launchConfetti();
         speakKo(`신난다! ${name}(을)를 잡았어요!`, 0.92);
+        els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
         els.catchNextBtn.classList.add('visible');
 
         if (pending30Celebration) {
@@ -6953,14 +7109,21 @@
           const h = Math.max(260, arenaRect.height);
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
           const upDist = Math.max(0, -flickDy, -releaseDy);
-          const dragNorm = Math.min(1.0, upDist / (h * 0.45));
-          const powerRatio = Math.max(0.32, Math.min(1.75, 0.24 + vyScreen * 0.34 + dragNorm * 0.44));
+          let powerRatio;
+          if (vyScreen < 0.45 && upDist < 55) {
+            powerRatio = 0.50 + Math.min(0.22, vyScreen * 0.45);
+          } else {
+            const speedNorm = Math.min(1.0, Math.max(0, (vyScreen - 0.35) / 3.8));
+            powerRatio = 0.86 + speedNorm * 0.24;
+          }
 
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
         } else {
-          // Finished spinning or tiny tap -> snap ball back ready cleanly
+          // Finished spinning or tiny tap -> snap projectile back ready cleanly
           els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1)';
-          if (catchState.isCurveCharged) {
+          if (catchState.heldItem && catchState.heldItem.kind === 'berry') {
+            els.catchStatusPill.textContent = `🍓 ${BERRY_TYPES[catchState.heldItem.id].name}를 포켓몬에게 위로 쓱 던져보세요!`;
+          } else if (catchState.isCurveCharged) {
             els.catchStatusPill.textContent = '🌀 회전 중! 이제 노란 점선 방향으로 쓱 던져보세요!';
           } else {
             els.catchStatusPill.textContent = '볼을 손가락으로 위로 쓱 밀어서 던져보세요!';
@@ -7051,6 +7214,7 @@
       // 12. Boot Application
       // =========================================================
       async function boot() {
+        ensureDailyInventory();
         els.mapTrainerImg.src = TRAINER_STANDING_DATA_URI;
         els.mapProfileImg.src = TRAINER_AVATAR_DATA_URI;
         els.doneTrainerImg.src = TRAINER_AVATAR_DATA_URI;
