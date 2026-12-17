@@ -1366,9 +1366,9 @@
     /* Pokemon GO Overworld Map Screen */
     .map-screen {
       flex: 1;
-      min-height: 415px;
+      min-height: 440px;
       border-radius: 26px;
-      background: radial-gradient(circle at 50% 48%, #dcfce7 0%, #86efac 48%, #4ade80 100%);
+      background: linear-gradient(180deg, #93c5fd 0%, #dbeafe 16%, #0d9488 16.4%, #2dd4bf 34%, #6ee7b7 68%, #86efac 100%);
       border: 3px solid #ffffff;
       box-shadow: var(--shadow-card);
       position: relative;
@@ -1376,7 +1376,14 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 12px;
+      padding: 10px 12px;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
+      transform-origin: 50% 62%;
+    }
+
+    .map-screen.encounter-zoom {
+      transform: scale(1.24);
+      filter: brightness(1.08);
     }
 
     .map-terrain-svg {
@@ -1387,35 +1394,61 @@
       pointer-events: none;
     }
 
-    .map-top-banner {
+    .map-top-row {
       position: relative;
-      z-index: 5;
-      background: rgba(255, 255, 255, 0.92);
-      border: 2px solid #bbf7d0;
-      border-radius: 16px;
-      padding: 8px 12px;
-      text-align: center;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #166534;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding-top: 2px;
+    }
+
+    .map-top-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f472b6 0%, #ec4899 100%);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      box-shadow: 0 5px 14px rgba(236, 72, 153, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      text-shadow: 0 1px 2px rgba(157, 23, 77, 0.35);
+    }
+
+    .map-sub-pill {
+      position: absolute;
+      right: 0;
+      top: 4px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #0f766e;
+      border: 1.5px solid #99f6e4;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
     }
 
     .map-field {
       position: relative;
       flex: 1;
       width: 100%;
-      min-height: 310px;
+      min-height: 345px;
       z-index: 4;
     }
 
     .map-trainer-hub {
       position: absolute;
       left: 50%;
-      top: 49%;
+      top: 68%;
       transform: translate(-50%, -50%);
-      width: 68px;
-      height: 68px;
+      width: 240px;
+      height: 120px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1423,45 +1456,49 @@
       z-index: 3;
     }
 
+    .map-radar-static {
+      position: absolute;
+      width: 245px;
+      height: 118px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 72%, rgba(255, 255, 255, 0.16) 100%);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.28);
+    }
+
     .map-radar-ring {
       position: absolute;
-      width: 66px;
-      height: 66px;
-      border-radius: 999px;
-      border: 3px solid rgba(59, 130, 246, 0.55);
-      background: rgba(147, 197, 253, 0.16);
-      animation: mapRadarPulse 2.4s ease-out infinite;
+      width: 90px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.08);
+      animation: mapRadarPulse 2.6s ease-out infinite;
     }
 
     .map-radar-ring.r2 {
-      animation-delay: 1.2s;
+      animation-delay: 1.3s;
     }
 
     @keyframes mapRadarPulse {
-      0% { transform: scale(0.9); opacity: 0.85; }
-      100% { transform: scale(3.6); opacity: 0; }
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.85); opacity: 0; }
     }
 
-    .map-trainer-avatar {
+    .map-trainer-body {
       position: relative;
-      z-index: 2;
-      width: 58px;
-      height: 58px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 3.5px solid #2563eb;
-      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      z-index: 4;
+      width: 72px;
+      height: 92px;
+      transform: translateY(-14px);
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.32));
     }
 
     .map-wild-spawn {
       position: absolute;
-      transform: translate(-50%, -50%);
-      width: 96px;
-      height: 96px;
+      transform: translate(-50%, -50%) scale(var(--spawn-scale, 1));
+      width: 102px;
+      height: 104px;
       border: none;
       background: transparent;
       cursor: pointer;
@@ -1475,54 +1512,80 @@
     }
 
     .map-wild-spawn:active {
-      transform: translate(-50%, -50%) scale(0.9);
+      transform: translate(-50%, -50%) scale(calc(var(--spawn-scale, 1) * 0.9));
     }
 
-    .map-wild-ring {
+    .map-ripple-wrap {
       position: absolute;
-      bottom: 8px;
-      width: 66px;
-      height: 22px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.55);
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
-      animation: spawnRingGlow 1.8s ease-in-out infinite;
+      bottom: 4px;
+      width: 76px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .map-ripple {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.45);
+    }
+
+    .map-ripple.r1 {
+      width: 34px;
+      height: 13px;
+      opacity: 0.95;
+    }
+
+    .map-ripple.r2 {
+      width: 54px;
+      height: 21px;
+      opacity: 0.78;
+      animation: spawnRingGlow 2.1s ease-in-out infinite;
+    }
+
+    .map-ripple.r3 {
+      width: 74px;
+      height: 29px;
+      opacity: 0.56;
+      animation: spawnRingGlow 2.1s ease-in-out 0.35s infinite;
     }
 
     @keyframes spawnRingGlow {
-      0%, 100% { transform: scale(0.92); opacity: 0.7; }
-      50% { transform: scale(1.08); opacity: 1; }
+      0%, 100% { transform: scale(0.95); opacity: 0.45; }
+      50% { transform: scale(1.06); opacity: 0.92; }
     }
 
     .map-wild-img {
       position: relative;
       z-index: 2;
-      width: 78px;
-      height: 78px;
+      width: 76px;
+      height: 76px;
       object-fit: contain;
-      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.28));
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.3));
       animation: wildMapBob 2.1s ease-in-out infinite;
     }
 
     @keyframes wildMapBob {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+      50% { transform: translateY(-6px); }
     }
 
     .map-wild-badge {
       position: absolute;
       top: 0;
-      right: 2px;
+      right: 4px;
       z-index: 4;
       background: #fef9c3;
       color: #854d0e;
       border: 1.5px solid #facc15;
       border-radius: 999px;
       padding: 1px 6px;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       font-weight: 900;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
     }
 
     .map-wild-badge.retry {
@@ -1533,11 +1596,12 @@
 
     .map-bottom-bar {
       position: relative;
-      z-index: 5;
+      z-index: 6;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      min-height: 28px;
     }
 
     .map-back-pill {
@@ -1867,31 +1931,110 @@
 
     <!-- Pokemon GO Overworld Map Screen -->
     <section id="mapScreen" class="map-screen" aria-label="주변 포켓몬 지도">
-      <svg class="map-terrain-svg" viewBox="0 0 400 480" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-20,110 Q140,145 200,240 T420,370" fill="none" stroke="#fef3c7" stroke-width="26" stroke-linecap="round" opacity="0.72"/>
-        <path d="M410,95 Q270,150 200,240 T-10,395" fill="none" stroke="#fef3c7" stroke-width="22" stroke-linecap="round" opacity="0.65"/>
-        <ellipse cx="70" cy="435" rx="75" ry="38" fill="#7dd3fc" opacity="0.55"/>
-        <circle cx="345" cy="70" r="46" fill="#22c55e" opacity="0.22"/>
-        <circle cx="48" cy="215" r="34" fill="#22c55e" opacity="0.2"/>
+      <svg class="map-terrain-svg" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="pogoSkyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="62%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#f0f9ff"/>
+          </linearGradient>
+          <linearGradient id="pogoGroundGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0d9488"/>
+            <stop offset="22%" stop-color="#14b8a6"/>
+            <stop offset="56%" stop-color="#4ade80"/>
+            <stop offset="100%" stop-color="#86efac"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky & Soft White Clouds -->
+        <rect x="0" y="0" width="400" height="86" fill="url(#pogoSkyGrad)"/>
+        <g fill="#ffffff" opacity="0.9">
+          <ellipse cx="48" cy="30" rx="34" ry="12"/>
+          <ellipse cx="72" cy="26" rx="26" ry="11"/>
+          <ellipse cx="145" cy="54" rx="40" ry="10"/>
+          <ellipse cx="176" cy="50" rx="26" ry="9"/>
+          <ellipse cx="290" cy="26" rx="42" ry="12"/>
+          <ellipse cx="322" cy="22" rx="28" ry="11"/>
+          <ellipse cx="368" cy="56" rx="36" ry="10"/>
+          <ellipse cx="40" cy="70" rx="46" ry="11"/>
+        </g>
+
+        <!-- Ground Horizon -->
+        <path d="M0,84 Q200,80 400,84 L400,520 L0,520 Z" fill="url(#pogoGroundGrad)"/>
+        <path d="M0,84 Q200,80 400,84" fill="none" stroke="#0891b2" stroke-width="2.5"/>
+
+        <!-- Park Turf Patch -->
+        <polygon points="150,205 268,205 316,288 106,288" fill="#5eead4" opacity="0.38" stroke="#ccfbf1" stroke-width="1.5"/>
+
+        <!-- Perspective Horizon & Distant Grid Roads (Lime Border + Dark Teal Fill) -->
+        <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <!-- Distant horizontal road -->
+          <line x1="-10" y1="126" x2="410" y2="126" stroke="#bef264" stroke-width="6" opacity="0.8"/>
+          <line x1="-10" y1="126" x2="410" y2="126" stroke="#164e63" stroke-width="3.6" opacity="0.88"/>
+
+          <!-- Mid-distance diagonal avenue -->
+          <line x1="-20" y1="215" x2="420" y2="105" stroke="#bef264" stroke-width="9" opacity="0.85"/>
+          <line x1="-20" y1="215" x2="420" y2="105" stroke="#164e63" stroke-width="5.5" opacity="0.92"/>
+
+          <!-- Cross avenue upper -->
+          <line x1="120" y1="84" x2="430" y2="235" stroke="#bef264" stroke-width="8" opacity="0.82"/>
+          <line x1="120" y1="84" x2="430" y2="235" stroke="#164e63" stroke-width="4.8" opacity="0.9"/>
+
+          <!-- Mid cross road -->
+          <line x1="-20" y1="230" x2="420" y2="338" stroke="#bef264" stroke-width="13" opacity="0.9"/>
+          <line x1="-20" y1="230" x2="420" y2="338" stroke="#164e63" stroke-width="8" opacity="0.95"/>
+
+          <!-- Main Foreground Diagonal Avenue (runs right beside trainer & spawns) -->
+          <line x1="-30" y1="286" x2="425" y2="530" stroke="#bef264" stroke-width="24"/>
+          <line x1="-30" y1="286" x2="425" y2="530" stroke="#164e63" stroke-width="16"/>
+
+          <!-- Secondary crossing boulevard -->
+          <line x1="-25" y1="360" x2="420" y2="138" stroke="#bef264" stroke-width="14"/>
+          <line x1="-25" y1="360" x2="420" y2="138" stroke="#164e63" stroke-width="8.5"/>
+        </g>
       </svg>
 
-      <div id="mapTopBanner" class="map-top-banner">
-        🗺️ 주변에 포켓몬이 나타났어요! 잡을 포켓몬을 눌러보세요!
+      <div class="map-top-row">
+        <div id="mapTopBanner" class="map-top-banner">포켓몬을 잡자</div>
+        <span id="mapRemainPill" class="map-sub-pill">남은 10마리</span>
       </div>
 
       <div id="mapField" class="map-field">
         <div class="map-trainer-hub" aria-hidden="true">
+          <div class="map-radar-static"></div>
           <div class="map-radar-ring"></div>
           <div class="map-radar-ring r2"></div>
-          <div class="map-trainer-avatar">
-            <svg viewBox="0 0 100 100" style="width:48px;height:48px;">
-              <path d="M22,44 C22,20 78,20 78,44 Z" fill="#ef4444" stroke="#1e293b" stroke-width="4"/>
-              <rect x="40" y="26" width="20" height="14" fill="#ffffff"/>
-              <path d="M18,44 L84,44 C84,50 72,52 50,51 C30,50 18,49 18,44 Z" fill="#dc2626" stroke="#1e293b" stroke-width="3"/>
-              <circle cx="50" cy="64" r="20" fill="#fde68a" stroke="#1e293b" stroke-width="3.5"/>
-              <circle cx="43" cy="62" r="2.8" fill="#1e293b"/>
-              <circle cx="57" cy="62" r="2.8" fill="#1e293b"/>
-              <path d="M44,72 Q50,77 56,72" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+          <div class="map-trainer-body">
+            <svg viewBox="0 0 100 130" style="width:100%;height:100%;">
+              <!-- Ground shadow -->
+              <ellipse cx="50" cy="122" rx="22" ry="6" fill="rgba(15,23,42,0.32)"/>
+              <!-- Shoes -->
+              <ellipse cx="38" cy="118" rx="7.5" ry="4.5" fill="#dc2626" stroke="#1e293b" stroke-width="2.2"/>
+              <ellipse cx="62" cy="119" rx="7.5" ry="4.5" fill="#dc2626" stroke="#1e293b" stroke-width="2.2"/>
+              <!-- Legs (dark navy pants) -->
+              <path d="M36,78 L34,114 L44,114 L48,84 Z" fill="#1e293b"/>
+              <path d="M64,78 L66,115 L56,115 L52,84 Z" fill="#1e293b"/>
+              <!-- White tee sleeves -->
+              <path d="M29,48 L21,67 L30,70 L36,54 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <path d="M71,48 L79,67 L70,70 L64,54 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+              <!-- Hands -->
+              <circle cx="25" cy="72" r="4" fill="#fed7aa" stroke="#1e293b" stroke-width="1.8"/>
+              <circle cx="75" cy="72" r="4" fill="#fed7aa" stroke="#1e293b" stroke-width="1.8"/>
+              <!-- Red vest torso (back view) -->
+              <path d="M34,46 L66,46 L64,80 L36,80 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+              <!-- White collar & center stripe -->
+              <rect x="44" y="45" width="12" height="5" rx="2" fill="#ffffff"/>
+              <!-- Black backpack -->
+              <rect x="37" y="49" width="26" height="28" rx="7" fill="#111827" stroke="#374151" stroke-width="2"/>
+              <rect x="42" y="53" width="16" height="9" rx="3" fill="#1f2937"/>
+              <circle cx="50" cy="67" r="2.8" fill="#9ca3af"/>
+              <!-- Neck & Brown Hair (back) -->
+              <rect x="45" y="38" width="10" height="8" fill="#fed7aa"/>
+              <path d="M35,34 C35,44 65,44 65,34 L63,25 L37,25 Z" fill="#451a03"/>
+              <!-- Red & White Trainer Cap (back view) -->
+              <path d="M35,28 C35,13 65,13 65,28 Z" fill="#ef4444" stroke="#1e293b" stroke-width="2.2"/>
+              <path d="M39,26 C42,20 58,20 61,26 Z" fill="#ffffff"/>
+              <rect x="45" y="25" width="10" height="4" rx="2" fill="#1e293b"/>
             </svg>
           </div>
         </div>
@@ -3120,6 +3263,7 @@
         wrongCountBadge: document.getElementById('wrongCountBadge'),
         mapScreen: document.getElementById('mapScreen'),
         mapTopBanner: document.getElementById('mapTopBanner'),
+        mapRemainPill: document.getElementById('mapRemainPill'),
         mapField: document.getElementById('mapField'),
         mapSpawnsLayer: document.getElementById('mapSpawnsLayer'),
         mapShuffleBtn: document.getElementById('mapShuffleBtn'),
@@ -3328,13 +3472,13 @@
       }
 
       const MAP_SLOTS = [
-        { left: '22%', top: '20%' },
-        { left: '78%', top: '22%' },
-        { left: '18%', top: '54%' },
-        { left: '82%', top: '55%' },
-        { left: '50%', top: '80%' },
+        { left: '22%', top: '64%', scale: 1.0 },
+        { left: '47%', top: '46%', scale: 0.90 },
+        { left: '75%', top: '62%', scale: 1.0 },
       ];
       let freePracticeSpawns = [];
+      let mapTransitioning = false;
+      let mapZoomTimer = null;
 
       function refreshFreePracticeSpawns() {
         const chars = [...getFilteredCharacters()];
@@ -3367,6 +3511,10 @@
       function renderMapScreen() {
         clearTimeout(advanceTimer);
         clearTimeout(feedbackSpeakTimer);
+        clearTimeout(mapZoomTimer);
+        mapTransitioning = false;
+        els.mapScreen.classList.remove('encounter-zoom');
+        els.mapScreen.style.transformOrigin = '50% 62%';
         currentQuestion = null;
         renderEnergyAndHeader();
 
@@ -3397,11 +3545,12 @@
         els.questionCard.classList.add('hidden');
         els.mapScreen.classList.remove('hidden');
 
+        els.mapTopBanner.textContent = '포켓몬을 잡자';
         if (freePracticeMode) {
-          els.mapTopBanner.textContent = '🗺️ 자유 탐험 중! 주변 포켓몬을 눌러 한글을 맞혀보세요!';
+          els.mapRemainPill.textContent = '자유 탐험';
         } else {
           const dq = ensureDailyQueue();
-          els.mapTopBanner.textContent = `🗺️ 주변 포켓몬을 눌러 한글을 맞혀보세요! (오늘 남은 ${dq.items.length}마리)`;
+          els.mapRemainPill.textContent = `남은 ${dq.items.length}마리`;
         }
         els.mapShuffleBtn.classList.toggle('hidden', !freePracticeMode);
 
@@ -3413,11 +3562,17 @@
           btn.className = 'map-wild-spawn';
           btn.style.left = slot.left;
           btn.style.top = slot.top;
+          btn.style.setProperty('--spawn-scale', String(slot.scale || 1));
           btn.setAttribute('aria-label', '야생 포켓몬');
 
-          const ring = document.createElement('div');
-          ring.className = 'map-wild-ring';
-          btn.appendChild(ring);
+          const rippleWrap = document.createElement('div');
+          rippleWrap.className = 'map-ripple-wrap';
+          ['r1', 'r2', 'r3'].forEach((cls) => {
+            const ring = document.createElement('div');
+            ring.className = `map-ripple ${cls}`;
+            rippleWrap.appendChild(ring);
+          });
+          btn.appendChild(rippleWrap);
 
           const badge = document.createElement('span');
           badge.className = 'map-wild-badge' + (sp.wasWrong ? ' retry' : '');
@@ -3449,8 +3604,16 @@
           }
 
           btn.addEventListener('click', () => {
+            if (mapTransitioning) return;
+            mapTransitioning = true;
             playChime(659.25, 0.08);
-            renderQuestion(sp);
+            els.mapScreen.style.transformOrigin = `${slot.left} ${slot.top}`;
+            els.mapScreen.classList.add('encounter-zoom');
+            mapZoomTimer = setTimeout(() => {
+              mapTransitioning = false;
+              els.mapScreen.classList.remove('encounter-zoom');
+              renderQuestion(sp);
+            }, 320);
           });
           els.mapSpawnsLayer.appendChild(btn);
         });
