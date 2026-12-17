@@ -1122,6 +1122,53 @@
       color: #15803d;
     }
 
+    .writing-timer-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .timer-live {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #2563eb;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .timer-targets {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .speed-pill {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      white-space: nowrap;
+    }
+
+    .speed-pill.turbo {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
     /* Pokemon GO Catch Modal */
     .catch-panel {
       max-width: 440px;
@@ -1572,6 +1619,17 @@
               <option value="0">전체</option>
             </select>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span style="font-size:0.84rem;font-weight:700;">⚡ 쓰기 빠른 통과 기준</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <select id="writeSpeedSelect" class="select-input" style="width:auto;padding:6px 8px;">
+                <option value="easy">여유 (6살 처음)</option>
+                <option value="normal">표준 (추천)</option>
+                <option value="fast">도전 (엄청 빠르게)</option>
+              </select>
+              <button id="testWriteSpeedBtn" type="button" class="small-btn blue" style="padding:6px 8px;font-size:0.74rem;white-space:nowrap;">⏱️ 속도 재보기</button>
+            </div>
+          </div>
           <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
             <input id="autoSpeakToggle" type="checkbox" />
             새 문제가 나올 때 자동으로 소리 읽어주기
@@ -1738,6 +1796,14 @@
           </div>
         </div>
         <div id="repDots" class="rep-dots"></div>
+        <div class="writing-timer-bar">
+          <span id="writingTimerText" class="timer-live">⏱️ 0.0초</span>
+          <div class="timer-targets">
+            <span id="writingSpeedTarget" class="speed-pill">⚡ 빠름</span>
+            <span id="writingTurboTarget" class="speed-pill turbo">🔥 번개</span>
+            <span id="writingBestText">최고: -</span>
+          </div>
+        </div>
         <div id="canvasStageWrap" class="canvas-stage-wrap">
           <canvas id="traceCanvas" width="300" height="300"></canvas>
         </div>
@@ -2297,6 +2363,7 @@
         settings: {
           stageFilter: 'all', // '1' | '2' | 'all'
           dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
+          writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
           autoSpeak: true,
           autoOpenWrite: false,
         },
@@ -2330,6 +2397,7 @@
             settings: {
               stageFilter: ['1', '2', 'all'].includes(parsed.settings?.stageFilter) ? parsed.settings.stageFilter : 'all',
               dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
+              writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
               autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
               autoOpenWrite: Boolean(parsed.settings?.autoOpenWrite),
             },
@@ -2690,6 +2758,8 @@
         closeParentBtn: document.getElementById('closeParentBtn'),
         stageFilterGroup: document.getElementById('stageFilterGroup'),
         dailyLimitSelect: document.getElementById('dailyLimitSelect'),
+        writeSpeedSelect: document.getElementById('writeSpeedSelect'),
+        testWriteSpeedBtn: document.getElementById('testWriteSpeedBtn'),
         autoSpeakToggle: document.getElementById('autoSpeakToggle'),
         autoOpenWriteToggle: document.getElementById('autoOpenWriteToggle'),
         parentEnergyReadout: document.getElementById('parentEnergyReadout'),
@@ -2721,6 +2791,10 @@
         writingTargetLetter: document.getElementById('writingTargetLetter'),
         writingRepLabel: document.getElementById('writingRepLabel'),
         repDots: document.getElementById('repDots'),
+        writingTimerText: document.getElementById('writingTimerText'),
+        writingSpeedTarget: document.getElementById('writingSpeedTarget'),
+        writingTurboTarget: document.getElementById('writingTurboTarget'),
+        writingBestText: document.getElementById('writingBestText'),
         canvasStageWrap: document.getElementById('canvasStageWrap'),
         traceCanvas: document.getElementById('traceCanvas'),
         writingHint: document.getElementById('writingHint'),
@@ -3290,6 +3364,7 @@
           btn.classList.toggle('active', btn.dataset.stage === appState.settings.stageFilter);
         });
         els.dailyLimitSelect.value = String(appState.settings.dailyLimit);
+        els.writeSpeedSelect.value = appState.settings.writeSpeedLevel || 'normal';
         els.autoSpeakToggle.checked = appState.settings.autoSpeak;
         els.autoOpenWriteToggle.checked = appState.settings.autoOpenWrite;
         els.parentEnergyReadout.textContent = `${appState.energyMinutes}분 / ${GOAL_MINUTES}분`;
@@ -3490,6 +3565,18 @@
         saveState();
         renderParentModal();
         renderQuestion();
+      });
+
+      els.writeSpeedSelect.addEventListener('change', () => {
+        appState.settings.writeSpeedLevel = els.writeSpeedSelect.value;
+        saveState();
+        if (els.writingModal.classList.contains('open')) {
+          renderWritingHeader();
+        }
+      });
+
+      els.testWriteSpeedBtn.addEventListener('click', () => {
+        openWritingTestMode('카');
       });
 
       els.autoSpeakToggle.addEventListener('change', () => {
@@ -3821,6 +3908,8 @@
 
       const writingSession = {
         activeLetter: null,
+        isTestMode: false,
+        testItem: null,
         strokes: [],        // Array<Array<[x, y]>> resampled waypoints
         strokeIdx: 0,       // Current stroke index required
         waypointIdx: 0,     // Furthest sequential waypoint reached on active stroke
@@ -3830,7 +3919,43 @@
         traveledDist: 0,
         lastPt: null,
         repTransitioning: false,
+        repStartMs: null,
+        timerInterval: null,
       };
+
+      function getWriteSpeedTargets(strokeCount) {
+        const lvl = appState.settings.writeSpeedLevel || 'normal';
+        const mult = lvl === 'easy' ? 1.35 : lvl === 'fast' ? 0.75 : 1.0;
+        const s = Math.max(1, strokeCount || 3);
+        const fastSec = Number(((0.9 + s * 0.75) * mult).toFixed(1));
+        const turboSec = Number(((0.6 + s * 0.50) * mult).toFixed(1));
+        return { fastSec, turboSec };
+      }
+
+      function startWritingTimer() {
+        if (writingSession.repStartMs !== null) return;
+        writingSession.repStartMs = performance.now();
+        clearInterval(writingSession.timerInterval);
+        writingSession.timerInterval = setInterval(() => {
+          if (writingSession.repStartMs === null) return;
+          const sec = (performance.now() - writingSession.repStartMs) / 1000;
+          els.writingTimerText.textContent = `⏱️ ${sec.toFixed(1)}초`;
+        }, 50);
+      }
+
+      function stopWritingTimer(resetDisplay = false) {
+        clearInterval(writingSession.timerInterval);
+        writingSession.timerInterval = null;
+        let elapsed = null;
+        if (writingSession.repStartMs !== null) {
+          elapsed = (performance.now() - writingSession.repStartMs) / 1000;
+        }
+        writingSession.repStartMs = null;
+        if (resetDisplay) {
+          els.writingTimerText.textContent = '⏱️ 0.0초';
+        }
+        return elapsed;
+      }
 
       const TOUCH_START_RADIUS = 44;
       const CORRIDOR_RADIUS = 46;
@@ -3841,6 +3966,8 @@
           showToast('지금은 틀린 글자가 없어요!');
           return;
         }
+        writingSession.isTestMode = false;
+        writingSession.testItem = null;
         const target =
           (preferredLetter && appState.wrongLetters.find((w) => w.letter === preferredLetter)) ||
           appState.wrongLetters[0];
@@ -3849,8 +3976,24 @@
         els.writingModal.classList.add('open');
       }
 
+      function openWritingTestMode(letter = '카') {
+        writingSession.isTestMode = true;
+        writingSession.testItem = { letter, word: '속도 테스트 (피카츄)', count: 0, bestTime: null };
+        loadWritingLetter(letter);
+        els.writingModal.classList.add('open');
+      }
+
+      function getActiveWritingItem() {
+        if (writingSession.isTestMode && writingSession.testItem) {
+          return writingSession.testItem;
+        }
+        return appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter) || appState.wrongLetters[0];
+      }
+
       function loadWritingLetter(letter) {
-        const item = appState.wrongLetters.find((w) => w.letter === letter) || appState.wrongLetters[0];
+        const item = writingSession.isTestMode
+          ? writingSession.testItem
+          : (appState.wrongLetters.find((w) => w.letter === letter) || appState.wrongLetters[0]);
         if (!item) {
           els.writingModal.classList.remove('open');
           renderEnergyAndHeader();
@@ -3867,6 +4010,7 @@
         writingSession.traveledDist = 0;
         writingSession.lastPt = null;
         writingSession.repTransitioning = false;
+        stopWritingTimer(true);
 
         renderWritingHeader();
         drawTraceCanvas();
@@ -3874,23 +4018,39 @@
       }
 
       function renderWritingHeader() {
-        const item = appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter);
+        const item = getActiveWritingItem();
         if (!item) return;
 
-        // Chips for all missed letters
+        // Chips for all missed letters (or test samples in test mode)
         els.writingChips.innerHTML = '';
-        appState.wrongLetters.forEach((w) => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'writing-chip' + (w.letter === item.letter ? ' active' : '');
-          chip.textContent = `${w.letter} (${w.count}/${WRITE_TARGET_REPS})`;
-          chip.addEventListener('click', () => loadWritingLetter(w.letter));
-          els.writingChips.appendChild(chip);
-        });
-
-        els.writingWordContext.textContent = `'${item.word}'에서 틀린 글자`;
+        if (writingSession.isTestMode) {
+          ['나', '카', '피', '잠', '망'].forEach((sample) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'writing-chip' + (sample === item.letter ? ' active' : '');
+            chip.textContent = `테스트: ${sample}`;
+            chip.addEventListener('click', () => openWritingTestMode(sample));
+            els.writingChips.appendChild(chip);
+          });
+          els.writingWordContext.textContent = '부모님 속도 측정 모드 (에너지 적립 없음)';
+        } else {
+          appState.wrongLetters.forEach((w) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'writing-chip' + (w.letter === item.letter ? ' active' : '');
+            chip.textContent = `${w.letter} (${w.count}/${WRITE_TARGET_REPS})`;
+            chip.addEventListener('click', () => loadWritingLetter(w.letter));
+            els.writingChips.appendChild(chip);
+          });
+          els.writingWordContext.textContent = `'${item.word}'에서 틀린 글자`;
+        }
         els.writingTargetLetter.textContent = item.letter;
         els.writingRepLabel.textContent = `${item.count} / ${WRITE_TARGET_REPS}번`;
+
+        const { fastSec, turboSec } = getWriteSpeedTargets(writingSession.strokes.length);
+        els.writingSpeedTarget.textContent = `⚡ ${fastSec}초(+3칸)`;
+        els.writingTurboTarget.textContent = `🔥 ${turboSec}초(+5칸)`;
+        els.writingBestText.textContent = item.bestTime ? `최고: ${item.bestTime.toFixed(1)}초` : '최고: -';
 
         els.repDots.innerHTML = '';
         for (let i = 1; i <= WRITE_TARGET_REPS; i++) {
@@ -4042,6 +4202,11 @@
         writingSession.traveledDist = 0;
         writingSession.lastPt = null;
 
+        // If failed on the very first stroke before completing it, reset timer for a clean start
+        if (writingSession.strokeIdx === 0) {
+          stopWritingTimer(true);
+        }
+
         els.writingHint.textContent = msg;
         els.writingHint.className = 'writing-hint warn';
         els.canvasStageWrap.classList.remove('shake');
@@ -4065,53 +4230,93 @@
         if (writingSession.strokeIdx >= writingSession.strokes.length) {
           // Completed 1 full letter trace!
           writingSession.repTransitioning = true;
+          const elapsedSec = stopWritingTimer(false);
+          if (elapsedSec !== null) {
+            els.writingTimerText.textContent = `⏱️ ${elapsedSec.toFixed(1)}초!`;
+          }
           drawTraceCanvas();
 
-          const item = appState.wrongLetters.find((w) => w.letter === writingSession.activeLetter);
+          const { fastSec, turboSec } = getWriteSpeedTargets(writingSession.strokes.length);
+          let stepJump = 1;
+          let speedTag = '';
+          if (elapsedSec !== null && elapsedSec <= turboSec) {
+            stepJump = 5;
+            speedTag = `🔥 번개 스피드! ${elapsedSec.toFixed(1)}초 (+5칸!)`;
+          } else if (elapsedSec !== null && elapsedSec <= fastSec) {
+            stepJump = 3;
+            speedTag = `⚡ 엄청 빨라요! ${elapsedSec.toFixed(1)}초 (+3칸!)`;
+          } else if (elapsedSec !== null) {
+            speedTag = `⏱️ ${elapsedSec.toFixed(1)}초! 잘했어요! (+1칸)`;
+          }
+
+          const item = getActiveWritingItem();
           if (item) {
-            item.count += 1;
-            saveState();
+            item.count = Math.min(WRITE_TARGET_REPS, item.count + stepJump);
+            if (elapsedSec !== null && (!item.bestTime || elapsedSec < item.bestTime)) {
+              item.bestTime = Number(elapsedSec.toFixed(2));
+            }
+            if (!writingSession.isTestMode) saveState();
           }
           renderWritingHeader();
           els.canvasStageWrap.classList.add('success-flash');
 
           if (item && item.count >= WRITE_TARGET_REPS) {
-            // 10 reps done -> award +1 minute!
-            addEnergy(1);
-            appState.wrongLetters = appState.wrongLetters.filter((w) => w.letter !== item.letter);
-            saveState();
-            renderEnergyAndHeader();
-            showFloatingReward('+1분 ⚡');
-            els.writingHint.textContent = `🎉 10번 완료! '${item.letter}' 마스터! 에너지 +1분!`;
-            els.writingHint.className = 'writing-hint ok';
-            playChime(880, 0.22);
-            speakKo(`우와! 10번 다 썼어요! 에너지 1분 획득!`, 0.92);
+            const finishTimeMsg = elapsedSec !== null ? ` (${elapsedSec.toFixed(1)}초)` : '';
+            if (writingSession.isTestMode) {
+              els.writingHint.textContent = `🎉 테스트 통과${finishTimeMsg}! 최고 ${item.bestTime ? item.bestTime.toFixed(1) : '-'}초`;
+              els.writingHint.className = 'writing-hint ok';
+              playChime(880, 0.22);
+              setTimeout(() => {
+                els.canvasStageWrap.classList.remove('success-flash');
+                writingSession.repTransitioning = false;
+                stopWritingTimer(true);
+                item.count = 0;
+                writingSession.strokeIdx = 0;
+                renderWritingHeader();
+                drawTraceCanvas();
+              }, 1300);
+            } else {
+              // 10 reps done -> award +1 minute!
+              addEnergy(1);
+              appState.wrongLetters = appState.wrongLetters.filter((w) => w.letter !== item.letter);
+              saveState();
+              renderEnergyAndHeader();
+              showFloatingReward('+1분 ⚡');
+              els.writingHint.textContent = stepJump > 1
+                ? `🎉 초고속 통과${finishTimeMsg}! '${item.letter}' 마스터! +1분!`
+                : `🎉 10번 완료${finishTimeMsg}! '${item.letter}' 마스터! +1분!`;
+              els.writingHint.className = 'writing-hint ok';
+              playChime(880, 0.22);
+              speakKo(stepJump > 1 ? `우와! 엄청 빨라요! 바로 통과! 에너지 1분 획득!` : `우와! 10번 다 썼어요! 에너지 1분 획득!`, 0.92);
 
-            setTimeout(() => {
-              els.canvasStageWrap.classList.remove('success-flash');
-              writingSession.repTransitioning = false;
-              if (appState.wrongLetters.length > 0) {
-                loadWritingLetter(appState.wrongLetters[0].letter);
-              } else {
-                els.writingModal.classList.remove('open');
-                renderEnergyAndHeader();
-                showToast('틀린 글자 쓰기 복습을 모두 마쳤어요! 🎉');
-              }
-            }, 1500);
+              setTimeout(() => {
+                els.canvasStageWrap.classList.remove('success-flash');
+                writingSession.repTransitioning = false;
+                stopWritingTimer(true);
+                if (appState.wrongLetters.length > 0) {
+                  loadWritingLetter(appState.wrongLetters[0].letter);
+                } else {
+                  els.writingModal.classList.remove('open');
+                  renderEnergyAndHeader();
+                  showToast('틀린 글자 쓰기 복습을 모두 마쳤어요! 🎉');
+                }
+              }, 1500);
+            }
           } else {
             const cnt = item ? item.count : 1;
-            els.writingHint.textContent = `잘했어요! ${cnt}번 완료! 한 번 더 써볼까요?`;
+            els.writingHint.textContent = speedTag || `잘했어요! ${cnt}번 완료! 한 번 더 써볼까요?`;
             els.writingHint.className = 'writing-hint ok';
-            playChime(740, 0.15);
-            speakKo(`${cnt}번!`, 0.95);
+            playChime(stepJump > 1 ? 880 : 740, 0.15);
+            speakKo(stepJump >= 5 ? `번개 스피드! 한 번만 더 빠르게 써볼까요?` : stepJump >= 3 ? `엄청 빨라요! ${cnt}칸!` : `${cnt}번!`, 0.95);
 
             setTimeout(() => {
               els.canvasStageWrap.classList.remove('success-flash');
               writingSession.strokeIdx = 0;
               writingSession.repTransitioning = false;
+              stopWritingTimer(true);
               renderWritingHeader();
               drawTraceCanvas();
-            }, 520);
+            }, 680);
           }
         } else {
           els.writingHint.textContent = `좋아요! 이제 ${writingSession.strokeIdx + 1}번 동그라미부터!`;
@@ -4145,6 +4350,9 @@
         writingSession.userInk = [pt];
         writingSession.traveledDist = 0;
         writingSession.lastPt = pt;
+        if (writingSession.strokeIdx === 0) {
+          startWritingTimer();
+        }
         els.writingHint.textContent = `${writingSession.strokeIdx + 1}번 선을 따라 쭉 그려주세요!`;
         els.writingHint.className = 'writing-hint';
         drawTraceCanvas();
@@ -4220,6 +4428,7 @@
       });
       els.doneWriteReviewBtn.addEventListener('click', () => openWritingModal());
       els.closeWritingBtn.addEventListener('click', () => {
+        stopWritingTimer(true);
         els.writingModal.classList.remove('open');
       });
       els.writingSpeakBtn.addEventListener('click', () => {
@@ -4229,6 +4438,7 @@
       });
       els.writingResetRepBtn.addEventListener('click', () => {
         if (writingSession.repTransitioning) return;
+        stopWritingTimer(true);
         writingSession.strokeIdx = 0;
         writingSession.waypointIdx = 0;
         writingSession.userInk = [];
