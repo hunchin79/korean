@@ -2741,6 +2741,8 @@
       position: relative;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      content-visibility: auto;
+      contain-intrinsic-size: 96px 128px;
     }
 
     .pokedex-card.caught:active {
@@ -4857,7 +4859,15 @@
         return char && char.stage === 2 ? 1 : 0;
       }
 
+      let hiddenLevelMapCacheKey = null;
+      let hiddenLevelMapCache = null;
+
       function getPokemonHiddenLevelMap() {
+        const customWords = (typeof appState !== 'undefined' && appState && Array.isArray(appState.customWords)) ? appState.customWords : [];
+        const cacheKey = customWords.map((c) => `${c.name}:${c.stage}:${c.pokeId || ''}`).join('|');
+        if (hiddenLevelMapCache && hiddenLevelMapCacheKey === cacheKey) {
+          return hiddenLevelMapCache;
+        }
         const tiers = [[], [], [], []];
         for (const ch of getAllCharacters()) {
           const t = Math.max(0, Math.min(3, getPokemonEvoStage(ch)));
@@ -4882,6 +4892,8 @@
             map.set(ch.name, lv);
           });
         }
+        hiddenLevelMapCacheKey = cacheKey;
+        hiddenLevelMapCache = map;
         return map;
       }
 
@@ -8728,17 +8740,21 @@
       // Pokedex Modal (Pokemon GO Style Box with Favorites & CP Sort)
       const pokedexState = { tab: 'caught', sort: 'cp', query: '' };
 
-      function getDisplayCpForPokemon(ch) {
+      function getDisplayCpForPokemon(ch, lvMap = null) {
         if (appState.bestCps && appState.bestCps[ch.name]) {
           return appState.bestCps[ch.name];
         }
-        const lv = getPokemonHiddenLevel(ch);
+        const lv = lvMap ? (lvMap.get(ch.name) || 1) : getPokemonHiddenLevel(ch);
         const pid = ch && ch.pokeId ? Number(ch.pokeId) : 7;
         return 80 + lv * 46 + ((pid * 17) % 85);
       }
 
       function renderPokedexGrid() {
         const allChars = getAllCharacters();
+        const lvMap = getPokemonHiddenLevelMap();
+        const cpMap = new Map();
+        allChars.forEach((c) => cpMap.set(c.name, getDisplayCpForPokemon(c, lvMap)));
+
         const favMap = appState.favorites && typeof appState.favorites === 'object' ? appState.favorites : {};
         const caughtChars = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0);
         const favChars = caughtChars.filter((c) => Boolean(favMap[c.name]));
@@ -8783,7 +8799,7 @@
           if (pokedexState.sort === 'name') {
             return a.name.localeCompare(b.name, 'ko');
           }
-          return getDisplayCpForPokemon(b) - getDisplayCpForPokemon(a) || (a.pokeId || 9999) - (b.pokeId || 9999);
+          return (cpMap.get(b.name) || 0) - (cpMap.get(a.name) || 0) || (a.pokeId || 9999) - (b.pokeId || 9999);
         });
 
         els.pokedexGrid.innerHTML = '';
@@ -8799,11 +8815,12 @@
           return;
         }
 
+        const frag = document.createDocumentFragment();
         list.forEach((ch) => {
           const cnt = appState.caughtCounts[ch.name] || 0;
           const isCaught = cnt > 0;
           const isFav = isCaught && Boolean(favMap[ch.name]);
-          const cp = getDisplayCpForPokemon(ch);
+          const cp = cpMap.get(ch.name) || 0;
 
           const card = document.createElement('div');
           card.className = 'pokedex-card ' + (isCaught ? 'caught' : 'locked');
@@ -8884,8 +8901,9 @@
             }
           });
 
-          els.pokedexGrid.appendChild(card);
+          frag.appendChild(card);
         });
+        els.pokedexGrid.appendChild(frag);
       }
 
       function openPokedexModal() {
