@@ -9451,13 +9451,19 @@
           const arenaRect = els.catchArena.getBoundingClientRect();
           const h = Math.max(260, arenaRect.height);
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
-          const upDist = Math.max(0, -flickDy, -releaseDy);
           let powerRatio;
-          if (vyScreen < 0.45 && upDist < 55) {
-            powerRatio = 0.50 + Math.min(0.22, vyScreen * 0.45);
+          if (vyScreen < 0.62) {
+            // Weak/slow push drops visibly short on the grass in front of the Pokemon
+            const t = Math.max(0, (vyScreen - 0.15) / (0.62 - 0.15));
+            powerRatio = 0.40 + t * 0.34;
+          } else if (vyScreen < 1.85) {
+            // Normal kid flick smoothly reaches the Pokemon
+            const t = (vyScreen - 0.62) / (1.85 - 0.62);
+            powerRatio = 0.82 + t * 0.24;
           } else {
-            const speedNorm = Math.min(1.0, Math.max(0, (vyScreen - 0.35) / 3.2));
-            powerRatio = 0.86 + speedNorm * 0.34;
+            // Fast/high flick arcs higher to reach jumping Pokemon mid-air
+            const t = Math.min(1.0, (vyScreen - 1.85) / 1.8);
+            powerRatio = 1.06 + t * 0.16;
           }
 
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
