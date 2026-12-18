@@ -3139,7 +3139,7 @@
         { name: '이상해씨', series: '포켓몬', stage: 2, pokeId: 1 },
         { name: '거북왕', series: '포켓몬', stage: 2, pokeId: 9 },
         { name: '버터플', series: '포켓몬', stage: 2, pokeId: 12 },
-        { name: '피죤투', series: '포켓몬', stage: 2, pokeId: 18 },
+        { name: '피존투', series: '포켓몬', stage: 2, pokeId: 18 },
         { name: '고라파덕', series: '포켓몬', stage: 2, pokeId: 54 },
         { name: '윈디', series: '포켓몬', stage: 2, pokeId: 59 },
         { name: '팬텀', series: '포켓몬', stage: 2, pokeId: 94 },
@@ -3163,7 +3163,7 @@
         { name: '별가사리', series: '포켓몬', stage: 2, pokeId: 120 },
         { name: '미뇽', series: '포켓몬', stage: 2, pokeId: 147 },
         { name: '덩쿠리', series: '포켓몬', stage: 2, pokeId: 114 },
-        { name: '뚜벅쵸', series: '포켓몬', stage: 2, pokeId: 43 },
+        { name: '뚜벅초', series: '포켓몬', stage: 2, pokeId: 43 },
         { name: '탕구리', series: '포켓몬', stage: 2, pokeId: 104 },
         { name: '메타몽', series: '포켓몬', stage: 2, pokeId: 132 },
         { name: '야돈', series: '포켓몬', stage: 2, pokeId: 79 },
@@ -3235,7 +3235,7 @@
         { name: '켄타로스', series: '포켓몬', stage: 2, pokeId: 128 },
       ];
 
-      const APP_DECK_VERSION = 4;
+      const APP_DECK_VERSION = 5;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
@@ -3659,7 +3659,25 @@
           const parsedBalls = hasInv && parsed.inventory.balls && typeof parsed.inventory.balls === 'object' ? parsed.inventory.balls : null;
           const parsedBerries = hasInv && parsed.inventory.berries && typeof parsed.inventory.berries === 'object' ? parsed.inventory.berries : null;
           const selectedBall = ['poke', 'great', 'ultra', 'master'].includes(parsed.selectedBall) ? parsed.selectedBall : 'poke';
-          const caughtCounts = parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? parsed.caughtCounts : {};
+          const cards = parsed.cards && typeof parsed.cards === 'object' ? { ...parsed.cards } : {};
+          const caughtCounts = parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? { ...parsed.caughtCounts } : {};
+          const candies = parsed.candies && typeof parsed.candies === 'object' ? { ...parsed.candies } : {};
+
+          const NAME_RENAMES = { '피죤투': '피존투', '뚜벅쵸': '뚜벅초' };
+          for (const [oldName, newName] of Object.entries(NAME_RENAMES)) {
+            if (Object.prototype.hasOwnProperty.call(caughtCounts, oldName)) {
+              caughtCounts[newName] = (Number(caughtCounts[newName]) || 0) + (Number(caughtCounts[oldName]) || 0);
+              delete caughtCounts[oldName];
+            }
+            if (Object.prototype.hasOwnProperty.call(candies, oldName)) {
+              candies[newName] = (Number(candies[newName]) || 0) + (Number(candies[oldName]) || 0);
+              delete candies[oldName];
+            }
+            if (Object.prototype.hasOwnProperty.call(cards, oldName)) {
+              if (!cards[newName]) cards[newName] = cards[oldName];
+              delete cards[oldName];
+            }
+          }
 
           // Migrate existing catches seamlessly to RPG Trainer Level 1~50 (100 catches for Lv.1 -> Lv.2)
           let trainerLevel = 1;
@@ -3691,11 +3709,11 @@
               autoOpenWrite: parsed.settings?.autoWriteVersion === 2 ? Boolean(parsed.settings?.autoOpenWrite) : true,
               autoWriteVersion: 2,
             },
-            cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
+            cards,
             customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
             wrongLetters: [],
             caughtCounts,
-            candies: parsed.candies && typeof parsed.candies === 'object' ? parsed.candies : {},
+            candies,
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
@@ -3932,21 +3950,69 @@
       }
 
       // =========================================================
-      // 5. Hidden Pokemon Level (1~50) & Level-Matched Daily Queue
+      // 5. Hidden Pokemon Level (1~50) by Evolution Stage & Level-Matched Daily Queue
       // =========================================================
+      const EVO_STAGE_BY_POKE_ID = {
+        // Tier 0: Basic / Unevolved (61 pokeIds + 지우 null -> 62 total)
+        1:0, 4:0, 7:0, 10:0, 13:0, 16:0, 19:0, 21:0, 23:0, 25:0, 27:0, 29:0, 32:0, 35:0, 37:0, 39:0,
+        41:0, 43:0, 46:0, 48:0, 50:0, 52:0, 54:0, 56:0, 58:0, 60:0, 63:0, 66:0, 69:0, 72:0, 74:0, 77:0,
+        79:0, 81:0, 83:0, 84:0, 86:0, 88:0, 90:0, 92:0, 96:0, 98:0, 100:0, 102:0, 104:0, 108:0, 109:0,
+        111:0, 114:0, 116:0, 118:0, 120:0, 129:0, 132:0, 133:0, 138:0, 140:0, 147:0, 152:0, 158:0, 175:0,
+
+        // Tier 1: 1st Evolution & Notable Single-Stage (70 pokeIds)
+        2:1, 5:1, 8:1, 11:1, 14:1, 17:1, 20:1, 22:1, 24:1, 26:1, 28:1, 30:1, 33:1, 36:1, 38:1, 40:1,
+        42:1, 44:1, 47:1, 49:1, 51:1, 53:1, 55:1, 57:1, 59:1, 61:1, 64:1, 67:1, 70:1, 73:1, 75:1, 78:1,
+        80:1, 82:1, 85:1, 87:1, 89:1, 91:1, 93:1, 95:1, 97:1, 99:1, 101:1, 103:1, 105:1, 106:1, 107:1,
+        110:1, 112:1, 113:1, 115:1, 117:1, 119:1, 121:1, 122:1, 123:1, 124:1, 125:1, 126:1, 127:1, 128:1,
+        134:1, 135:1, 136:1, 137:1, 139:1, 141:1, 148:1, 197:1, 448:1,
+
+        // Tier 2: 2nd / Final Evolution & Powerhouses (21 pokeIds)
+        3:2, 6:2, 9:2, 12:2, 15:2, 18:2, 31:2, 34:2, 45:2, 62:2, 65:2, 68:2, 71:2, 76:2, 94:2,
+        130:2, 131:2, 142:2, 143:2, 149:2, 658:2,
+
+        // Tier 3: Legendary & Mythical (5 pokeIds)
+        144:3, 145:3, 146:3, 150:3, 151:3,
+      };
+
+      const EVO_LEVEL_BANDS = {
+        0: [1, 19],
+        1: [20, 39],
+        2: [40, 47],
+        3: [48, 50],
+      };
+
+      function getPokemonEvoStage(char) {
+        if (char && char.pokeId != null && EVO_STAGE_BY_POKE_ID[char.pokeId] !== undefined) {
+          return EVO_STAGE_BY_POKE_ID[char.pokeId];
+        }
+        return char && char.stage === 2 ? 1 : 0;
+      }
+
       function getPokemonHiddenLevelMap() {
-        const sorted = [...getAllCharacters()].sort(compareWordDifficulty);
+        const tiers = [[], [], [], []];
+        for (const ch of getAllCharacters()) {
+          const t = Math.max(0, Math.min(3, getPokemonEvoStage(ch)));
+          tiers[t].push(ch);
+        }
         const map = new Map();
-        const total = sorted.length;
-        sorted.forEach((ch, idx) => {
-          if (idx < 6) {
-            map.set(ch.name, 1);
-          } else {
-            const frac = (idx - 6) / Math.max(1, total - 6);
-            const lv = Math.min(MAX_TRAINER_LEVEL, Math.max(2, 2 + Math.floor(frac * (MAX_TRAINER_LEVEL - 1))));
+        for (let t = 0; t < 4; t++) {
+          const group = tiers[t].sort(compareWordDifficulty);
+          const [lo, hi] = EVO_LEVEL_BANDS[t];
+          const span = hi - lo + 1;
+          group.forEach((ch, idx) => {
+            let lv;
+            if (t === 0 && idx < 6) {
+              lv = 1;
+            } else if (t === 0) {
+              const frac = (idx - 6) / Math.max(1, group.length - 6);
+              lv = Math.min(hi, Math.max(lo + 1, (lo + 1) + Math.floor(frac * (span - 1))));
+            } else {
+              const frac = idx / Math.max(1, group.length);
+              lv = Math.min(hi, lo + Math.floor(frac * span));
+            }
             map.set(ch.name, lv);
-          }
-        });
+          });
+        }
         return map;
       }
 
