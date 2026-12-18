@@ -4364,6 +4364,15 @@
         </svg>`;
       }
 
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       function renderCandySvg() {
         return `<svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
           <defs>
@@ -7407,7 +7416,7 @@
 
         if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
           els.catchDropBanner.innerHTML = rewardDrops.map((d) => {
-            const iconSvg = d.kind === 'ball' ? renderBallSvg(d.id) : renderBerrySvg(d.id);
+            const iconSvg = d.kind === 'ball' ? getBallSvg(d.id) : getBerrySvg(d.id);
             return `<span class="catch-drop-chip"><span class="catch-drop-icon">${iconSvg}</span><span>+${d.qty}</span></span>`;
           }).join('');
           els.catchDropBanner.classList.remove('hidden');
@@ -7941,7 +7950,7 @@
           });
         }
         if (bonusGift) {
-          const giftSvg = bonusGift.kind === 'ball' ? renderBallSvg(bonusGift.id) : renderBerrySvg(bonusGift.id);
+          const giftSvg = bonusGift.kind === 'ball' ? getBallSvg(bonusGift.id) : getBerrySvg(bonusGift.id);
           rewardItems.push({
             extraClass: '',
             badgeHtml: '',
@@ -8165,6 +8174,9 @@
       });
 
       els.catchNextBtn.addEventListener('click', () => {
+        cancelAnimationFrame(catchState.animId);
+        clearCatchTimers();
+        els.catchRewardCard.classList.add('hidden');
         els.catchModal.classList.remove('open');
         renderMapScreen();
       });
