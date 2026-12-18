@@ -2912,6 +2912,331 @@
       box-shadow: 0 8px 20px rgba(15, 118, 110, 0.38);
     }
 
+    /* Pokemon GO Trainer Profile Modal */
+    .profile-go-panel {
+      max-width: 420px;
+      width: 100%;
+      height: min(88vh, 700px);
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 34%, #bae6fd 62%, #ffffff 74%, #f8fafc 100%);
+      border: 4px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.38);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      animation: modalPop 0.24s ease;
+    }
+
+    .profile-crest-bg {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 240px;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .profile-header {
+      padding: 16px 16px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+
+    .profile-name-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.32);
+      letter-spacing: 0.02em;
+    }
+
+    .profile-caught-pill {
+      background: rgba(15, 23, 42, 0.32);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+    }
+
+    .profile-hero-stage {
+      flex: 1;
+      min-height: 220px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 8px 14px 12px;
+      z-index: 3;
+    }
+
+    .profile-partner-zone {
+      position: relative;
+      width: 146px;
+      height: 158px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin-right: -12px;
+      z-index: 4;
+      cursor: pointer;
+      animation: pokeWildBob 2.4s ease-in-out infinite;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .profile-partner-zone:active {
+      transform: scale(0.95);
+    }
+
+    .profile-partner-img {
+      width: 138px;
+      height: 138px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.24));
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-partner-shadow {
+      position: absolute;
+      bottom: 4px;
+      width: 98px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.22);
+      filter: blur(3px);
+      z-index: 1;
+    }
+
+    .profile-trainer-wrap {
+      position: relative;
+      width: 154px;
+      height: 214px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .profile-trainer-img {
+      width: 154px;
+      height: 214px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 16px rgba(15, 23, 42, 0.26));
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-trainer-shadow {
+      position: absolute;
+      bottom: 6px;
+      width: 96px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.22);
+      filter: blur(3px);
+      z-index: 1;
+    }
+
+    .profile-hearts-pop {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.35rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .profile-hearts-pop.show {
+      animation: starsPop 0.9s ease forwards;
+    }
+
+    .profile-level-box {
+      padding: 12px 24px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 3;
+      flex-shrink: 0;
+    }
+
+    .profile-level-title {
+      font-size: 1.38rem;
+      font-weight: 900;
+      color: #1e3a3a;
+    }
+
+    .profile-xp-track {
+      width: min(82%, 250px);
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+    }
+
+    .profile-xp-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #14b8a6 0%, #3b82f6 100%);
+      transition: width 0.35s ease;
+    }
+
+    .profile-xp-text {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .profile-footer {
+      padding: 8px 20px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    .profile-circle-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(15, 118, 110, 0.32);
+    }
+
+    .profile-circle-btn.swap {
+      background: #ffffff;
+      border-color: #14b8a6;
+      padding: 6px;
+    }
+
+    .profile-circle-btn.swap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .profile-swap-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #14b8a6;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 0.68rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-circle-btn.close {
+      background: linear-gradient(180deg, #1e4d4d 0%, #0f3636 100%);
+      border-color: #99f6e4;
+    }
+
+    .profile-buddy-drawer {
+      position: absolute;
+      inset: 64px 0 0 0;
+      background: rgba(255, 255, 255, 0.98);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.25);
+      z-index: 10;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .profile-buddy-drawer.open {
+      display: flex;
+      animation: choicePop 0.22s ease;
+    }
+
+    .profile-buddy-drawer-hdr {
+      padding: 12px 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #0f766e;
+    }
+
+    .profile-buddy-grid {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-content: start;
+    }
+
+    .profile-buddy-item {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .profile-buddy-item.selected {
+      border-color: #14b8a6;
+      background: #ccfbf1;
+      box-shadow: 0 3px 8px rgba(20, 184, 166, 0.24);
+    }
+
+    .profile-buddy-item img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .profile-buddy-item-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #1e3a3a;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -3086,7 +3411,7 @@
         <button id="mapProfileHud" type="button" class="map-profile-hud" aria-label="건율 트레이너 프로필">
           <div class="map-profile-circles">
             <img id="mapProfileImg" class="map-profile-avatar" alt="건율" />
-            <img class="map-buddy-badge" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="피카츄" />
+            <img id="mapBuddyImg" class="map-buddy-badge" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="파트너 포켓몬" />
           </div>
           <div class="map-level-row">
             <span id="mapTrainerLevel" class="map-level-num">1</span>
@@ -3546,6 +3871,60 @@
       <div class="pokedex-go-footer">
         <button id="closePokedexBtn" class="pokedex-go-close-btn" type="button" aria-label="도감 닫기">✕</button>
         <button id="pokedexSortBtn" class="pokedex-go-sort-btn" type="button" title="정렬 변경">CP ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pokemon GO Style Trainer Profile & Partner Modal -->
+  <div id="profileModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="profile-go-panel">
+      <svg class="profile-crest-bg" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="54" fill="none" stroke="#ffffff" stroke-width="8"/>
+        <line x1="6" y1="60" x2="114" y2="60" stroke="#ffffff" stroke-width="8"/>
+        <circle cx="60" cy="60" r="16" fill="#ffffff"/>
+      </svg>
+
+      <div class="profile-header">
+        <div class="profile-name-title">건율</div>
+        <div id="profileCaughtSub" class="profile-caught-pill">📖 0 / 358</div>
+      </div>
+
+      <div class="profile-hero-stage">
+        <div id="profilePartnerZone" class="profile-partner-zone" role="button" tabindex="0" aria-label="파트너 포켓몬 쓰다듬기">
+          <div id="profileHeartsPop" class="profile-hearts-pop">💕 ✨ 💕</div>
+          <div class="profile-partner-shadow"></div>
+          <img id="profilePartnerImg" class="profile-partner-img hidden" alt="파트너 포켓몬" />
+          <div id="profilePartnerSvg" class="hidden" style="width:128px;height:128px;z-index:2;"></div>
+        </div>
+        <div class="profile-trainer-wrap">
+          <div class="profile-trainer-shadow"></div>
+          <img id="profileTrainerImg" class="profile-trainer-img" alt="건율" />
+        </div>
+      </div>
+
+      <div class="profile-level-box">
+        <div id="profileLevelTitle" class="profile-level-title">레벨 1</div>
+        <div class="profile-xp-track">
+          <div id="profileXpFill" class="profile-xp-fill"></div>
+        </div>
+        <div id="profileXpText" class="profile-xp-text">0 / 100</div>
+      </div>
+
+      <div class="profile-footer">
+        <button id="profileSwapBuddyBtn" type="button" class="profile-circle-btn swap" aria-label="파트너 포켓몬 바꾸기" title="파트너 바꾸기">
+          <img id="profileSwapBuddyImg" alt="파트너" />
+          <span class="profile-swap-badge">🔄</span>
+        </button>
+        <button id="closeProfileBtn" type="button" class="profile-circle-btn close" aria-label="프로필 닫기">✕</button>
+        <button id="profileOpenPokedexBtn" type="button" class="profile-circle-btn" aria-label="도감 열기" title="포켓몬 도감">📖</button>
+      </div>
+
+      <div id="profileBuddyDrawer" class="profile-buddy-drawer">
+        <div class="profile-buddy-drawer-hdr">
+          <span>🤝 파트너 포켓몬 고르기</span>
+          <button id="closeBuddyDrawerBtn" class="close-btn" type="button">✕</button>
+        </div>
+        <div id="profileBuddyGrid" class="profile-buddy-grid"></div>
       </div>
     </div>
   </div>
@@ -4437,6 +4816,7 @@
         candies: {}, // { [name]: number }
         favorites: {}, // { [name]: true }
         bestCps: {}, // { [name]: number }
+        partnerName: '피카츄',
         dailyQueue: null, // { deckVersion, date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
         inventoryDate: null,
         inventory: {
@@ -4477,8 +4857,10 @@
           const candies = parsed.candies && typeof parsed.candies === 'object' ? { ...parsed.candies } : {};
           const favorites = parsed.favorites && typeof parsed.favorites === 'object' ? { ...parsed.favorites } : {};
           const bestCps = parsed.bestCps && typeof parsed.bestCps === 'object' ? { ...parsed.bestCps } : {};
+          let partnerName = typeof parsed.partnerName === 'string' && parsed.partnerName ? parsed.partnerName : '피카츄';
 
           const NAME_RENAMES = { '피죤투': '피존투', '뚜벅쵸': '뚜벅초' };
+          if (NAME_RENAMES[partnerName]) partnerName = NAME_RENAMES[partnerName];
           for (const [oldName, newName] of Object.entries(NAME_RENAMES)) {
             if (Object.prototype.hasOwnProperty.call(caughtCounts, oldName)) {
               caughtCounts[newName] = (Number(caughtCounts[newName]) || 0) + (Number(caughtCounts[oldName]) || 0);
@@ -4539,6 +4921,7 @@
             candies,
             favorites,
             bestCps,
+            partnerName,
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
@@ -5224,6 +5607,7 @@
         mapTrainerImg: document.getElementById('mapTrainerImg'),
         mapProfileHud: document.getElementById('mapProfileHud'),
         mapProfileImg: document.getElementById('mapProfileImg'),
+        mapBuddyImg: document.getElementById('mapBuddyImg'),
         mapTrainerLevel: document.getElementById('mapTrainerLevel'),
         mapTrainerXpFill: document.getElementById('mapTrainerXpFill'),
         mapPokedexBallBtn: document.getElementById('mapPokedexBallBtn'),
@@ -5372,6 +5756,23 @@
         writingHint: document.getElementById('writingHint'),
         writingSpeakBtn: document.getElementById('writingSpeakBtn'),
         writingResetRepBtn: document.getElementById('writingResetRepBtn'),
+        profileModal: document.getElementById('profileModal'),
+        profileCaughtSub: document.getElementById('profileCaughtSub'),
+        profilePartnerZone: document.getElementById('profilePartnerZone'),
+        profilePartnerImg: document.getElementById('profilePartnerImg'),
+        profilePartnerSvg: document.getElementById('profilePartnerSvg'),
+        profileHeartsPop: document.getElementById('profileHeartsPop'),
+        profileTrainerImg: document.getElementById('profileTrainerImg'),
+        profileLevelTitle: document.getElementById('profileLevelTitle'),
+        profileXpFill: document.getElementById('profileXpFill'),
+        profileXpText: document.getElementById('profileXpText'),
+        profileSwapBuddyBtn: document.getElementById('profileSwapBuddyBtn'),
+        profileSwapBuddyImg: document.getElementById('profileSwapBuddyImg'),
+        closeProfileBtn: document.getElementById('closeProfileBtn'),
+        profileOpenPokedexBtn: document.getElementById('profileOpenPokedexBtn'),
+        profileBuddyDrawer: document.getElementById('profileBuddyDrawer'),
+        closeBuddyDrawerBtn: document.getElementById('closeBuddyDrawerBtn'),
+        profileBuddyGrid: document.getElementById('profileBuddyGrid'),
       };
 
       function showToast(msg) {
@@ -6158,6 +6559,7 @@
 
         els.parentModal.classList.remove('open');
         els.demoModeBanner.classList.add('visible');
+        syncMapBuddyIcon();
         renderEnergyAndHeader();
         renderMapScreen();
         showToast('🧪 체험 모드 시작! 아이 기록은 안전하게 보호됩니다.');
@@ -6170,7 +6572,7 @@
         cancelAnimationFrame(catchState.animId);
         stopWritingTimer(true);
 
-        ['catchModal', 'writingModal', 'pokedexModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
+        ['catchModal', 'writingModal', 'pokedexModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
           if (els[k]) els[k].classList.remove('open');
         });
 
@@ -6181,6 +6583,7 @@
         pendingLevelUp = null;
 
         els.demoModeBanner.classList.remove('visible');
+        syncMapBuddyIcon();
         renderEnergyAndHeader();
         renderMapScreen();
         showToast('🛡️ 체험 모드 종료! 아이 원래 기록으로 복귀했어요.');
@@ -8947,8 +9350,140 @@
         renderPokedexGrid();
       });
 
+      // Trainer Profile & Partner Buddy Modal
+      const PIKACHU_ART_URL = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png';
+
+      function getPartnerCharacter() {
+        const all = getAllCharacters();
+        const found = all.find((c) => c.name === (appState.partnerName || '피카츄'));
+        return found || all.find((c) => c.name === '피카츄') || all[0];
+      }
+
+      function syncMapBuddyIcon() {
+        const partner = getPartnerCharacter();
+        const src = partner ? getPokemonArtworkSrc(partner) : null;
+        els.mapBuddyImg.src = src || PIKACHU_ART_URL;
+        els.mapBuddyImg.alt = partner ? partner.name : '피카츄';
+      }
+
+      function renderPartnerDrawer() {
+        const all = getAllCharacters();
+        const lvMap = getPokemonHiddenLevelMap();
+        const favMap = appState.favorites && typeof appState.favorites === 'object' ? appState.favorites : {};
+        const pool = all.filter((c) => c.name === '피카츄' || (appState.caughtCounts[c.name] || 0) > 0);
+        pool.sort((a, b) => {
+          const fa = favMap[a.name] ? 1 : 0;
+          const fb = favMap[b.name] ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+          return getDisplayCpForPokemon(b, lvMap) - getDisplayCpForPokemon(a, lvMap);
+        });
+
+        const curName = getPartnerCharacter()?.name || '피카츄';
+        const frag = document.createDocumentFragment();
+        pool.forEach((ch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'profile-buddy-item' + (ch.name === curName ? ' selected' : '');
+          const src = getPokemonArtworkSrc(ch);
+          if (src) {
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = ch.name;
+            img.loading = 'lazy';
+            btn.appendChild(img);
+          }
+          const nm = document.createElement('div');
+          nm.className = 'profile-buddy-item-name';
+          nm.textContent = ch.name;
+          btn.appendChild(nm);
+
+          btn.addEventListener('click', () => {
+            appState.partnerName = ch.name;
+            saveState();
+            els.profileBuddyDrawer.classList.remove('open');
+            renderProfileModal();
+            playChime(659.25, 0.08);
+            setTimeout(() => playChime(880, 0.12), 90);
+            vibrateDevice(30);
+            els.profileHeartsPop.classList.remove('show');
+            void els.profileHeartsPop.offsetWidth;
+            els.profileHeartsPop.classList.add('show');
+            speakKo(`${ch.name}! 이제 건율이의 단짝이에요!`, 0.92);
+          });
+          frag.appendChild(btn);
+        });
+        els.profileBuddyGrid.innerHTML = '';
+        els.profileBuddyGrid.appendChild(frag);
+      }
+
+      function renderProfileModal() {
+        els.profileTrainerImg.src = TRAINER_STANDING_DATA_URI;
+        const partner = getPartnerCharacter();
+        const partnerSrc = partner ? getPokemonArtworkSrc(partner) : null;
+        if (partnerSrc) {
+          els.profilePartnerImg.src = partnerSrc;
+          els.profilePartnerImg.alt = partner.name;
+          els.profilePartnerImg.classList.remove('hidden');
+          els.profilePartnerSvg.classList.add('hidden');
+        } else if (partner) {
+          els.profilePartnerImg.classList.add('hidden');
+          els.profilePartnerSvg.classList.remove('hidden');
+          els.profilePartnerSvg.innerHTML = renderFallbackIllustration(partner);
+        }
+        els.profileSwapBuddyImg.src = partnerSrc || PIKACHU_ART_URL;
+        syncMapBuddyIcon();
+
+        const all = getAllCharacters();
+        const caughtSpecies = all.filter((c) => (appState.caughtCounts[c.name] || 0) > 0).length;
+        els.profileCaughtSub.textContent = `📖 ${caughtSpecies} / ${all.length}`;
+
+        const lv = appState.trainerLevel || 1;
+        const xp = appState.trainerXp || 0;
+        const need = getXpNeededForLevel(lv);
+        const pct = lv >= MAX_TRAINER_LEVEL ? 100 : Math.min(100, Math.round((xp / need) * 100));
+        els.profileLevelTitle.textContent = `레벨 ${lv}`;
+        els.profileXpFill.style.width = `${pct}%`;
+        els.profileXpText.textContent = lv >= MAX_TRAINER_LEVEL
+          ? '최고 레벨 달성! 🏆'
+          : `${xp} / ${need} XP`;
+      }
+
+      function openProfileModal() {
+        els.profileBuddyDrawer.classList.remove('open');
+        renderProfileModal();
+        els.profileModal.classList.add('open');
+        playChime(587.33, 0.08);
+      }
+
+      els.profilePartnerZone.addEventListener('click', () => {
+        const partner = getPartnerCharacter();
+        els.profileHeartsPop.classList.remove('show');
+        void els.profileHeartsPop.offsetWidth;
+        els.profileHeartsPop.classList.add('show');
+        playChime(880, 0.09);
+        vibrateDevice(25);
+        if (partner) speakKo(`${partner.name}!`, 0.92);
+      });
+      els.profileSwapBuddyBtn.addEventListener('click', () => {
+        renderPartnerDrawer();
+        els.profileBuddyDrawer.classList.add('open');
+        playChime(659.25, 0.07);
+      });
+      els.closeBuddyDrawerBtn.addEventListener('click', () => {
+        els.profileBuddyDrawer.classList.remove('open');
+      });
+      els.closeProfileBtn.addEventListener('click', () => {
+        els.profileBuddyDrawer.classList.remove('open');
+        els.profileModal.classList.remove('open');
+      });
+      els.profileOpenPokedexBtn.addEventListener('click', () => {
+        els.profileBuddyDrawer.classList.remove('open');
+        els.profileModal.classList.remove('open');
+        openPokedexModal();
+      });
+
       els.pokedexBtn.addEventListener('click', openPokedexModal);
-      els.mapProfileHud.addEventListener('click', openPokedexModal);
+      els.mapProfileHud.addEventListener('click', openProfileModal);
       els.mapPokedexBallBtn.addEventListener('click', openPokedexModal);
       els.closePokedexBtn.addEventListener('click', () => {
         els.pokedexModal.classList.remove('open');
@@ -8962,6 +9497,7 @@
         els.mapTrainerImg.src = TRAINER_STANDING_DATA_URI;
         els.mapProfileImg.src = TRAINER_AVATAR_DATA_URI;
         els.doneTrainerImg.src = TRAINER_AVATAR_DATA_URI;
+        syncMapBuddyIcon();
         await ImageStore.init();
         renderMapScreen();
       }
