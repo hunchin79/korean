@@ -2428,6 +2428,14 @@
       padding: 1px 9px;
       border-radius: 999px;
       pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .catch-ball-dock.throwing .catch-item-circle-btn,
+    .catch-ball-dock.throwing .catch-ball-count-pill {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
     }
 
     .catch-item-circle-btn {
@@ -2445,7 +2453,7 @@
       cursor: pointer;
       padding: 0;
       margin-bottom: 6px;
-      transition: transform 0.12s ease;
+      transition: transform 0.14s ease, opacity 0.16s ease;
     }
 
     .catch-item-circle-btn:active {
@@ -2542,6 +2550,10 @@
       touch-action: none;
       position: relative;
       transition: transform 0.12s ease;
+    }
+
+    .catch-ball-wrap.flying svg {
+      filter: none !important;
     }
 
     .catch-ball-wrap.wiggle {
@@ -3887,7 +3899,7 @@
         <div id="catchBallTray" class="catch-item-tray" aria-label="볼 선택 목록"></div>
 
         <!-- Bottom 3-Column Dock: Berry Button | Center Ball | Ball Switcher Button -->
-        <div class="catch-ball-dock">
+        <div id="catchBallDock" class="catch-ball-dock">
           <button id="catchBerryBtn" type="button" class="catch-item-circle-btn" aria-label="열매 주기">
             <svg viewBox="0 0 64 64" style="width:36px;height:36px;" aria-hidden="true">
               <path d="M22,16 C28,8 36,10 38,18 C32,20 26,20 22,16 Z" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
@@ -6299,6 +6311,7 @@
         catchBallTray: document.getElementById('catchBallTray'),
         catchBerryBtn: document.getElementById('catchBerryBtn'),
         catchBerryTotalBadge: document.getElementById('catchBerryTotalBadge'),
+        catchBallDock: document.getElementById('catchBallDock'),
         catchBallWrap: document.getElementById('catchBallWrap'),
         catchStars: document.getElementById('catchStars'),
         catchBallSvgHost: document.getElementById('catchBallSvgHost'),
@@ -8818,7 +8831,8 @@
         catchState.prevTheta = null;
         catchState.trail = [];
         els.catchStatusPill.classList.remove('wobble-quiet');
-        els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock', 'curve-charged', 'curve-ccw');
+        if (els.catchBallDock) els.catchBallDock.classList.remove('throwing');
+        els.catchBallWrap.classList.remove('flying', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock', 'curve-charged', 'curve-ccw');
         els.catchBallWrap.style.transition = '';
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         els.catchBallWrap.style.opacity = '1';
@@ -9059,6 +9073,9 @@
         playChime((!isThrowingBerry && ballType === 'master') ? 880 : (wasCurve ? 698.46 : 587.33), 0.09);
 
         // Snap projectile back cleanly to dock before measuring metrics
+        if (els.catchBallDock) els.catchBallDock.classList.add('throwing');
+        els.catchBallWrap.classList.add('flying');
+        els.catchBallWrap.style.transition = 'none';
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         const m = getCatchWorldMetrics();
 
@@ -9216,23 +9233,13 @@
 
           // Project current ball/berry position
           const proj = project3D(x, y, z, m);
-          const groundProj = project3D(x, getGroundYAtZ(z, m), z, m);
 
-          // Render ground shadow, 3D motion ribbon, and bounce puffs
+          // Render 3D motion ribbon and grass bounce puffs (no ground shadow beneath flying ball like Pokemon GO)
           ctx.save();
           ctx.scale(dpr, dpr);
           ctx.clearRect(0, 0, m.w, m.h);
 
-          // 1. Ground shadow
-          const altitude = Math.max(0, y - getGroundYAtZ(z, m));
-          const shadowScale = groundProj.scale * Math.max(0.45, 1 - altitude * 0.18);
-          const shadowAlpha = Math.max(0.08, 0.36 - altitude * 0.08);
-          ctx.fillStyle = `rgba(15, 23, 42, ${shadowAlpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.ellipse(groundProj.sx, groundProj.sy, 28 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 2. Glowing 3D flight trail
+          // 1. Glowing 3D flight trail
           if (trail3D.length >= 2) {
             for (let i = 1; i < trail3D.length; i++) {
               const p0 = project3D(trail3D[i - 1].x, trail3D[i - 1].y, trail3D[i - 1].z, m);
@@ -9262,7 +9269,7 @@
             }
           }
 
-          // 3. Grass bounce puffs
+          // 2. Grass bounce puffs
           for (let i = puffs.length - 1; i >= 0; i--) {
             const pf = puffs[i];
             pf.px += pf.vx * dt;
@@ -9397,7 +9404,7 @@
         void els.catchFlashBurst.offsetWidth;
         els.catchFlashBurst.classList.add('active');
         els.catchPokemonZone.classList.add('absorbed');
-        els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
+        els.catchBallWrap.classList.remove('flying', 'curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         if (ballInfo.guaranteed) {
           els.catchStatusPill.textContent = '🟣✨ 마스터볼 명중!!';
         } else if (wasCurve) {
@@ -9713,6 +9720,7 @@
 
         const dx = Math.max(-95, Math.min(95, e.clientX - catchState.startX));
         const dy = Math.max(-130, Math.min(45, e.clientY - catchState.startY));
+        els.catchBallWrap.style.transition = 'none';
         els.catchBallWrap.style.transform = `translate(${dx}px, ${dy}px) scale(1.06)`;
       });
 
@@ -9745,6 +9753,7 @@
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
         } else {
           // Finished spinning or tiny tap -> snap projectile back ready cleanly
+          els.catchBallWrap.style.transition = '';
           els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1)';
           if (catchState.heldItem && catchState.heldItem.kind === 'berry') {
             els.catchStatusPill.textContent = `🍓 ${BERRY_TYPES[catchState.heldItem.id].name}를 포켓몬에게 위로 쓱 던져보세요!`;
