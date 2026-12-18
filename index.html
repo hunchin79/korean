@@ -2635,52 +2635,279 @@
       box-shadow: 0 1px 0 #a16207;
     }
 
-    /* Pokedex Grid */
-    .pokedex-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    /* Pokedex Pokemon GO Storage Modal */
+    .pokedex-go-panel {
+      max-width: 440px;
+      width: 100%;
+      height: min(92vh, 780px);
+      background: #ffffff;
+      border-radius: 26px;
+      border: 5px solid #a7f3d0;
+      box-shadow: 0 20px 50px rgba(6, 78, 59, 0.34);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      animation: modalPop 0.24s ease;
     }
 
-    .pokedex-card {
-      background: #f8fafc;
-      border: 2px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 8px 6px;
+    .pokedex-go-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 12px 12px 0;
+      background: #f8fffb;
+      border-bottom: 1.5px solid #e2f5ec;
+      flex-shrink: 0;
+    }
+
+    .pokedex-go-tab {
+      border: none;
+      background: transparent;
+      padding: 6px 4px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      font-family: inherit;
+      cursor: pointer;
+      color: #64748b;
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pokedex-go-tab.active {
+      color: #0f766e;
+      border-bottom-color: #14b8a6;
+    }
+
+    .pokedex-tab-main {
+      font-size: 0.92rem;
+      font-weight: 900;
+    }
+
+    .pokedex-tab-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .pokedex-go-search-wrap {
+      padding: 10px 16px 6px;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .pokedex-go-search {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: #eaf3ea;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e3a3a;
+      text-align: center;
+    }
+
+    .pokedex-go-search::placeholder {
+      color: #64748b;
+    }
+
+    .pokedex-go-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px 92px;
+      background: linear-gradient(180deg, #ffffff 0%, #f6fef9 100%);
+    }
+
+    .pokedex-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 8px;
+    }
+
+    .pokedex-card {
+      background: transparent;
+      border: none;
+      border-radius: 14px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
       text-align: center;
       position: relative;
       cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .pokedex-card.caught {
-      background: #fffbeb;
-      border-color: #fde047;
+    .pokedex-card.caught:active {
+      transform: scale(0.95);
+    }
+
+    .pokedex-cp-row {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.1;
+    }
+
+    .pokedex-cp-val {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #1e3a3a;
+    }
+
+    .pokedex-card.locked .pokedex-cp-row {
+      color: #94a3b8;
+      font-size: 0.72rem;
+    }
+
+    .pokedex-star-btn {
+      position: absolute;
+      top: 12px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: #cbd5e1;
+      cursor: pointer;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pokedex-star-btn.active {
+      color: #facc15;
+      text-shadow: 0 1px 4px rgba(234, 179, 8, 0.55);
+      transform: scale(1.08);
+    }
+
+    .pokedex-sprite-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .pokedex-card img {
-      width: 58px;
-      height: 58px;
+      width: 68px;
+      height: 68px;
       object-fit: contain;
     }
 
+    .pokedex-card.caught img {
+      filter: drop-shadow(0 3px 5px rgba(15, 23, 42, 0.16));
+    }
+
     .pokedex-card.locked img {
-      filter: brightness(0) opacity(0.28);
+      filter: brightness(0) opacity(0.24);
     }
 
     .pokedex-count-pill {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      background: #ef4444;
+      bottom: 0;
+      right: 0;
+      background: rgba(15, 118, 110, 0.88);
       color: #ffffff;
       border-radius: 999px;
       padding: 1px 6px;
-      font-size: 0.66rem;
+      font-size: 0.62rem;
+      font-weight: 800;
+      border: 1.5px solid #ffffff;
+    }
+
+    .pokedex-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1e3a3a;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pokedex-card.locked .pokedex-name {
+      color: #94a3b8;
+    }
+
+    .pokedex-hp-bar {
+      width: 54px;
+      height: 4px;
+      border-radius: 999px;
+      background: #4ade80;
+      margin-top: 2px;
+    }
+
+    .pokedex-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 12px;
+      color: #64748b;
+      font-size: 0.9rem;
       font-weight: 700;
+    }
+
+    .pokedex-go-footer {
+      position: absolute;
+      bottom: 14px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      padding: 0 18px;
+      z-index: 6;
+    }
+
+    .pokedex-go-close-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid #99f6e4;
+      background: linear-gradient(180deg, #1e4d4d 0%, #0f3636 100%);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 20px rgba(6, 78, 59, 0.35);
+    }
+
+    .pokedex-go-sort-btn {
+      position: absolute;
+      right: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.38);
     }
 
     .hidden {
@@ -3291,15 +3518,32 @@
     </div>
   </div>
 
-  <!-- Pokedex Modal -->
+  <!-- Pokemon GO Style Pokedex Modal -->
   <div id="pokedexModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-panel">
-      <div class="modal-header" style="background: #fef2f2; border-color: #fecaca;">
-        <h2>📖 내가 잡은 포켓몬 도감 (<span id="pokedexModalCount">0 / 158</span>)</h2>
-        <button id="closePokedexBtn" class="close-btn" type="button">✕</button>
+    <div class="pokedex-go-panel">
+      <div class="pokedex-go-tabs">
+        <button id="pokedexTabCaught" type="button" class="pokedex-go-tab active">
+          <span class="pokedex-tab-main">포켓몬</span>
+          <span id="pokedexModalCount" class="pokedex-tab-sub">0 / 358</span>
+        </button>
+        <button id="pokedexTabFav" type="button" class="pokedex-go-tab">
+          <span class="pokedex-tab-main">★ 즐겨찾기</span>
+          <span id="pokedexFavCount" class="pokedex-tab-sub">0</span>
+        </button>
+        <button id="pokedexTabAll" type="button" class="pokedex-go-tab">
+          <span class="pokedex-tab-main">전체 도감</span>
+          <span id="pokedexAllCount" class="pokedex-tab-sub">358</span>
+        </button>
       </div>
-      <div class="modal-body">
+      <div class="pokedex-go-search-wrap">
+        <input id="pokedexSearchInput" type="search" class="pokedex-go-search" placeholder="🔍 검색 (이름)" autocomplete="off" />
+      </div>
+      <div class="pokedex-go-body">
         <div id="pokedexGrid" class="pokedex-grid"></div>
+      </div>
+      <div class="pokedex-go-footer">
+        <button id="closePokedexBtn" class="pokedex-go-close-btn" type="button" aria-label="도감 닫기">✕</button>
+        <button id="pokedexSortBtn" class="pokedex-go-sort-btn" type="button" title="정렬 변경">CP ↓</button>
       </div>
     </div>
   </div>
@@ -4189,6 +4433,8 @@
         wrongLetters: [], // [{ letter, word, count }]
         caughtCounts: {}, // { [name]: number }
         candies: {}, // { [name]: number }
+        favorites: {}, // { [name]: true }
+        bestCps: {}, // { [name]: number }
         dailyQueue: null, // { deckVersion, date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
         inventoryDate: null,
         inventory: {
@@ -4227,6 +4473,8 @@
           const cards = parsed.cards && typeof parsed.cards === 'object' ? { ...parsed.cards } : {};
           const caughtCounts = parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? { ...parsed.caughtCounts } : {};
           const candies = parsed.candies && typeof parsed.candies === 'object' ? { ...parsed.candies } : {};
+          const favorites = parsed.favorites && typeof parsed.favorites === 'object' ? { ...parsed.favorites } : {};
+          const bestCps = parsed.bestCps && typeof parsed.bestCps === 'object' ? { ...parsed.bestCps } : {};
 
           const NAME_RENAMES = { '피죤투': '피존투', '뚜벅쵸': '뚜벅초' };
           for (const [oldName, newName] of Object.entries(NAME_RENAMES)) {
@@ -4237,6 +4485,14 @@
             if (Object.prototype.hasOwnProperty.call(candies, oldName)) {
               candies[newName] = (Number(candies[newName]) || 0) + (Number(candies[oldName]) || 0);
               delete candies[oldName];
+            }
+            if (Object.prototype.hasOwnProperty.call(favorites, oldName)) {
+              if (favorites[oldName]) favorites[newName] = true;
+              delete favorites[oldName];
+            }
+            if (Object.prototype.hasOwnProperty.call(bestCps, oldName)) {
+              bestCps[newName] = Math.max(Number(bestCps[newName]) || 0, Number(bestCps[oldName]) || 0);
+              delete bestCps[oldName];
             }
             if (Object.prototype.hasOwnProperty.call(cards, oldName)) {
               if (!cards[newName]) cards[newName] = cards[oldName];
@@ -4279,6 +4535,8 @@
             wrongLetters: [],
             caughtCounts,
             candies,
+            favorites,
+            bestCps,
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
@@ -4665,6 +4923,18 @@
         return { samePool, lowerPool, higherPool, total: all.length };
       }
 
+      function pickRareHighLevelPokemon(excludeNames = new Set()) {
+        const lvMap = getPokemonHiddenLevelMap();
+        const minRareLv = Math.min(48, Math.max((appState.trainerLevel || 1) + 10, 20));
+        const all = getAllCharacters();
+        let pool = all.filter((c) => (lvMap.get(c.name) || 1) >= minRareLv && !excludeNames.has(c.name));
+        if (pool.length === 0) {
+          pool = all.filter((c) => (lvMap.get(c.name) || 1) >= minRareLv);
+        }
+        if (pool.length === 0) return null;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
       function buildDailyQueueItems(excludeNames = new Set()) {
         const { samePool, revisitPool, lowerPool, higherPool, poolChars } = getLevelPools(excludeNames);
         const limit = appState.settings.dailyLimit;
@@ -4703,7 +4973,20 @@
         }
 
         const batchCursorOffset = new Map();
+        const usedRareNames = new Set(chosen.map((c) => c.name));
         return chosen.map((char) => {
+          if (Math.random() < 0.01) {
+            const rare = pickRareHighLevelPokemon(usedRareNames);
+            if (rare) {
+              usedRareNames.add(rare.name);
+              const hardBlanks = getWordOrderedBlankIndices(rare.name);
+              return {
+                name: rare.name,
+                blankIdx: hardBlanks[hardBlanks.length - 1],
+                wasWrong: false,
+              };
+            }
+          }
           const card = getCardState(char.name);
           const orderedBlanks = getLevelAllowedBlankIndices(char.name);
           const extra = batchCursorOffset.get(char.name) || 0;
@@ -4970,6 +5253,13 @@
         pokedexCountBadge: document.getElementById('pokedexCountBadge'),
         pokedexModal: document.getElementById('pokedexModal'),
         pokedexModalCount: document.getElementById('pokedexModalCount'),
+        pokedexFavCount: document.getElementById('pokedexFavCount'),
+        pokedexAllCount: document.getElementById('pokedexAllCount'),
+        pokedexTabCaught: document.getElementById('pokedexTabCaught'),
+        pokedexTabFav: document.getElementById('pokedexTabFav'),
+        pokedexTabAll: document.getElementById('pokedexTabAll'),
+        pokedexSearchInput: document.getElementById('pokedexSearchInput'),
+        pokedexSortBtn: document.getElementById('pokedexSortBtn'),
         pokedexGrid: document.getElementById('pokedexGrid'),
         closePokedexBtn: document.getElementById('closePokedexBtn'),
         catchModal: document.getElementById('catchModal'),
@@ -5201,7 +5491,20 @@
           if (picked.length >= MAP_SLOTS.length) break;
           if (!picked.some((p) => p.name === ch.name)) picked.push(ch);
         }
+        const usedSpawnNames = new Set(picked.map((p) => p.name));
         freePracticeSpawns = picked.slice(0, MAP_SLOTS.length).map((ch) => {
+          if (Math.random() < 0.01) {
+            const rare = pickRareHighLevelPokemon(usedSpawnNames);
+            if (rare) {
+              usedSpawnNames.add(rare.name);
+              const hardBlanks = getWordOrderedBlankIndices(rare.name);
+              return {
+                char: rare,
+                blankIdx: hardBlanks[hardBlanks.length - 1],
+                wasWrong: false,
+              };
+            }
+          }
           const orderedBlanks = getLevelAllowedBlankIndices(ch.name);
           return {
             char: ch,
@@ -7592,7 +7895,7 @@
         catchState.sizeHitScale = sizeInfo.hitScale;
         catchState.isJumping = false;
         catchState.jumpCount = 0;
-        catchState.cp = 80 + pokeLv * 28 + Math.floor(Math.random() * 90);
+        catchState.cp = 80 + pokeLv * 46 + Math.floor(Math.random() * 120);
         if (levelDiff < 0) {
           catchState.baseCatchRate = 0.78;
           catchState.fleeChance = 0.03;
@@ -7602,9 +7905,12 @@
         } else if (levelDiff === 1) {
           catchState.baseCatchRate = 0.34;
           catchState.fleeChance = 0.12;
-        } else {
+        } else if (levelDiff < 10) {
           catchState.baseCatchRate = 0.22;
           catchState.fleeChance = 0.20;
+        } else {
+          catchState.baseCatchRate = 0.14;
+          catchState.fleeChance = 0.28;
         }
 
         const initBall = ensureUsableBallSelected();
@@ -8209,6 +8515,9 @@
         els.catchStatusPill.classList.remove('wobble-quiet');
         els.catchStatusPill.textContent = `🎉 ${name}!`;
 
+        if (!appState.bestCps || typeof appState.bestCps !== 'object') appState.bestCps = {};
+        appState.bestCps[name] = Math.max(appState.bestCps[name] || 0, catchState.cp || 0);
+
         saveState();
         renderEnergyAndHeader();
         renderCatchInventoryUI();
@@ -8416,51 +8725,160 @@
         renderMapScreen();
       });
 
-      // Pokedex Modal
-      function openPokedexModal() {
+      // Pokedex Modal (Pokemon GO Style Box with Favorites & CP Sort)
+      const pokedexState = { tab: 'caught', sort: 'cp', query: '' };
+
+      function getDisplayCpForPokemon(ch) {
+        if (appState.bestCps && appState.bestCps[ch.name]) {
+          return appState.bestCps[ch.name];
+        }
+        const lv = getPokemonHiddenLevel(ch);
+        const pid = ch && ch.pokeId ? Number(ch.pokeId) : 7;
+        return 80 + lv * 46 + ((pid * 17) % 85);
+      }
+
+      function renderPokedexGrid() {
         const allChars = getAllCharacters();
-        const caughtSpecies = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0).length;
-        els.pokedexModalCount.textContent = `${caughtSpecies} / ${allChars.length}`;
+        const favMap = appState.favorites && typeof appState.favorites === 'object' ? appState.favorites : {};
+        const caughtChars = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0);
+        const favChars = caughtChars.filter((c) => Boolean(favMap[c.name]));
+
+        els.pokedexModalCount.textContent = `${caughtChars.length} / ${allChars.length}`;
+        els.pokedexFavCount.textContent = String(favChars.length);
+        els.pokedexAllCount.textContent = String(allChars.length);
+
+        els.pokedexTabCaught.classList.toggle('active', pokedexState.tab === 'caught');
+        els.pokedexTabFav.classList.toggle('active', pokedexState.tab === 'fav');
+        els.pokedexTabAll.classList.toggle('active', pokedexState.tab === 'all');
+
+        const sortLabels = { cp: 'CP ↓', id: '도감 #', name: '가나다' };
+        els.pokedexSortBtn.textContent = sortLabels[pokedexState.sort] || 'CP ↓';
+
+        let list = pokedexState.tab === 'caught'
+          ? [...caughtChars]
+          : pokedexState.tab === 'fav'
+            ? [...favChars]
+            : [...allChars];
+
+        const q = (pokedexState.query || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter((c) => {
+            const isCaught = (appState.caughtCounts[c.name] || 0) > 0;
+            return isCaught && c.name.toLowerCase().includes(q);
+          });
+        }
+
+        // Always pin ★ favorites at the very top, then caught ahead of locked
+        list.sort((a, b) => {
+          const ca = (appState.caughtCounts[a.name] || 0) > 0 ? 1 : 0;
+          const cb = (appState.caughtCounts[b.name] || 0) > 0 ? 1 : 0;
+          const fa = ca && favMap[a.name] ? 1 : 0;
+          const fb = cb && favMap[b.name] ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+          if (ca !== cb) return cb - ca;
+
+          if (pokedexState.sort === 'id') {
+            return (a.pokeId || 9999) - (b.pokeId || 9999);
+          }
+          if (pokedexState.sort === 'name') {
+            return a.name.localeCompare(b.name, 'ko');
+          }
+          return getDisplayCpForPokemon(b) - getDisplayCpForPokemon(a) || (a.pokeId || 9999) - (b.pokeId || 9999);
+        });
+
         els.pokedexGrid.innerHTML = '';
+        if (list.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'pokedex-empty';
+          empty.textContent = pokedexState.tab === 'fav'
+            ? '★ 별표를 눌러 좋아하는 포켓몬을 맨 위에 올려보세요!'
+            : pokedexState.tab === 'caught'
+              ? '아직 잡은 포켓몬이 없어요! 잡으러 가볼까요?'
+              : '검색 결과가 없어요!';
+          els.pokedexGrid.appendChild(empty);
+          return;
+        }
 
-        allChars.forEach((ch) => {
+        list.forEach((ch) => {
           const cnt = appState.caughtCounts[ch.name] || 0;
-          const card = document.createElement('div');
-          card.className = 'pokedex-card ' + (cnt > 0 ? 'caught' : 'locked');
+          const isCaught = cnt > 0;
+          const isFav = isCaught && Boolean(favMap[ch.name]);
+          const cp = getDisplayCpForPokemon(ch);
 
+          const card = document.createElement('div');
+          card.className = 'pokedex-card ' + (isCaught ? 'caught' : 'locked');
+
+          const cpRow = document.createElement('div');
+          cpRow.className = 'pokedex-cp-row';
+          if (isCaught) {
+            cpRow.innerHTML = `<span>CP</span><span class="pokedex-cp-val">${cp}</span>`;
+          } else {
+            cpRow.textContent = ch.pokeId ? `No.${String(ch.pokeId).padStart(3, '0')}` : '???';
+          }
+          card.appendChild(cpRow);
+
+          if (isCaught) {
+            const starBtn = document.createElement('button');
+            starBtn.type = 'button';
+            starBtn.className = 'pokedex-star-btn' + (isFav ? ' active' : '');
+            starBtn.setAttribute('aria-label', isFav ? '즐겨찾기 해제' : '즐겨찾기 추가');
+            starBtn.textContent = isFav ? '★' : '☆';
+            starBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (!appState.favorites || typeof appState.favorites !== 'object') appState.favorites = {};
+              if (appState.favorites[ch.name]) {
+                delete appState.favorites[ch.name];
+                playChime(440, 0.08);
+              } else {
+                appState.favorites[ch.name] = true;
+                playChime(880, 0.1);
+                vibrateDevice(25);
+              }
+              saveState();
+              renderPokedexGrid();
+            });
+            card.appendChild(starBtn);
+          }
+
+          const spriteWrap = document.createElement('div');
+          spriteWrap.className = 'pokedex-sprite-wrap';
           const src = getPokemonArtworkSrc(ch);
           if (src) {
             const img = document.createElement('img');
             img.src = src;
-            img.alt = cnt > 0 ? ch.name : '미발견 포켓몬';
+            img.alt = isCaught ? ch.name : '미발견 포켓몬';
             img.loading = 'lazy';
-            card.appendChild(img);
+            spriteWrap.appendChild(img);
           } else {
             const box = document.createElement('div');
-            box.style.width = '58px';
-            box.style.height = '58px';
+            box.style.width = '64px';
+            box.style.height = '64px';
             box.innerHTML = renderFallbackIllustration(ch);
-            if (cnt === 0) box.style.filter = 'brightness(0) opacity(0.28)';
-            card.appendChild(box);
+            if (!isCaught) box.style.filter = 'brightness(0) opacity(0.24)';
+            spriteWrap.appendChild(box);
           }
-
-          if (cnt > 0) {
+          if (cnt >= 2) {
             const pill = document.createElement('span');
             pill.className = 'pokedex-count-pill';
-            pill.textContent = `x${cnt}`;
-            card.appendChild(pill);
+            pill.textContent = `×${cnt}`;
+            spriteWrap.appendChild(pill);
           }
+          card.appendChild(spriteWrap);
 
           const lbl = document.createElement('div');
-          lbl.style.fontSize = '0.82rem';
-          lbl.style.fontWeight = '700';
-          lbl.style.color = cnt > 0 ? '#0f172a' : '#94a3b8';
-          lbl.textContent = cnt > 0 ? ch.name : '???';
+          lbl.className = 'pokedex-name';
+          lbl.textContent = isCaught ? ch.name : '???';
           card.appendChild(lbl);
 
+          if (isCaught) {
+            const hpBar = document.createElement('div');
+            hpBar.className = 'pokedex-hp-bar';
+            card.appendChild(hpBar);
+          }
+
           card.addEventListener('click', () => {
-            if (cnt > 0) {
-              speakKo(`${ch.name}! ${cnt}마리 잡았어요!`, 0.92);
+            if (isCaught) {
+              speakKo(`${ch.name}!`, 0.92);
             } else {
               speakKo('아직 못 잡은 포켓몬이에요!', 0.92);
             }
@@ -8468,9 +8886,40 @@
 
           els.pokedexGrid.appendChild(card);
         });
+      }
 
+      function openPokedexModal() {
+        const allChars = getAllCharacters();
+        const hasAnyCaught = allChars.some((c) => (appState.caughtCounts[c.name] || 0) > 0);
+        pokedexState.tab = hasAnyCaught ? 'caught' : 'all';
+        pokedexState.query = '';
+        els.pokedexSearchInput.value = '';
+        renderPokedexGrid();
         els.pokedexModal.classList.add('open');
       }
+
+      els.pokedexTabCaught.addEventListener('click', () => {
+        pokedexState.tab = 'caught';
+        renderPokedexGrid();
+      });
+      els.pokedexTabFav.addEventListener('click', () => {
+        pokedexState.tab = 'fav';
+        renderPokedexGrid();
+      });
+      els.pokedexTabAll.addEventListener('click', () => {
+        pokedexState.tab = 'all';
+        renderPokedexGrid();
+      });
+      els.pokedexSearchInput.addEventListener('input', (e) => {
+        pokedexState.query = e.target.value || '';
+        renderPokedexGrid();
+      });
+      els.pokedexSortBtn.addEventListener('click', () => {
+        const order = ['cp', 'id', 'name'];
+        pokedexState.sort = order[(order.indexOf(pokedexState.sort) + 1) % order.length];
+        playChime(659.25, 0.07);
+        renderPokedexGrid();
+      });
 
       els.pokedexBtn.addEventListener('click', openPokedexModal);
       els.mapProfileHud.addEventListener('click', openPokedexModal);
