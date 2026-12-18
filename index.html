@@ -1350,36 +1350,6 @@
       transform: scale(0.92);
     }
 
-    .guide-toggle-btn {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.55);
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .guide-toggle-btn.active {
-      background: rgba(37, 99, 235, 0.78);
-      border-color: #93c5fd;
-      color: #ffffff;
-      box-shadow: 0 0 10px rgba(59, 130, 246, 0.45);
-    }
-
-    .catch-guide-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-      transition: opacity 0.2s;
-    }
-
     .catch-fx-canvas {
       position: absolute;
       inset: 0;
@@ -1387,38 +1357,6 @@
       height: 100%;
       pointer-events: none;
       z-index: 4;
-    }
-
-    .catch-guide-path {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.92);
-      stroke-width: 5;
-      stroke-linecap: round;
-      stroke-dasharray: 10 10;
-      animation: dashMarch 0.9s linear infinite;
-      filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.35));
-    }
-
-    .catch-guide-path.charged {
-      stroke: #fde047;
-      stroke-width: 6;
-    }
-
-    .catch-spin-ring {
-      fill: none;
-      stroke: rgba(255, 255, 255, 0.65);
-      stroke-width: 3;
-      stroke-dasharray: 6 6;
-    }
-
-    .catch-spin-ring.charged {
-      stroke: #38bdf8;
-      stroke-width: 4;
-    }
-
-    @keyframes dashMarch {
-      from { stroke-dashoffset: 20; }
-      to { stroke-dashoffset: 0; }
     }
 
     .catch-ball-wrap.curve-charged svg {
@@ -3784,9 +3722,6 @@
           </button>
           <span id="catchRewardBadge" class="badge badge-stage" style="box-shadow:0 2px 8px rgba(0,0,0,0.2);">⚡ 야생</span>
         </div>
-        <div class="catch-hud-right">
-          <button id="catchGuideBtn" type="button" class="guide-toggle-btn active">〰️ 회전선 ON</button>
-        </div>
       </div>
 
       <div id="catchArena" class="catch-arena">
@@ -3805,15 +3740,6 @@
           <span id="catchActiveBerryBadge" class="catch-active-berry-badge hidden"></span>
         </div>
 
-        <svg id="catchGuideSvg" class="catch-guide-svg" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <marker id="guideArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fde047" />
-            </marker>
-          </defs>
-          <circle id="catchSpinRing" class="catch-spin-ring" cx="180" cy="400" r="56" />
-          <path id="catchGuidePath" class="catch-guide-path" d="" marker-end="url(#guideArrow)" />
-        </svg>
         <canvas id="catchFxCanvas" class="catch-fx-canvas"></canvas>
 
         <div id="catchPokemonZone" class="catch-pokemon-zone">
@@ -6223,17 +6149,13 @@
         catchModal: document.getElementById('catchModal'),
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
-        catchGuideBtn: document.getElementById('catchGuideBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
         catchDropBanner: document.getElementById('catchDropBanner'),
         catchNameplate: document.getElementById('catchNameplate'),
         catchNameText: document.getElementById('catchNameText'),
         catchCpText: document.getElementById('catchCpText'),
         catchActiveBerryBadge: document.getElementById('catchActiveBerryBadge'),
-        catchGuideSvg: document.getElementById('catchGuideSvg'),
         catchFxCanvas: document.getElementById('catchFxCanvas'),
-        catchSpinRing: document.getElementById('catchSpinRing'),
-        catchGuidePath: document.getElementById('catchGuidePath'),
         catchPokemonZone: document.getElementById('catchPokemonZone'),
         catchTargetInner: document.getElementById('catchTargetInner'),
         catchPokeImg: document.getElementById('catchPokeImg'),
@@ -8353,7 +8275,6 @@
         baseCatchRate: 0.55,
         fleeChance: 0.05,
         attempts: 0,
-        showGuide: true,
         isCurveCharged: false,
         spinDir: 1, // +1 clockwise (throw right -> curves left), -1 counter-clockwise (throw left -> curves right)
         spinAccumRad: 0,
@@ -8751,7 +8672,6 @@
         els.catchBallWrap.style.opacity = '1';
         els.catchBallWrap.style.zIndex = '6';
         clearCatchFxCanvas();
-        requestAnimationFrame(updateCatchGuideLine);
         scheduleNextWildJump();
       }
 
@@ -8810,46 +8730,6 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
-
-      function updateCatchGuideLine() {
-        if (!els.catchModal.classList.contains('open')) return;
-        els.catchGuideSvg.style.opacity = (catchState.showGuide && catchState.phase === 'ready') ? '1' : '0';
-        els.catchGuideBtn.classList.toggle('active', catchState.showGuide);
-        els.catchGuideBtn.textContent = catchState.showGuide ? '〰️ 회전선 ON' : '〰️ 회전선 OFF';
-
-        const arenaRect = els.catchArena.getBoundingClientRect();
-        if (arenaRect.width < 10 || arenaRect.height < 10) return;
-
-        // Compute guide trajectory from current arena metrics
-        const m = getCatchWorldMetrics();
-        const startProj = project3D(0, m.yStart, WORLD_Z_START, m);
-
-        els.catchGuideSvg.setAttribute('viewBox', `0 0 ${m.w} ${m.h}`);
-        els.catchSpinRing.setAttribute('cx', String(startProj.sx));
-        els.catchSpinRing.setAttribute('cy', String(startProj.sy));
-        els.catchSpinRing.classList.toggle('charged', catchState.isCurveCharged);
-
-        // Compute exact 3D curve trajectory matching launchPokeballThrow physics
-        const T = WORLD_T_IDEAL;
-        const vz = (WORLD_Z_POKE - WORLD_Z_START) / T;
-        const vy = (m.yPoke - m.yStart + 0.5 * WORLD_GRAVITY * T * T) / T;
-        const ax = -catchState.spinDir * WORLD_CURVE_ACCEL;
-        const vx = (-0.5 * ax * T * T) / T;
-
-        const pts = [];
-        const steps = 20;
-        for (let i = 0; i <= steps; i++) {
-          const t = (i / steps) * T;
-          const x = vx * t + 0.5 * ax * t * t;
-          const y = m.yStart + vy * t - 0.5 * WORLD_GRAVITY * t * t;
-          const z = WORLD_Z_START + vz * t;
-          const p = project3D(x, y, z, m);
-          pts.push(`${i === 0 ? 'M' : 'L'} ${p.sx.toFixed(1)} ${p.sy.toFixed(1)}`);
-        }
-
-        els.catchGuidePath.setAttribute('d', pts.join(' '));
-        els.catchGuidePath.classList.toggle('charged', catchState.isCurveCharged);
       }
 
       function openCatchModal(char, gainedMinutes, rewardDrops = []) {
@@ -8944,7 +8824,6 @@
         renderCatchInventoryUI();
         els.catchModal.classList.add('open');
         resetCatchBallReady();
-        setTimeout(updateCatchGuideLine, 80);
       }
 
       function launchPokeballThrow(flickDx = 0, flickDy = -260, powerRatio = 1.0, releaseDx = 0, releaseDy = 0, dtSec = 0.14) {
@@ -8971,7 +8850,6 @@
         const wasCurve = !isThrowingBerry && catchState.isCurveCharged;
         const spinDir = catchState.spinDir;
         catchState.phase = 'flying';
-        els.catchGuideSvg.style.opacity = '0';
         els.catchStatusPill.textContent = '';
         els.catchStatusPill.classList.add('wobble-quiet');
         els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
@@ -9548,11 +9426,6 @@
         if (catchState.openTray) toggleCatchTray(null);
       });
 
-      els.catchGuideBtn.addEventListener('click', () => {
-        catchState.showGuide = !catchState.showGuide;
-        updateCatchGuideLine();
-      });
-
       els.catchBallWrap.addEventListener('pointerdown', (e) => {
         if (catchState.phase !== 'ready') return;
         e.preventDefault();
@@ -9600,13 +9473,11 @@
           els.catchBallWrap.classList.add('curve-charged');
           els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
           playChime(740, 0.08);
-          updateCatchGuideLine();
         } else if (catchState.isCurveCharged && Math.abs(catchState.spinAccumRad) >= 1.5) {
           const newDir = catchState.spinAccumRad >= 0 ? 1 : -1;
           if (newDir !== catchState.spinDir) {
             catchState.spinDir = newDir;
             els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
-            updateCatchGuideLine();
           }
         }
 
