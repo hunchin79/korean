@@ -234,6 +234,42 @@
       animation: bannerPulse 2s infinite ease-in-out;
     }
 
+    .demo-mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 5px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    .demo-mode-banner.visible {
+      display: flex;
+    }
+
+    .demo-exit-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .demo-exit-btn:active {
+      transform: scale(0.95);
+    }
+
     .goal-banner.visible {
       display: flex;
     }
@@ -2397,6 +2433,12 @@
       </div>
     </header>
 
+    <!-- Parent Sandbox Demo Banner -->
+    <div id="demoModeBanner" class="demo-mode-banner" role="status">
+      <span>🧪 부모님 체험 모드 (아이 기록 저장 안 됨)</span>
+      <button id="exitDemoModeBtn" type="button" class="demo-exit-btn">종료 · 아이 기록 복귀</button>
+    </div>
+
     <!-- Pokeball Energy Gauge -->
     <section class="energy-card" aria-label="포켓몬고 에너지 게이지">
       <div class="energy-header">
@@ -2639,6 +2681,20 @@
         <button id="closeParentBtn" class="close-btn" type="button">✕</button>
       </div>
       <div class="modal-body">
+        <!-- Parent Sandbox Trial Mode -->
+        <div class="section-box" style="background: #eef2ff; border-color: #c7d2fe;">
+          <h3 class="section-title" style="color: #3730a3;">
+            <span>🧪 부모님 전용 체험(테스트) 모드</span>
+          </h3>
+          <p style="margin: 0; font-size: 0.78rem; color: #4338ca; line-height: 1.45;">
+            우리 아이의 기록(잡은 포켓몬·게임 시간·오늘 문제)을 전혀 건드리지 않고, 정답/오답·따라쓰기·볼/열매 잡기를 마음껏 시험해 볼 수 있어요.
+          </p>
+          <div class="btn-row">
+            <button id="parentStartDemoBtn" type="button" class="small-btn blue" style="background:#4f46e5;border-color:#4338ca;color:#ffffff;">🧪 체험 모드 시작하기</button>
+            <button id="parentExitDemoBtn" type="button" class="small-btn red hidden">🛡️ 체험 종료 &amp; 아이 기록 복귀</button>
+          </div>
+        </div>
+
         <!-- Difficulty Filter -->
         <div class="section-box">
           <h3 class="section-title">1. 학습 단계 선택</h3>
@@ -3581,6 +3637,9 @@
       let advanceTimer = null;
       let feedbackSpeakTimer = null;
       let lockExpectedAnswer = 0;
+      let parentDemoMode = false;
+      let savedRealStateBackup = null;
+      let savedRealFreePractice = false;
 
       function loadState() {
         try {
@@ -3655,6 +3714,7 @@
       }
 
       function saveState() {
+        if (parentDemoMode) return; // Never overwrite child's real saved data while in parent test mode!
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         } catch (e) {
@@ -4112,6 +4172,8 @@
         pokeballIcon: document.getElementById('pokeballIcon'),
         queueCountPill: document.getElementById('queueCountPill'),
         goalBanner: document.getElementById('goalBanner'),
+        demoModeBanner: document.getElementById('demoModeBanner'),
+        exitDemoModeBtn: document.getElementById('exitDemoModeBtn'),
         writingReviewBar: document.getElementById('writingReviewBar'),
         wrongCountBadge: document.getElementById('wrongCountBadge'),
         mapScreen: document.getElementById('mapScreen'),
@@ -4209,6 +4271,8 @@
         unlockSubmitBtn: document.getElementById('unlockSubmitBtn'),
         parentModal: document.getElementById('parentModal'),
         closeParentBtn: document.getElementById('closeParentBtn'),
+        parentStartDemoBtn: document.getElementById('parentStartDemoBtn'),
+        parentExitDemoBtn: document.getElementById('parentExitDemoBtn'),
         stageFilterGroup: document.getElementById('stageFilterGroup'),
         dailyLimitSelect: document.getElementById('dailyLimitSelect'),
         writeSpeedSelect: document.getElementById('writeSpeedSelect'),
@@ -4955,7 +5019,62 @@
         els.parentModal.classList.remove('open');
       });
 
+      function enterParentDemoMode() {
+        if (parentDemoMode) {
+          els.parentModal.classList.remove('open');
+          showToast('이미 부모님 체험 모드가 실행 중이에요!');
+          return;
+        }
+        savedRealStateBackup = structuredCloneCompat(appState);
+        savedRealFreePractice = freePracticeMode;
+        parentDemoMode = true;
+        freePracticeMode = false;
+        pending30Celebration = false;
+
+        const demoState = structuredCloneCompat(DEFAULT_STATE);
+        demoState.settings = structuredCloneCompat(savedRealStateBackup.settings);
+        demoState.customWords = structuredCloneCompat(savedRealStateBackup.customWords);
+        demoState.inventoryDate = getTodayStr();
+        demoState.inventory = {
+          balls: { poke: 999, great: 99, ultra: 49, master: 5 },
+          berries: { razz: 30, nanab: 20, pinap: 10, golden: 5 },
+        };
+        demoState.dailyQueue = null;
+        appState = demoState;
+
+        els.parentModal.classList.remove('open');
+        els.demoModeBanner.classList.add('visible');
+        renderEnergyAndHeader();
+        renderMapScreen();
+        showToast('🧪 체험 모드 시작! 아이 기록은 안전하게 보호됩니다.');
+      }
+
+      function exitParentDemoMode() {
+        if (!parentDemoMode) return;
+        clearTimeout(advanceTimer);
+        clearTimeout(feedbackSpeakTimer);
+        cancelAnimationFrame(catchState.animId);
+        stopWritingTimer(true);
+
+        ['catchModal', 'writingModal', 'pokedexModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
+          if (els[k]) els[k].classList.remove('open');
+        });
+
+        appState = savedRealStateBackup ? structuredCloneCompat(savedRealStateBackup) : loadState();
+        freePracticeMode = savedRealFreePractice;
+        savedRealStateBackup = null;
+        parentDemoMode = false;
+        pending30Celebration = false;
+
+        els.demoModeBanner.classList.remove('visible');
+        renderEnergyAndHeader();
+        renderMapScreen();
+        showToast('🛡️ 체험 모드 종료! 아이 원래 기록으로 복귀했어요.');
+      }
+
       function renderParentModal() {
+        els.parentStartDemoBtn.classList.toggle('hidden', parentDemoMode);
+        els.parentExitDemoBtn.classList.toggle('hidden', !parentDemoMode);
         // Stage buttons
         els.stageFilterGroup.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.stage === appState.settings.stageFilter);
@@ -5257,6 +5376,10 @@
       });
 
       els.resetProgressBtn.addEventListener('click', () => {
+        if (parentDemoMode) {
+          showToast('체험 모드에서는 실제 데이터를 초기화할 수 없어요. 체험을 종료해 주세요.');
+          return;
+        }
         if (!confirm('학습 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
         appState.energyMinutes = 0;
         appState.celebrated30 = false;
@@ -5275,6 +5398,10 @@
       });
 
       els.resetAllBtn.addEventListener('click', async () => {
+        if (parentDemoMode) {
+          showToast('체험 모드에서는 실제 데이터를 초기화할 수 없어요. 체험을 종료해 주세요.');
+          return;
+        }
         if (!confirm('등록한 사진, 추가한 단어, 학습 기록을 모두 삭제할까요?')) return;
         await ImageStore.clearAll();
         appState = structuredCloneCompat(DEFAULT_STATE);
@@ -5312,6 +5439,10 @@
       els.wrongNextBtn.addEventListener('click', () => {
         renderMapScreen();
       });
+
+      els.parentStartDemoBtn.addEventListener('click', enterParentDemoMode);
+      els.parentExitDemoBtn.addEventListener('click', exitParentDemoMode);
+      els.exitDemoModeBtn.addEventListener('click', exitParentDemoMode);
 
       els.donePokedexBtn.addEventListener('click', openPokedexModal);
 
