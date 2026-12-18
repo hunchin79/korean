@@ -46,6 +46,8 @@
       color: var(--text-main);
       background: linear-gradient(170deg, var(--bg-top) 0%, #fffbeb 42%, var(--bg-bottom) 100%);
       overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
     }
 
     .app-shell {
@@ -54,7 +56,7 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: 10px 14px 16px;
+      padding: 10px 12px 16px;
       gap: 10px;
       position: relative;
     }
@@ -62,32 +64,37 @@
     /* Header & Top Controls */
     .top-bar {
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
+      width: 100%;
     }
 
     .brand-title {
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 5px;
-      font-size: 0.92rem;
+      gap: 4px;
+      font-size: clamp(12px, 3.6vw, 15px);
       font-weight: 700;
       color: #0f172a;
-      line-height: 1.15;
+      line-height: 1;
       white-space: nowrap;
       min-width: 0;
+      flex-shrink: 1;
     }
 
     .stage-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 3px 6px;
       border-radius: 999px;
       background: #dbeafe;
       color: #1e40af;
-      font-size: 0.72rem;
+      font-size: clamp(10px, 2.8vw, 12px);
       font-weight: 700;
+      line-height: 1;
       border: 1.5px solid #93c5fd;
       white-space: nowrap;
       flex-shrink: 0;
@@ -98,13 +105,14 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 5px 9px;
+      padding: 5px 8px;
       border-radius: 999px;
       border: 1.5px solid #cbd5e1;
       background: rgba(255, 255, 255, 0.9);
       color: #475569;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: clamp(10px, 2.9vw, 12.5px);
+      line-height: 1;
       cursor: pointer;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
       transition: transform 0.1s;
@@ -130,6 +138,7 @@
 
     .energy-header {
       display: flex;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
@@ -139,9 +148,10 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.86rem;
+      font-size: clamp(12px, 3.4vw, 14px);
       font-weight: 700;
       color: #1e293b;
+      line-height: 1.1;
       white-space: nowrap;
       min-width: 0;
     }
@@ -166,15 +176,15 @@
 
     .energy-time {
       color: var(--primary-red);
-      font-size: 0.94rem;
+      font-size: clamp(12.5px, 3.6vw, 15px);
       white-space: nowrap;
     }
 
     .energy-queue-info {
-      font-size: 0.72rem;
+      font-size: clamp(10px, 2.8vw, 12px);
       color: var(--text-sub);
       background: #f8fafc;
-      padding: 3px 8px;
+      padding: 3px 7px;
       border-radius: 999px;
       border: 1px solid #e2e8f0;
       white-space: nowrap;
