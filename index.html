@@ -1085,7 +1085,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s, transform 0.25s;
-      z-index: 150;
+      z-index: 300;
       max-width: 90vw;
       text-align: center;
     }
@@ -2801,6 +2801,132 @@
       box-shadow: 0 8px 20px rgba(15, 118, 110, 0.38);
     }
 
+    .pokedex-go-admin-btn {
+      position: absolute;
+      left: 18px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      background: rgba(71, 85, 105, 0.9);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .pokedex-go-admin-btn:active {
+      transform: scale(0.92);
+    }
+
+    .pokedex-go-admin-btn.active {
+      background: linear-gradient(180deg, #7c3aed 0%, #5b21b6 100%);
+      border-color: #fde047;
+      font-size: 0.74rem;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 8px 20px rgba(91, 33, 182, 0.4);
+    }
+
+    .pokedex-admin-bar {
+      margin: 4px 12px 2px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ede9fe, #fae8ff);
+      border: 1.5px solid #c4b5fd;
+      color: #5b21b6;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .pokedex-go-panel.admin-mode .pokedex-card.caught {
+      border: 2px dashed rgba(124, 58, 237, 0.48);
+      background: rgba(245, 243, 255, 0.72);
+    }
+
+    #lockModal {
+      z-index: 240;
+    }
+
+    #pokedexTransferModal {
+      z-index: 200;
+    }
+
+    .transfer-modal-panel {
+      max-width: 360px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.36);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: modalPop 0.2s ease;
+    }
+
+    .transfer-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .transfer-hero-img {
+      width: 86px;
+      height: 86px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.18));
+    }
+
+    .transfer-reward-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .transfer-reward-chip {
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .transfer-reward-chip.selected {
+      border-color: #7c3aed;
+      background: #f3e8ff;
+      color: #5b21b6;
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.18);
+    }
+
+    .transfer-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+
     /* Pokemon GO Trainer Profile Modal */
     .profile-go-panel {
       max-width: 420px;
@@ -3785,7 +3911,7 @@
 
   <!-- Pokemon GO Style Pokedex Modal -->
   <div id="pokedexModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="pokedex-go-panel">
+    <div id="pokedexGoPanel" class="pokedex-go-panel">
       <div class="pokedex-go-tabs">
         <button id="pokedexTabCaught" type="button" class="pokedex-go-tab active">
           <span class="pokedex-tab-main">포켓몬</span>
@@ -3803,6 +3929,7 @@
       <div class="pokedex-go-search-wrap">
         <input id="pokedexSearchInput" type="search" class="pokedex-go-search" placeholder="🔍 검색 (이름)" autocomplete="off" />
       </div>
+      <div id="pokedexAdminBar" class="pokedex-admin-bar hidden">🧑‍🔬 관리자 모드 · 잡은 포켓몬을 눌러 박사에게 보내기</div>
       <div class="pokedex-go-body">
         <div id="pokedexGrid" class="pokedex-grid"></div>
       </div>
@@ -3816,8 +3943,29 @@
         </svg>
       </div>
       <div class="pokedex-go-footer">
+        <button id="pokedexAdminBtn" class="pokedex-go-admin-btn" type="button" aria-label="관리자 박사 보내기" title="관리자 전용: 박사에게 보내기">🔒</button>
         <button id="closePokedexBtn" class="pokedex-go-close-btn" type="button" aria-label="도감 닫기">✕</button>
         <button id="pokedexSortBtn" class="pokedex-go-sort-btn" type="button" title="정렬 변경">CP ↓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Transfer to Professor Modal -->
+  <div id="pokedexTransferModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="transfer-modal-panel">
+      <div class="transfer-hero">
+        <img id="transferPokeImg" class="transfer-hero-img hidden" alt="포켓몬" />
+        <div id="transferPokeSvg" class="hidden" style="width:82px;height:82px;"></div>
+        <div id="transferPokeTitle" style="font-size:1.18rem;font-weight:900;color:#1e293b;">피카츄</div>
+        <div id="transferPokeCount" style="font-size:0.84rem;font-weight:700;color:#64748b;">박사에게 보내고 아이템으로 교환할까요?</div>
+      </div>
+      <div style="width:100%;font-size:0.8rem;font-weight:800;color:#5b21b6;text-align:center;">
+        🎁 받을 아이템 선택 (+ 사탕 1개 기본 지급)
+      </div>
+      <div id="transferItemChoices" class="transfer-reward-grid"></div>
+      <div class="transfer-actions">
+        <button id="cancelTransferBtn" type="button" class="small-btn" style="flex:1;padding:11px;background:#e2e8f0;color:#334155;">취소</button>
+        <button id="confirmTransferBtn" type="button" class="small-btn blue" style="flex:1.6;padding:11px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#ffffff;">🧑‍🔬 박사에게 보내기</button>
       </div>
     </div>
   </div>
@@ -6130,6 +6278,7 @@
         pokedexBtn: document.getElementById('pokedexBtn'),
         pokedexCountBadge: document.getElementById('pokedexCountBadge'),
         pokedexModal: document.getElementById('pokedexModal'),
+        pokedexGoPanel: document.getElementById('pokedexGoPanel'),
         pokedexModalCount: document.getElementById('pokedexModalCount'),
         pokedexFavCount: document.getElementById('pokedexFavCount'),
         pokedexAllCount: document.getElementById('pokedexAllCount'),
@@ -6137,10 +6286,20 @@
         pokedexTabFav: document.getElementById('pokedexTabFav'),
         pokedexTabAll: document.getElementById('pokedexTabAll'),
         pokedexSearchInput: document.getElementById('pokedexSearchInput'),
+        pokedexAdminBar: document.getElementById('pokedexAdminBar'),
+        pokedexAdminBtn: document.getElementById('pokedexAdminBtn'),
         pokedexSortBtn: document.getElementById('pokedexSortBtn'),
         pokedexLoading: document.getElementById('pokedexLoading'),
         pokedexGrid: document.getElementById('pokedexGrid'),
         closePokedexBtn: document.getElementById('closePokedexBtn'),
+        pokedexTransferModal: document.getElementById('pokedexTransferModal'),
+        transferPokeImg: document.getElementById('transferPokeImg'),
+        transferPokeSvg: document.getElementById('transferPokeSvg'),
+        transferPokeTitle: document.getElementById('transferPokeTitle'),
+        transferPokeCount: document.getElementById('transferPokeCount'),
+        transferItemChoices: document.getElementById('transferItemChoices'),
+        cancelTransferBtn: document.getElementById('cancelTransferBtn'),
+        confirmTransferBtn: document.getElementById('confirmTransferBtn'),
         catchModal: document.getElementById('catchModal'),
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
@@ -7051,9 +7210,10 @@
         cancelAnimationFrame(catchState.animId);
         stopWritingTimer(true);
 
-        ['catchModal', 'writingModal', 'pokedexModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
+        ['catchModal', 'writingModal', 'pokedexModal', 'pokedexTransferModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
           if (els[k]) els[k].classList.remove('open');
         });
+        pokedexState.adminMode = false;
 
         appState = savedRealStateBackup ? structuredCloneCompat(savedRealStateBackup) : loadState();
         freePracticeMode = savedRealFreePractice;
@@ -9534,7 +9694,143 @@
       });
 
       // Pokedex Modal (Pokemon GO Style Box with Favorites & CP Sort)
-      const pokedexState = { tab: 'caught', sort: 'cp', query: '', renderToken: 0 };
+      const pokedexState = {
+        tab: 'caught',
+        sort: 'cp',
+        query: '',
+        renderToken: 0,
+        adminMode: false,
+        transferTargetName: null,
+        transferRewardChoice: { kind: 'ball', id: 'great' },
+      };
+
+      const TRANSFER_REWARD_OPTIONS = [
+        { kind: 'ball', id: 'great', label: '슈퍼볼 +1' },
+        { kind: 'ball', id: 'ultra', label: '하이퍼볼 +1' },
+        { kind: 'berry', id: 'razz', label: '라즈열매 +1' },
+        { kind: 'berry', id: 'golden', label: '황금라즈 +1' },
+      ];
+
+      function syncPokedexAdminUI() {
+        const isAdmin = Boolean(pokedexState.adminMode);
+        if (els.pokedexGoPanel) els.pokedexGoPanel.classList.toggle('admin-mode', isAdmin);
+        if (els.pokedexAdminBar) els.pokedexAdminBar.classList.toggle('hidden', !isAdmin);
+        if (els.pokedexAdminBtn) {
+          els.pokedexAdminBtn.classList.toggle('active', isAdmin);
+          els.pokedexAdminBtn.innerHTML = isAdmin ? '<span>🧑‍🔬</span><span>ON</span>' : '🔒';
+        }
+      }
+
+      function renderTransferItemChoices() {
+        if (!els.transferItemChoices) return;
+        const cur = pokedexState.transferRewardChoice || TRANSFER_REWARD_OPTIONS[0];
+        els.transferItemChoices.innerHTML = TRANSFER_REWARD_OPTIONS.map((opt) => {
+          const isSel = opt.kind === cur.kind && opt.id === cur.id;
+          const iconHtml = opt.kind === 'ball' ? getBallSvg(opt.id) : getBerrySvg(opt.id);
+          return `
+            <button type="button" class="transfer-reward-chip${isSel ? ' selected' : ''}" data-kind="${opt.kind}" data-id="${opt.id}">
+              <span style="width:26px;height:26px;display:inline-flex;flex-shrink:0;">${iconHtml}</span>
+              <span>${opt.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function openPokedexTransferModal(name) {
+        const all = getAllCharacters();
+        const ch = all.find((c) => c.name === name);
+        const cnt = appState.caughtCounts[name] || 0;
+        if (!ch || cnt <= 0) return;
+
+        pokedexState.transferTargetName = name;
+        const artSrc = getPokemonArtworkSrc(ch);
+        if (artSrc) {
+          els.transferPokeImg.src = artSrc;
+          els.transferPokeImg.alt = ch.name;
+          els.transferPokeImg.classList.remove('hidden');
+          els.transferPokeSvg.classList.add('hidden');
+        } else {
+          els.transferPokeImg.classList.add('hidden');
+          els.transferPokeSvg.classList.remove('hidden');
+          els.transferPokeSvg.innerHTML = renderFallbackIllustration(ch);
+        }
+        els.transferPokeTitle.textContent = ch.name;
+        els.transferPokeCount.textContent = cnt > 1
+          ? `보유 ${cnt}마리 → 박사에게 1마리 보내면 ${cnt - 1}마리 남아요`
+          : '보유 1마리 → 보내면 도감에서 미발견 상태로 돌아가요';
+
+        renderTransferItemChoices();
+        els.pokedexTransferModal.classList.add('open');
+        playChime(587.33, 0.08);
+      }
+
+      els.transferItemChoices.addEventListener('click', (e) => {
+        const chip = e.target.closest('.transfer-reward-chip');
+        if (!chip) return;
+        pokedexState.transferRewardChoice = {
+          kind: chip.getAttribute('data-kind') || 'ball',
+          id: chip.getAttribute('data-id') || 'great',
+        };
+        playChime(740, 0.06);
+        renderTransferItemChoices();
+      });
+
+      els.cancelTransferBtn.addEventListener('click', () => {
+        pokedexState.transferTargetName = null;
+        els.pokedexTransferModal.classList.remove('open');
+      });
+
+      els.confirmTransferBtn.addEventListener('click', () => {
+        const name = pokedexState.transferTargetName;
+        if (!name) return;
+        const curCnt = appState.caughtCounts[name] || 0;
+        if (curCnt <= 0) {
+          els.pokedexTransferModal.classList.remove('open');
+          return;
+        }
+
+        const nextCnt = curCnt - 1;
+        if (nextCnt <= 0) {
+          delete appState.caughtCounts[name];
+          if (appState.favorites) delete appState.favorites[name];
+          if (appState.bestCps) delete appState.bestCps[name];
+          if (appState.partnerName === name) {
+            const fallback = getAllCharacters().find((c) => (appState.caughtCounts[c.name] || 0) > 0);
+            appState.partnerName = fallback ? fallback.name : '피카츄';
+          }
+        } else {
+          appState.caughtCounts[name] = nextCnt;
+        }
+
+        if ((appState.trainerXp || 0) > 0) {
+          appState.trainerXp = Math.max(0, (appState.trainerXp || 0) - 1);
+        }
+
+        // Grant Professor exchange rewards (+1 candy & chosen ball/berry)
+        appState.candies[name] = (appState.candies[name] || 0) + 1;
+        const reward = pokedexState.transferRewardChoice || TRANSFER_REWARD_OPTIONS[0];
+        let rewardName = '슈퍼볼';
+        if (reward.kind === 'ball') {
+          appState.inventory.balls[reward.id] = (appState.inventory.balls[reward.id] || 0) + 1;
+          rewardName = (BALL_TYPES[reward.id] && BALL_TYPES[reward.id].shortName) || rewardName;
+        } else {
+          appState.inventory.berries[reward.id] = (appState.inventory.berries[reward.id] || 0) + 1;
+          rewardName = (BERRY_TYPES[reward.id] && BERRY_TYPES[reward.id].shortName) || '열매';
+        }
+
+        saveState();
+        syncMapBuddyIcon();
+        renderEnergyAndHeader();
+        if (els.profileModal.classList.contains('open')) renderProfileModal();
+
+        pokedexState.transferTargetName = null;
+        els.pokedexTransferModal.classList.remove('open');
+        playChime(880, 0.1);
+        setTimeout(() => playChime(1046.5, 0.14), 90);
+        vibrateDevice([35, 35, 65]);
+        showToast(`🧑‍🔬 박사에게 ${name} 전송! ${rewardName} +1 · 사탕 +1`);
+        renderPokedexGrid();
+      });
 
       function getDisplayCpForPokemon(ch, lvMap = null) {
         if (appState.bestCps && appState.bestCps[ch.name]) {
@@ -9637,13 +9933,18 @@
         const card = e.target.closest('.pokedex-card');
         if (!card) return;
         if (card.dataset.caught === '1' && card.dataset.name) {
-          speakKo(`${card.dataset.name}!`, 0.92);
+          if (pokedexState.adminMode) {
+            openPokedexTransferModal(card.dataset.name);
+          } else {
+            speakKo(`${card.dataset.name}!`, 0.92);
+          }
         } else {
           speakKo('아직 못 잡은 포켓몬이에요!', 0.92);
         }
       });
 
       function renderPokedexGrid() {
+        syncPokedexAdminUI();
         const renderToken = ++pokedexState.renderToken;
         const allChars = getAllCharacters();
         const lvMap = getPokemonHiddenLevelMap();
@@ -9767,12 +10068,30 @@
       function openPokedexModal() {
         const allChars = getAllCharacters();
         const hasAnyCaught = allChars.some((c) => (appState.caughtCounts[c.name] || 0) > 0);
+        pokedexState.adminMode = false;
+        pokedexState.transferTargetName = null;
+        if (els.pokedexTransferModal) els.pokedexTransferModal.classList.remove('open');
         pokedexState.tab = hasAnyCaught ? 'caught' : 'all';
         pokedexState.query = '';
         els.pokedexSearchInput.value = '';
         renderPokedexGrid();
         els.pokedexModal.classList.add('open');
       }
+
+      els.pokedexAdminBtn.addEventListener('click', () => {
+        if (pokedexState.adminMode) {
+          pokedexState.adminMode = false;
+          syncPokedexAdminUI();
+          showToast('🔒 관리자 모드를 잠갔어요.');
+          return;
+        }
+        openLockModal(() => {
+          pokedexState.adminMode = true;
+          syncPokedexAdminUI();
+          playChime(784, 0.09);
+          showToast('🧑‍🔬 관리자 모드 ON! 잡은 포켓몬을 눌러 박사에게 보낼 수 있어요.');
+        }, '🔒 관리자 · 박사 보내기');
+      });
 
       els.pokedexTabCaught.addEventListener('click', () => {
         pokedexState.tab = 'caught';
@@ -9967,6 +10286,9 @@
       els.mapPokedexBallBtn.addEventListener('click', openPokedexModal);
       els.closePokedexBtn.addEventListener('click', () => {
         pokedexState.renderToken += 1;
+        pokedexState.adminMode = false;
+        pokedexState.transferTargetName = null;
+        if (els.pokedexTransferModal) els.pokedexTransferModal.classList.remove('open');
         if (els.pokedexLoading) els.pokedexLoading.classList.add('hidden');
         els.pokedexModal.classList.remove('open');
       });
