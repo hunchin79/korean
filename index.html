@@ -8799,6 +8799,14 @@
           if (pokedexState.sort === 'name') {
             return a.name.localeCompare(b.name, 'ko');
           }
+          if (!ca && !cb) {
+            // Uncaught silhouettes under default view: 기본형 -> 1차 진화 -> 2차·최종 진화 -> 전설·환상
+            return (
+              (getPokemonEvoStage(a) - getPokemonEvoStage(b)) ||
+              ((lvMap.get(a.name) || 1) - (lvMap.get(b.name) || 1)) ||
+              ((a.pokeId || 9999) - (b.pokeId || 9999))
+            );
+          }
           return (cpMap.get(b.name) || 0) - (cpMap.get(a.name) || 0) || (a.pokeId || 9999) - (b.pokeId || 9999);
         });
 
