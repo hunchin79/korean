@@ -1918,16 +1918,40 @@
     }
 
     .catch-drop-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
       background: linear-gradient(90deg, rgba(254, 243, 199, 0.96), rgba(252, 231, 243, 0.96));
       color: #9d174d;
       border: 1.5px solid #f472b6;
       border-radius: 999px;
-      padding: 4px 14px;
+      padding: 4px 12px;
       font-size: 0.78rem;
       font-weight: 900;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       z-index: 7;
       animation: choicePop 0.35s ease;
+    }
+
+    .catch-drop-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      padding: 2px 7px 2px 4px;
+      border: 1px solid rgba(244, 114, 182, 0.45);
+    }
+
+    .catch-drop-icon {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .catch-nameplate {
@@ -2156,6 +2180,119 @@
       z-index: 5;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: opacity 0.18s ease;
+    }
+
+    .catch-status-pill.wobble-quiet {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .catch-reward-card {
+      position: absolute;
+      top: 102px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 342px);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 3px solid #facc15;
+      border-radius: 24px;
+      padding: 12px 12px 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.32), 0 0 0 4px rgba(250, 204, 21, 0.28);
+      z-index: 12;
+      text-align: center;
+      animation: rewardCardPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes rewardCardPop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.76) translateY(14px); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
+    }
+
+    .catch-reward-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #b45309;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .catch-reward-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .catch-reward-tile {
+      position: relative;
+      flex: 1 1 72px;
+      max-width: 86px;
+      background: linear-gradient(180deg, #fefce8 0%, #fff7ed 100%);
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 8px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.14);
+    }
+
+    .catch-reward-tile.is-new {
+      background: linear-gradient(180deg, #fef3c7 0%, #fce7f3 100%);
+      border-color: #f472b6;
+    }
+
+    .catch-reward-icon {
+      width: 50px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .catch-reward-icon img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
+    }
+
+    .catch-reward-qty {
+      font-size: 0.94rem;
+      font-weight: 900;
+      color: #15803d;
+      line-height: 1.1;
+    }
+
+    .catch-reward-tile.is-new .catch-reward-qty {
+      color: #db2777;
+    }
+
+    .catch-reward-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #475569;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .catch-reward-x2 {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
     }
 
     .catch-ball-dock {
@@ -3008,6 +3145,8 @@
           <div id="catchFlashBurst" class="catch-flash-burst"></div>
           <div id="catchHeartsPop" class="catch-hearts-pop">💕 ✨ 💕</div>
         </div>
+
+        <div id="catchRewardCard" class="catch-reward-card hidden" aria-live="polite"></div>
 
         <div id="catchFlyingBerry" class="catch-flying-berry" aria-hidden="true"></div>
 
@@ -4172,6 +4311,31 @@
         </svg>`;
       }
 
+      function renderCandySvg() {
+        return `<svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+          <defs>
+            <linearGradient id="candyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="50%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <path d="M16,24 L6,16 L10,32 L6,48 L16,40 Z" fill="#f9a8d4" stroke="#831843" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M48,24 L58,16 L54,32 L58,48 L48,40 Z" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="32" cy="32" r="18" fill="url(#candyGrad)" stroke="#1e293b" stroke-width="3"/>
+          <path d="M22,19 C28,24 36,24 42,19" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>
+          <path d="M18,34 C26,41 38,41 46,34" fill="none" stroke="#fef08a" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/>
+          <circle cx="25" cy="24" r="3" fill="#ffffff" opacity="0.8"/>
+        </svg>`;
+      }
+
+      function renderXpStarSvg() {
+        return `<svg viewBox="0 0 64 64" style="width:100%;height:100%;" aria-hidden="true">
+          <path d="M32,6 L39.5,22 L57,24.5 L44.2,36.8 L47.4,54.2 L32,45.8 L16.6,54.2 L19.8,36.8 L7,24.5 L24.5,22 Z" fill="#facc15" stroke="#b45309" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M32,12 L36.8,23.2 L48.8,25 L40,33.4 L42.2,45.4 L32,39.8 L21.8,45.4 L24,33.4 L15.2,25 L27.2,23.2 Z" fill="#fef08a"/>
+        </svg>`;
+      }
+
       function pickWeightedItem(table) {
         const total = table.reduce((s, r) => s + r.w, 0);
         let roll = Math.random() * total;
@@ -4657,6 +4821,7 @@
         catchPokeSvg: document.getElementById('catchPokeSvg'),
         catchFlashBurst: document.getElementById('catchFlashBurst'),
         catchHeartsPop: document.getElementById('catchHeartsPop'),
+        catchRewardCard: document.getElementById('catchRewardCard'),
         catchFlyingBerry: document.getElementById('catchFlyingBerry'),
         catchStatusPill: document.getElementById('catchStatusPill'),
         catchBerryTray: document.getElementById('catchBerryTray'),
@@ -6774,17 +6939,12 @@
         els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         void els.catchBallWrap.offsetWidth;
         els.catchBallWrap.classList.add(wobbleNum % 2 === 1 ? 'wobble-left' : 'wobble-right');
+        els.catchStatusPill.classList.add('wobble-quiet');
 
         const freqs = [392, 440, 493.88];
         const pulses = [45, 55, 70];
-        const labels = [
-          '🔴 흔들... (1/3)',
-          '🔴 흔들... 흔들... (2/3)',
-          '🔴 흔들... 흔들... 흔들...!! (3/3)',
-        ];
         playChime(freqs[wobbleNum - 1] || 392, 0.09);
         vibrateDevice(pulses[wobbleNum - 1] || 45);
-        els.catchStatusPill.textContent = labels[wobbleNum - 1] || '🔴 흔들흔들...';
       }
 
       function getPokemonArtworkSrc(char) {
@@ -7044,6 +7204,7 @@
         catchState.spinAccumRad = 0;
         catchState.prevTheta = null;
         catchState.trail = [];
+        els.catchStatusPill.classList.remove('wobble-quiet');
         els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock', 'curve-charged', 'curve-ccw');
         els.catchBallWrap.style.transition = '';
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
@@ -7187,14 +7348,18 @@
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
         els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
+        els.catchStatusPill.classList.remove('wobble-quiet');
         els.catchStatusPill.textContent = '볼이나 열매를 위로 쓱 던져보세요!';
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
 
         if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
-          const dropSummary = rewardDrops.map((d) => `${d.shortName} +${d.qty}`).join(' · ');
-          els.catchDropBanner.textContent = `🎁 선물 획득! ${dropSummary}`;
+          els.catchDropBanner.innerHTML = '<span>🎁 선물!</span>' + rewardDrops.map((d) => {
+            const iconSvg = d.kind === 'ball' ? renderBallSvg(d.id) : renderBerrySvg(d.id);
+            return `<span class="catch-drop-chip"><span class="catch-drop-icon">${iconSvg}</span><span>+${d.qty}</span></span>`;
+          }).join('');
           els.catchDropBanner.classList.remove('hidden');
         } else {
+          els.catchDropBanner.innerHTML = '';
           els.catchDropBanner.classList.add('hidden');
         }
 
@@ -7203,6 +7368,8 @@
         els.catchFlashBurst.classList.remove('active');
         els.catchHeartsPop.textContent = '❤️✨❤️';
         els.catchHeartsPop.classList.remove('show');
+        els.catchRewardCard.classList.add('hidden');
+        els.catchRewardCard.innerHTML = '';
         els.catchFlyingBerry.classList.remove('fly');
         els.catchStars.classList.remove('show');
         els.catchNextBtn.classList.remove('visible');
@@ -7556,6 +7723,8 @@
         setTimeout(() => playChime(330, 0.09), 120);
         setTimeout(() => playChime(262, 0.18), 240);
 
+        els.catchRewardCard.classList.add('hidden');
+        els.catchStatusPill.classList.remove('wobble-quiet');
         els.catchStatusPill.textContent = `💨 앗! ${name}(이)가 도망가 버렸어요!`;
         speakKo(`앗! ${name}가 풀숲으로 도망가 버렸어요! 다음엔 꼭 잡아봐요!`, 0.92);
         els.catchNextBtn.textContent = '🗺️ 다른 포켓몬 찾으러 가기!';
@@ -7578,15 +7747,15 @@
         els.catchPokemonZone.classList.add('absorbed');
         els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         if (ballInfo.guaranteed) {
-          els.catchStatusPill.textContent = '🟣✨ 마스터볼 명중!! 흔들흔들... 100% 포획!';
+          els.catchStatusPill.textContent = '🟣✨ 마스터볼 명중!!';
         } else if (wasCurve) {
           els.catchStatusPill.textContent = grade === '엑설런트!!'
-            ? `🌀✨ 엑설런트 커브볼 (${ballInfo.name})!! 두근두근...`
-            : `🌀 ${grade} 커브볼 (${ballInfo.name})! 두근두근...`;
+            ? `🌀✨ 엑설런트 커브볼!!`
+            : `🌀 ${grade} 커브볼!`;
         } else {
           els.catchStatusPill.textContent = grade === '엑설런트!!'
-            ? `✨ 엑설런트!! (${ballInfo.name}) 잡힐까...?`
-            : `${grade} ${ballInfo.name}에 쏙! 잡힐까...?`;
+            ? `✨ 엑설런트!!`
+            : `${grade}`;
         }
 
         // Drop Pokeball onto the grass
@@ -7639,7 +7808,8 @@
               renderCatchInventoryUI();
               vibrateDevice([40, 40, 40]);
               playChime(280, 0.14);
-              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요! 열매나 더 좋은 볼을 써봐요!`;
+              els.catchStatusPill.classList.remove('wobble-quiet');
+              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요!`;
               resetCatchBallReady();
             }, resolveDelay);
           }
@@ -7654,27 +7824,25 @@
         els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right');
         els.catchStars.classList.add('show');
 
-        appState.caughtCounts[name] = (appState.caughtCounts[name] || 0) + 1;
+        const caughtTotal = (appState.caughtCounts[name] || 0) + 1;
+        appState.caughtCounts[name] = caughtTotal;
         const candyGain = catchState.pinapBonus ? 6 : 3;
         appState.candies[name] = (appState.candies[name] || 0) + candyGain;
+        const gainedXp = freePracticeMode ? 0 : 1;
         if (!freePracticeMode) {
           addTrainerXp(1);
         }
 
-        let bonusMsg = ` (🍬 사탕 +${candyGain}${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
+        let bonusGift = null;
         if (catchState.pinapBonus) {
-          const extra = pickWeightedItem([
+          bonusGift = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 35 },
             { kind: 'ball', id: 'great', w: 35 },
             { kind: 'berry', id: 'nanab', w: 20 },
             { kind: 'ball', id: 'ultra', w: 10 },
           ]);
-          const extraLabel = extra.kind === 'ball' ? BALL_TYPES[extra.id].name : BERRY_TYPES[extra.id].name;
-          if (extra.kind === 'ball') appState.inventory.balls[extra.id] = (appState.inventory.balls[extra.id] || 0) + 1;
-          else appState.inventory.berries[extra.id] = (appState.inventory.berries[extra.id] || 0) + 1;
-          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & ${extraLabel}!${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
         } else if (Math.random() < 0.35) {
-          const gift = pickWeightedItem([
+          bonusGift = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 32 },
             { kind: 'berry', id: 'nanab', w: 24 },
             { kind: 'berry', id: 'pinap', w: 20 },
@@ -7682,15 +7850,53 @@
             { kind: 'ball', id: 'ultra', w: 6 },
             { kind: 'berry', id: 'golden', w: 2 },
           ]);
-          const giftLabel = gift.kind === 'ball' ? BALL_TYPES[gift.id].name : BERRY_TYPES[gift.id].name;
-          if (gift.kind === 'ball') appState.inventory.balls[gift.id] = (appState.inventory.balls[gift.id] || 0) + 1;
-          else appState.inventory.berries[gift.id] = (appState.inventory.berries[gift.id] || 0) + 1;
-          bonusMsg = ` (🍬 사탕 +${candyGain} · 🎁 ${giftLabel}+1${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
+        }
+        if (bonusGift) {
+          if (bonusGift.kind === 'ball') appState.inventory.balls[bonusGift.id] = (appState.inventory.balls[bonusGift.id] || 0) + 1;
+          else appState.inventory.berries[bonusGift.id] = (appState.inventory.berries[bonusGift.id] || 0) + 1;
         }
 
+        // Visual picture-first reward card for 6-year-old
+        const artSrc = getPokemonArtworkSrc(catchState.char);
+        const pokePortraitHtml = artSrc
+          ? `<img src="${escapeHtml(artSrc)}" alt="${escapeHtml(name)}" />`
+          : `<div style="width:48px;height:48px;">${renderFallbackIllustration(catchState.char)}</div>`;
+        const tiles = [
+          `<div class="catch-reward-tile ${caughtTotal === 1 ? 'is-new' : ''}">
+            <div class="catch-reward-icon">${pokePortraitHtml}</div>
+            <div class="catch-reward-qty">${caughtTotal === 1 ? 'NEW!' : `×${caughtTotal}`}</div>
+            <div class="catch-reward-lbl">${escapeHtml(name)}</div>
+          </div>`,
+          `<div class="catch-reward-tile">
+            ${catchState.pinapBonus ? '<span class="catch-reward-x2">×2</span>' : ''}
+            <div class="catch-reward-icon">${renderCandySvg()}</div>
+            <div class="catch-reward-qty">+${candyGain}</div>
+            <div class="catch-reward-lbl">사탕</div>
+          </div>`,
+        ];
+        if (gainedXp > 0) {
+          tiles.push(`<div class="catch-reward-tile">
+            <div class="catch-reward-icon">${renderXpStarSvg()}</div>
+            <div class="catch-reward-qty">+1</div>
+            <div class="catch-reward-lbl">레벨 별</div>
+          </div>`);
+        }
+        if (bonusGift) {
+          const giftSvg = bonusGift.kind === 'ball' ? renderBallSvg(bonusGift.id) : renderBerrySvg(bonusGift.id);
+          const giftName = bonusGift.kind === 'ball' ? BALL_TYPES[bonusGift.id].shortName : BERRY_TYPES[bonusGift.id].shortName;
+          tiles.push(`<div class="catch-reward-tile">
+            <div class="catch-reward-icon">${giftSvg}</div>
+            <div class="catch-reward-qty">+1</div>
+            <div class="catch-reward-lbl">${escapeHtml(giftName)}</div>
+          </div>`);
+        }
+        els.catchRewardCard.innerHTML = `<div class="catch-reward-title">🎉 ${escapeHtml(name)} 잡았다!</div><div class="catch-reward-grid">${tiles.join('')}</div>`;
+        els.catchRewardCard.classList.remove('hidden');
+
+        els.catchStatusPill.classList.remove('wobble-quiet');
         els.catchStatusPill.textContent = wasCurve
-          ? `🌀🎉 ${ballInfo.name} 커브볼로 ${name}(을)를 잡았다!${bonusMsg}`
-          : `🎉 신난다! ${name}(을)를 잡았다!${bonusMsg}`;
+          ? `🌀🎉 ${ballInfo.name} 커브볼로 ${name} 포획!`
+          : `🎉 신난다! ${name}(을)를 잡았다!`;
 
         saveState();
         renderEnergyAndHeader();
@@ -7717,6 +7923,7 @@
       els.catchRunBtn.addEventListener('click', () => {
         cancelAnimationFrame(catchState.animId);
         clearCatchTimers();
+        els.catchRewardCard.classList.add('hidden');
         toggleCatchTray(null);
         els.catchModal.classList.remove('open');
         playChime(392, 0.08);
