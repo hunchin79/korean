@@ -1533,21 +1533,21 @@
     .map-trainer-hub {
       position: absolute;
       left: 50%;
-      top: 68%;
+      top: 71%;
       transform: translate(-50%, -50%);
-      width: 240px;
-      height: 120px;
+      width: 264px;
+      height: 132px;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      z-index: 3;
+      z-index: 6;
     }
 
     .map-radar-static {
       position: absolute;
-      width: 245px;
-      height: 118px;
+      width: 264px;
+      height: 130px;
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.72);
       background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 72%, rgba(255, 255, 255, 0.16) 100%);
@@ -1576,20 +1576,20 @@
     .map-trainer-body {
       position: relative;
       z-index: 4;
-      width: 82px;
-      height: 136px;
+      width: 60px;
+      height: 102px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      transform: translateY(-22px);
+      transform: translateY(-14px);
       pointer-events: none;
     }
 
     .map-trainer-standing {
-      width: 78px;
+      width: 56px;
       height: auto;
-      max-height: 128px;
+      max-height: 98px;
       object-fit: contain;
       position: relative;
       z-index: 2;
@@ -1597,19 +1597,19 @@
     }
 
     .map-trainer-shadow {
-      width: 44px;
-      height: 11px;
+      width: 34px;
+      height: 9px;
       border-radius: 50%;
       background: rgba(15, 23, 42, 0.36);
-      margin-top: -8px;
+      margin-top: -6px;
       filter: blur(1.5px);
     }
 
     .map-wild-spawn {
       position: absolute;
       transform: translate(-50%, -50%) scale(var(--spawn-scale, 1));
-      width: 102px;
-      height: 104px;
+      width: 78px;
+      height: 80px;
       border: none;
       background: transparent;
       cursor: pointer;
@@ -1629,8 +1629,8 @@
     .map-ripple-wrap {
       position: absolute;
       bottom: 4px;
-      width: 76px;
-      height: 30px;
+      width: 60px;
+      height: 22px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1645,21 +1645,21 @@
     }
 
     .map-ripple.r1 {
-      width: 34px;
-      height: 13px;
+      width: 26px;
+      height: 10px;
       opacity: 0.95;
     }
 
     .map-ripple.r2 {
-      width: 54px;
-      height: 21px;
+      width: 42px;
+      height: 16px;
       opacity: 0.78;
       animation: spawnRingGlow 2.1s ease-in-out infinite;
     }
 
     .map-ripple.r3 {
-      width: 74px;
-      height: 29px;
+      width: 58px;
+      height: 22px;
       opacity: 0.56;
       animation: spawnRingGlow 2.1s ease-in-out 0.35s infinite;
     }
@@ -1672,8 +1672,8 @@
     .map-wild-img {
       position: relative;
       z-index: 2;
-      width: 76px;
-      height: 76px;
+      width: 56px;
+      height: 56px;
       object-fit: contain;
       filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.3));
       animation: wildMapBob 2.1s ease-in-out infinite;
@@ -1686,15 +1686,15 @@
 
     .map-wild-badge {
       position: absolute;
-      top: 0;
-      right: 4px;
+      top: -4px;
+      right: 0;
       z-index: 4;
       background: #fef9c3;
       color: #854d0e;
       border: 1.5px solid #facc15;
       border-radius: 999px;
-      padding: 1px 6px;
-      font-size: 0.65rem;
+      padding: 1px 5px;
+      font-size: 0.6rem;
       font-weight: 900;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
     }
@@ -4330,9 +4330,9 @@
       }
 
       const MAP_SLOTS = [
-        { left: '22%', top: '64%', scale: 1.0 },
-        { left: '47%', top: '46%', scale: 0.90 },
-        { left: '75%', top: '62%', scale: 1.0 },
+        { left: '19%', top: '66%', scale: 0.96 },
+        { left: '46%', top: '42%', scale: 0.86 },
+        { left: '80%', top: '64%', scale: 0.96 },
       ];
       let freePracticeSpawns = [];
       let mapTransitioning = false;
