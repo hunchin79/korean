@@ -64,47 +64,52 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .brand-title {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 1.02rem;
+      gap: 5px;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #0f172a;
       line-height: 1.15;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .stage-pill {
       display: inline-flex;
       align-items: center;
-      padding: 3px 9px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: #dbeafe;
       color: #1e40af;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       border: 1.5px solid #93c5fd;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .parent-btn {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 11px;
+      gap: 3px;
+      padding: 5px 9px;
       border-radius: 999px;
       border: 1.5px solid #cbd5e1;
       background: rgba(255, 255, 255, 0.9);
       color: #475569;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
       cursor: pointer;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
       transition: transform 0.1s;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .parent-btn:active {
@@ -115,33 +120,35 @@
     .energy-card {
       background: #ffffff;
       border-radius: 20px;
-      padding: 10px 14px;
+      padding: 9px 12px;
       box-shadow: var(--shadow-card);
       border: 2px solid #fee2e2;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .energy-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .energy-label-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.96rem;
+      gap: 6px;
+      font-size: 0.86rem;
       font-weight: 700;
       color: #1e293b;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .pokeball-icon {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       flex-shrink: 0;
       transition: transform 0.4s ease;
     }
@@ -159,17 +166,19 @@
 
     .energy-time {
       color: var(--primary-red);
-      font-size: 1.06rem;
+      font-size: 0.94rem;
+      white-space: nowrap;
     }
 
     .energy-queue-info {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       color: var(--text-sub);
       background: #f8fafc;
       padding: 3px 8px;
       border-radius: 999px;
       border: 1px solid #e2e8f0;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .gauge-track {
@@ -2365,10 +2374,10 @@
     <!-- Top Bar -->
     <header class="top-bar">
       <div class="brand-title">
-        <span>⚡ 포켓몬 한글 잡기</span>
+        <span>⚡ 포켓몬 한글</span>
         <span id="stageBadge" class="stage-pill">전체</span>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
         <button id="pokedexBtn" class="parent-btn" style="background:#fffbeb;border-color:#fde047;color:#92400e;" type="button">
           📖 도감 <span id="pokedexCountBadge">0</span>
         </button>
@@ -2389,9 +2398,9 @@
             <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
             <circle cx="50" cy="50" r="6" fill="#e2e8f0"/>
           </svg>
-          <span>현재 모은 게임 시간: <span id="energyText" class="energy-time">0분 / 목표 30분</span></span>
+          <span>게임 시간 <span id="energyText" class="energy-time">0분 / 30분</span></span>
         </div>
-        <span id="queueCountPill" class="energy-queue-info">남은 카드 0</span>
+        <span id="queueCountPill" class="energy-queue-info">남은 0개</span>
       </div>
       <div class="gauge-track">
         <div id="energyGaugeFill" class="gauge-fill"></div>
@@ -4235,7 +4244,7 @@
 
       function renderEnergyAndHeader() {
         const mins = appState.energyMinutes;
-        els.energyText.textContent = `${mins}분 / 목표 ${GOAL_MINUTES}분`;
+        els.energyText.textContent = `${mins}분 / ${GOAL_MINUTES}분`;
         const pct = Math.min(100, Math.round((mins / GOAL_MINUTES) * 100));
         els.energyGaugeFill.style.width = `${pct}%`;
 
@@ -4250,8 +4259,8 @@
 
         const dq = ensureDailyQueue();
         els.queueCountPill.textContent = freePracticeMode
-          ? '자유 연습 중'
-          : `오늘 남은 카드 ${dq.items.length}개`;
+          ? '자유 탐험'
+          : `남은 ${dq.items.length}개`;
 
         const wrongCount = appState.wrongLetters.length;
         els.wrongCountBadge.textContent = String(wrongCount);
