@@ -9015,14 +9015,14 @@
         const vzIdeal = (WORLD_Z_POKE - WORLD_Z_START) / T;
         const vyIdeal = (m.yPoke - m.yStart + 0.5 * WORLD_GRAVITY * T * T) / T;
 
-        const vxScreen = (flickDx / Math.max(0.035, dtSec)) / m.w;
+        const vxScreen = (flickDx / Math.max(0.055, dtSec)) / m.w;
         let xStart = (releaseDx / m.focal) * WORLD_Z_START;
         let yStart = m.yStart - (releaseDy / m.focal) * WORLD_Z_START;
 
         let x = xStart;
         let y = yStart;
         let z = WORLD_Z_START;
-        let vx = vxScreen * 1.35;
+        let vx = Math.max(-2.5, Math.min(2.5, vxScreen * 1.15));
         let vy = vyIdeal * (0.58 + powerRatio * 0.50);
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
@@ -9110,8 +9110,8 @@
           const ballR = Math.max(10, 48 * proj.scale);
           const calmBonus = catchState.calmed ? 1.16 : 1.0;
           const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
-          const hitRx = (artW * 0.48 + ballR * 0.8) * ballHitScale * calmBonus;
-          const hitRy = (artH * 0.48 + ballR * 0.8) * ballHitScale * calmBonus;
+          const hitRx = (artW * 0.46 + ballR * 0.78) * ballHitScale * calmBonus;
+          const hitRy = (artH * 0.46 + ballR * 0.78) * ballHitScale * calmBonus;
           const midSx = (proj.sx + prevProj.sx) * 0.5;
           const midSy = (proj.sy + prevProj.sy) * 0.5;
           const ndNow = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
@@ -9121,7 +9121,7 @@
           const hitSx = useMid ? midSx : proj.sx;
           const hitSy = useMid ? midSy : proj.sy;
           const artBottomRel = artRect.bottom - arenaRect.top;
-          const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 3.9 && hitSy <= artBottomRel - 4);
+          const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 4.1 && hitSy <= artBottomRel - 4);
 
           // 1) Visual hit: whenever the flying ball/berry actually overlaps the Pokemon picture inside depth slice
           if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
@@ -9130,7 +9130,7 @@
             return;
           }
 
-          if (allowHitAfterBounce && z >= 4.15 && z <= 6.80 && visualNormDist <= 1.0) {
+          if (allowHitAfterBounce && z >= 4.45 && z <= 6.25 && visualNormDist <= 1.0) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
@@ -9610,8 +9610,8 @@
 
         const now = performance.now();
         catchState.trail.push({ x: e.clientX, y: e.clientY, t: now });
-        // Keep last 180ms of drag samples for accurate release flick direction
-        while (catchState.trail.length > 2 && now - catchState.trail[0].t > 180) {
+        // Keep last 100ms of drag samples so release flick speed isn't diluted by slow setup
+        while (catchState.trail.length > 2 && now - catchState.trail[0].t > 100) {
           catchState.trail.shift();
         }
 
@@ -9664,18 +9664,18 @@
           const h = Math.max(260, arenaRect.height);
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
           let powerRatio;
-          if (vyScreen < 0.62) {
-            // Weak/slow push drops visibly short on the grass in front of the Pokemon
-            const t = Math.max(0, (vyScreen - 0.15) / (0.62 - 0.15));
-            powerRatio = 0.40 + t * 0.34;
+          if (vyScreen < 0.50) {
+            // Very weak/slow push drops short in front of the Pokemon
+            const t = Math.max(0, (vyScreen - 0.15) / (0.50 - 0.15));
+            powerRatio = 0.40 + t * 0.24;
           } else if (vyScreen < 1.85) {
-            // Normal kid flick smoothly reaches the Pokemon
-            const t = (vyScreen - 0.62) / (1.85 - 0.62);
-            powerRatio = 0.82 + t * 0.24;
+            // Normal kid flick smoothly scales to reach the Pokemon
+            const t = (vyScreen - 0.50) / (1.85 - 0.50);
+            powerRatio = 0.72 + t * 0.34;
           } else {
-            // Fast/high flick arcs higher to reach jumping Pokemon mid-air (and extreme flings sail over resting heads)
+            // Extreme fast fling arcs higher to reach jumping Pokemon or overshoot resting heads
             const t = Math.min(1.0, (vyScreen - 1.85) / 1.55);
-            powerRatio = 1.06 + t * 0.24;
+            powerRatio = 1.06 + t * 0.26;
           }
 
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
