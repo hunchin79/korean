@@ -9042,10 +9042,12 @@
         }
 
         let bounces = 0;
+        let firstBounceZ = 99;
         let crossedPokePlane = false;
         let missReason = null;
         let rotDeg = 0;
         let flightSec = 0;
+        let prevProj = project3D(x, y, z, m);
         const trail3D = [{ x, y, z }];
         const puffs = [];
         let lastTs = performance.now();
@@ -9071,6 +9073,7 @@
           if (y <= groundY && (isThrowingBerry || ballType !== 'master')) {
             y = groundY;
             bounces += 1;
+            firstBounceZ = Math.min(firstBounceZ, z);
             vy = Math.abs(vy) * 0.42;
             vx *= 0.68;
             vz *= 0.66;
@@ -9107,9 +9110,18 @@
           const ballR = Math.max(10, 48 * proj.scale);
           const calmBonus = catchState.calmed ? 1.16 : 1.0;
           const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
-          const hitRx = (artW * 0.44 + ballR * 0.75) * ballHitScale * calmBonus;
-          const hitRy = (artH * 0.44 + ballR * 0.75) * ballHitScale * calmBonus;
-          const visualNormDist = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
+          const hitRx = (artW * 0.48 + ballR * 0.8) * ballHitScale * calmBonus;
+          const hitRy = (artH * 0.48 + ballR * 0.8) * ballHitScale * calmBonus;
+          const midSx = (proj.sx + prevProj.sx) * 0.5;
+          const midSy = (proj.sy + prevProj.sy) * 0.5;
+          const ndNow = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
+          const ndMid = Math.hypot((midSx - artCx) / hitRx, (midSy - artCy) / hitRy);
+          const visualNormDist = Math.min(ndNow, ndMid);
+          const useMid = ndMid < ndNow;
+          const hitSx = useMid ? midSx : proj.sx;
+          const hitSy = useMid ? midSy : proj.sy;
+          const artBottomRel = artRect.bottom - arenaRect.top;
+          const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 3.9 && hitSy <= artBottomRel - 4);
 
           // 1) Visual hit: whenever the flying ball/berry actually overlaps the Pokemon picture inside depth slice
           if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
@@ -9118,21 +9130,22 @@
             return;
           }
 
-          if (bounces === 0 && z >= 4.65 && z <= 6.10 && visualNormDist <= 1.0) {
+          if (allowHitAfterBounce && z >= 4.15 && z <= 6.80 && visualNormDist <= 1.0) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
               return;
             }
-            const centerPxDist = Math.hypot(proj.sx - artCx, proj.sy - artCy);
+            const centerPxDist = Math.hypot(hitSx - artCx, hitSy - artCy);
             let grade = '나이스!';
-            if (centerPxDist <= artW * 0.22) grade = '엑설런트!!';
-            else if (centerPxDist <= artW * 0.40) grade = '그레이트!';
+            if (centerPxDist <= artW * 0.28) grade = '엑설런트!!';
+            else if (centerPxDist <= artW * 0.52) grade = '그레이트!';
 
             clearCatchFxCanvas();
-            onPokeballHit(proj.sx - m.dockCx, proj.sy - m.dockCy, wasCurve, grade, ballType);
+            onPokeballHit(hitSx - m.dockCx, hitSy - m.dockCy, wasCurve, grade, ballType);
             return;
           }
+          prevProj = proj;
 
           // 2) Record miss / jump dodge once projectile crosses Pokemon depth plane
           if (!crossedPokePlane && prevZ < WORLD_Z_POKE && z >= WORLD_Z_POKE) {
