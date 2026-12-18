@@ -3742,7 +3742,7 @@
         { name: '장침바루', series: '포켓몬', stage: 2, pokeId: 904 },
       ];
 
-      const APP_DECK_VERSION = 8;
+      const APP_DECK_VERSION = 9;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
@@ -3828,11 +3828,32 @@
         return { maxHasJong: 1, maxVowelRank: 99, allowDoubleCho: true };
       }
 
+      function getSyllableUnlockLevel(ch) {
+        const d = getSyllableDifficulty(ch);
+        if (d.hasJong === 0 && d.choRank < 20 && d.vowelRank <= 9) {
+          return d.vowelRank + 1; // ㅏ=1, ㅑ=2, ㅓ=3, ㅕ=4, ㅗ=5, ㅛ=6, ㅜ=7, ㅠ=8, ㅡ=9, ㅣ=10
+        }
+        if (d.hasJong === 0 && d.vowelRank <= 9 && d.choRank >= 20) {
+          return 11; // 쌍자음 + 기본모음
+        }
+        if (d.hasJong === 0) {
+          return 13; // 복합모음 (받침 없음)
+        }
+        return 15; // 받침 포함
+      }
+
       function getLevelAllowedBlankIndices(name, trainerLv = (typeof appState !== 'undefined' && appState ? appState.trainerLevel : 1)) {
+        const lv = Math.max(1, Number(trainerLv) || 1);
         const ordered = getWordOrderedBlankIndices(name);
         if (ordered.length <= 1) return ordered;
-        const limits = getTrainerHangulLimits(trainerLv);
         const chars = [...name];
+        const exact = ordered.filter((idx) => {
+          const ch = chars[idx];
+          return /^[가-힣]$/.test(ch) && getSyllableUnlockLevel(ch) === lv;
+        });
+        if (exact.length > 0) return exact;
+
+        const limits = getTrainerHangulLimits(lv);
         const allowed = ordered.filter((idx) => {
           const ch = chars[idx];
           if (!/^[가-힣]$/.test(ch)) return false;
@@ -4626,12 +4647,16 @@
         }
 
         const samePool = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv);
+        const revisitPool = poolChars.filter((c) =>
+          (lvMap.get(c.name) || 1) < effLv &&
+          [...c.name].some((ch) => /^[가-힣]$/.test(ch) && getSyllableUnlockLevel(ch) === trainerLv)
+        );
         const lowerPool = effLv > 1 ? poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv - 1) : [];
         const higherPlus1 = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv + 1);
         const higherPlus2 = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv + 2);
         const higherPool = [...higherPlus1, ...higherPlus2.slice(0, Math.max(1, Math.floor(higherPlus2.length * 0.5)))];
 
-        return { effLv, poolChars, samePool, lowerPool, higherPool };
+        return { effLv, poolChars, samePool, revisitPool, lowerPool, higherPool };
       }
 
       function getRemainingQueue() {
@@ -4641,26 +4666,29 @@
       }
 
       function buildDailyQueueItems(excludeNames = new Set()) {
-        const { samePool, lowerPool, higherPool, poolChars } = getLevelPools(excludeNames);
+        const { samePool, revisitPool, lowerPool, higherPool, poolChars } = getLevelPools(excludeNames);
         const limit = appState.settings.dailyLimit;
 
         if (poolChars.length === 0) return [];
 
         let chosen = [];
         if (limit <= 0) {
-          chosen = [...samePool, ...lowerPool, ...higherPool];
+          chosen = [...samePool, ...revisitPool, ...lowerPool, ...higherPool];
           if (chosen.length === 0) chosen = [...poolChars];
         } else {
           const sSame = shuffleArray([...samePool]);
+          const sRevisit = shuffleArray([...revisitPool]);
           const sLower = shuffleArray([...lowerPool]);
           const sHigher = shuffleArray([...higherPool]);
 
+          const revisitCount = sRevisit.length > 0 ? Math.min(sRevisit.length, limit >= 8 ? 3 : 2) : 0;
           const higherCount = sHigher.length > 0 ? (limit >= 8 ? (Math.random() < 0.45 ? 2 : 1) : 1) : 0;
           const lowerCount = sLower.length > 0 ? (limit >= 8 ? (Math.random() < 0.45 ? 2 : 1) : 1) : 0;
 
+          const pickedRevisit = sRevisit.slice(0, revisitCount);
           const pickedHigher = sHigher.slice(0, higherCount);
           const pickedLower = sLower.slice(0, lowerCount);
-          chosen.push(...pickedHigher, ...pickedLower);
+          chosen.push(...pickedRevisit, ...pickedHigher, ...pickedLower);
 
           const primarySource = sSame.length > 0 ? sSame : shuffleArray([...poolChars]);
           let idx = 0;
@@ -5156,11 +5184,15 @@
       let mapZoomTimer = null;
 
       function refreshFreePracticeSpawns() {
-        const { samePool, lowerPool, higherPool, poolChars } = getLevelPools();
+        const { samePool, revisitPool, lowerPool, higherPool, poolChars } = getLevelPools();
         const picked = [];
         const sSame = shuffleArray([...samePool]);
+        const sRevisit = shuffleArray([...revisitPool]);
         const sOther = shuffleArray([...lowerPool, ...higherPool]);
-        if (sOther.length > 0 && Math.random() < 0.45) picked.push(sOther[0]);
+        if (sRevisit.length > 0) picked.push(sRevisit[0]);
+        if (sOther.length > 0 && Math.random() < 0.45 && !picked.some((p) => p.name === sOther[0].name)) {
+          picked.push(sOther[0]);
+        }
         for (const ch of sSame) {
           if (picked.length >= MAP_SLOTS.length) break;
           if (!picked.some((p) => p.name === ch.name)) picked.push(ch);
