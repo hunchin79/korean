@@ -9094,71 +9094,70 @@
           trail3D.push({ x, y, z });
           if (trail3D.length > 18) trail3D.shift();
 
-          // True 3D proximity collision check when projectile crosses Pokemon depth plane
+          // Project current ball/berry position & live Pokemon artwork bounds on screen
+          const proj = project3D(x, y, z, m);
+          const arenaRect = els.catchArena.getBoundingClientRect();
+          const artEl = (!els.catchPokeImg.classList.contains('hidden')) ? els.catchPokeImg : els.catchPokeSvg;
+          const artRect = artEl.getBoundingClientRect();
+          const artW = Math.max(68, artRect.width || 110);
+          const artH = Math.max(68, artRect.height || 110);
+          const artCx = (artRect.left + artW / 2) - arenaRect.left;
+          const artCy = (artRect.top + artH / 2) - arenaRect.top;
+
+          const ballR = Math.max(10, 48 * proj.scale);
+          const calmBonus = catchState.calmed ? 1.16 : 1.0;
+          const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
+          const hitRx = (artW * 0.44 + ballR * 0.75) * ballHitScale * calmBonus;
+          const hitRy = (artH * 0.44 + ballR * 0.75) * ballHitScale * calmBonus;
+          const visualNormDist = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
+
+          // 1) Visual hit: whenever the flying ball/berry actually overlaps the Pokemon picture inside depth slice
+          if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
+            clearCatchFxCanvas();
+            onPokeballHit(artCx - m.dockCx, artCy - m.dockCy, wasCurve, '마스터 캐치!!', ballType);
+            return;
+          }
+
+          if (bounces === 0 && z >= 4.65 && z <= 6.10 && visualNormDist <= 1.0) {
+            if (isThrowingBerry) {
+              clearCatchFxCanvas();
+              onBerryThrowHit(berryId);
+              return;
+            }
+            const centerPxDist = Math.hypot(proj.sx - artCx, proj.sy - artCy);
+            let grade = '나이스!';
+            if (centerPxDist <= artW * 0.22) grade = '엑설런트!!';
+            else if (centerPxDist <= artW * 0.40) grade = '그레이트!';
+
+            clearCatchFxCanvas();
+            onPokeballHit(proj.sx - m.dockCx, proj.sy - m.dockCy, wasCurve, grade, ballType);
+            return;
+          }
+
+          // 2) Record miss / jump dodge once projectile crosses Pokemon depth plane
           if (!crossedPokePlane && prevZ < WORLD_Z_POKE && z >= WORLD_Z_POKE) {
             crossedPokePlane = true;
             const alpha = (WORLD_Z_POKE - prevZ) / Math.max(0.0001, z - prevZ);
-            const ix = prevX + (x - prevX) * alpha;
             const iy = prevY + (y - prevY) * alpha;
 
-            // Live Pokemon horizontal & vertical position (includes live CSS jump lift!)
-            const targetRect = els.catchPokemonZone.getBoundingClientRect();
-            const arenaRect = els.catchArena.getBoundingClientRect();
-            const livePokeCx = (targetRect.left + targetRect.width / 2) - arenaRect.left;
-            const livePokeCy = (targetRect.top + targetRect.height / 2) - arenaRect.top;
-            const livePokeX = ((livePokeCx - m.w * 0.5) / m.focal) * WORLD_Z_POKE;
-            const livePokeY = WORLD_CAM_Y - ((livePokeCy - m.horizonY) / m.focal) * WORLD_Z_POKE;
-            const isAirborne = catchState.isJumping && (livePokeY > m.yPoke + 0.35);
-
-            const dist = Math.hypot(ix - livePokeX, iy - livePokeY);
-            if (isThrowingBerry) {
-              const nearBerry = bounces === 0 && (dist <= WORLD_R_HIT * 1.25 || (Math.abs(ix - livePokeX) <= 1.65 && iy >= livePokeY - 1.35 && iy <= livePokeY + 1.65));
-              if (nearBerry) {
-                clearCatchFxCanvas();
-                onBerryThrowHit(berryId);
-                return;
-              }
-            } else {
-              const sizeScale = catchState.sizeHitScale || 1.0;
-              const effectiveHitR = WORLD_R_HIT * sizeScale * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
-              const hitLiveBody = ballType === 'master' || (bounces === 0 &&
-                iy <= livePokeY + 1.18 * sizeScale &&
-                (!isAirborne || iy >= livePokeY - 0.92 * sizeScale) && (
-                  dist <= effectiveHitR ||
-                  (Math.abs(ix - livePokeX) <= 1.55 * sizeScale && iy >= livePokeY - 1.15 * sizeScale)
-                ));
-              if (hitLiveBody) {
-                let grade = '나이스!';
-                if (ballType === 'master') grade = '마스터 캐치!!';
-                else if (dist <= 0.35 * sizeScale) grade = '엑설런트!!';
-                else if (dist <= 0.72 * sizeScale) grade = '그레이트!';
-
-                clearCatchFxCanvas();
-                const hitProj = project3D(ballType === 'master' ? livePokeX : ix, ballType === 'master' ? livePokeY : iy, WORLD_Z_POKE, m);
-                onPokeballHit(hitProj.sx - m.dockCx, hitProj.sy - m.dockCy, wasCurve, grade, ballType);
-                return;
-              }
-
-              // Threw into the ground/feet area while Pokemon jumped high above it
-              if (isAirborne && bounces === 0 && Math.abs(ix - livePokeX) <= 1.55 * sizeScale && iy >= m.yPoke - 1.05 * sizeScale && iy < livePokeY - 0.92 * sizeScale) {
+            if (!isThrowingBerry) {
+              const livePokeY = WORLD_CAM_Y - ((artCy - m.horizonY) / m.focal) * WORLD_Z_POKE;
+              const isAirborne = catchState.isJumping && (livePokeY > m.yPoke + 0.35);
+              if (isAirborne && bounces === 0 && Math.abs(proj.sx - artCx) <= artW * 0.85 && iy >= m.yPoke - 1.1 && proj.sy > (artRect.bottom - arenaRect.top)) {
                 clearCatchFxCanvas();
                 onPokeballJumpDodge();
                 return;
               }
             }
 
-            // Record miss reason while letting the ball/berry visibly continue flying
-            if (iy > livePokeY + 1.3) {
+            if (proj.sy < (artRect.top - arenaRect.top)) {
               missReason = 'over';
-            } else if (iy < livePokeY - 1.2) {
+            } else if (proj.sy > (artRect.bottom - arenaRect.top) || bounces > 0) {
               missReason = 'short';
             } else {
-              missReason = ix < livePokeX ? 'left' : 'right';
+              missReason = proj.sx < artCx ? 'left' : 'right';
             }
           }
-
-          // Project current ball/berry position
-          const proj = project3D(x, y, z, m);
 
           // Render 3D motion ribbon and grass bounce puffs (no ground shadow beneath flying ball like Pokemon GO)
           ctx.save();
