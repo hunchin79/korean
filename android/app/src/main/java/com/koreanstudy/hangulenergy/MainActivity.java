@@ -1,11 +1,16 @@
 package com.koreanstudy.hangulenergy;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -177,6 +182,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         webView.addJavascriptInterface(new AndroidTtsBridge(), "AndroidTTS");
+        webView.addJavascriptInterface(new AndroidHapticBridge(), "AndroidHaptic");
         webView.loadUrl(APP_URL);
 
         // Background check for GitHub index.html updates (offline-safe)
@@ -320,6 +326,58 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> {
                 if (tts != null) tts.stop();
             });
+        }
+    }
+
+    private void vibrateNative(long[] timings) {
+        if (timings == null || timings.length == 0) return;
+        try {
+            Vibrator vibrator = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vibrator = vm.getDefaultVibrator();
+            } else {
+                vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+
+            if (timings.length == 1) {
+                long dur = Math.max(10L, Math.min(800L, timings[0]));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(dur, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vibrator.vibrate(dur);
+                }
+            } else {
+                long[] pattern = new long[timings.length + 1];
+                pattern[0] = 0L; // Start immediately
+                for (int i = 0; i < timings.length; i++) {
+                    pattern[i + 1] = Math.max(0L, Math.min(800L, timings[i]));
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                } else {
+                    vibrator.vibrate(pattern, -1);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    public class AndroidHapticBridge {
+        @JavascriptInterface
+        public void vibrate(String patternCsv) {
+            if (patternCsv == null || patternCsv.trim().isEmpty()) return;
+            String[] parts = patternCsv.split(",");
+            long[] timings = new long[parts.length];
+            for (int i = 0; i < parts.length; i++) {
+                try {
+                    timings[i] = Long.parseLong(parts[i].trim());
+                } catch (NumberFormatException e) {
+                    timings[i] = 40L;
+                }
+            }
+            runOnUiThread(() -> vibrateNative(timings));
         }
     }
 

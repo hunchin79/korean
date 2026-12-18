@@ -2008,9 +2008,33 @@
 
     .catch-pokemon-zone.fled {
       animation: none;
-      transform: translateY(-48px) scale(0.18);
+      transform: translateX(260px) scale(0.42);
       opacity: 0;
-      transition: transform 0.45s ease-in, opacity 0.45s ease-in;
+      transition: transform 0.55s ease-in, opacity 0.45s ease-in;
+    }
+
+    .catch-pokemon-zone.fled-left {
+      animation: pokeFleeLeft 0.68s cubic-bezier(0.32, 0, 0.78, 0.25) forwards;
+    }
+
+    .catch-pokemon-zone.fled-right {
+      animation: pokeFleeRight 0.68s cubic-bezier(0.32, 0, 0.78, 0.25) forwards;
+    }
+
+    @keyframes pokeFleeLeft {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      18% { transform: translate(14px, -16px) scale(1.06) rotate(9deg); opacity: 1; }
+      42% { transform: translate(-60px, -6px) scale(0.95) rotate(-13deg); opacity: 0.98; }
+      70% { transform: translate(-155px, -22px) scale(0.8) rotate(-18deg); opacity: 0.85; }
+      100% { transform: translate(-280px, -10px) scale(0.5) rotate(-24deg); opacity: 0; }
+    }
+
+    @keyframes pokeFleeRight {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+      18% { transform: translate(-14px, -16px) scale(1.06) rotate(-9deg); opacity: 1; }
+      42% { transform: translate(60px, -6px) scale(0.95) rotate(13deg); opacity: 0.98; }
+      70% { transform: translate(155px, -22px) scale(0.8) rotate(18deg); opacity: 0.85; }
+      100% { transform: translate(280px, -10px) scale(0.5) rotate(24deg); opacity: 0; }
     }
 
     .catch-target-ring {
@@ -2283,10 +2307,47 @@
       animation: ballWiggle 0.55s ease-in-out 3;
     }
 
+    .catch-ball-wrap.wobble-left {
+      transform-origin: 50% 86%;
+      animation: ballWobbleLeft 0.54s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+
+    .catch-ball-wrap.wobble-right {
+      transform-origin: 50% 86%;
+      animation: ballWobbleRight 0.54s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+
+    .catch-ball-wrap.caught-lock {
+      transform-origin: 50% 86%;
+      animation: ballCatchLock 0.42s ease-out forwards;
+    }
+
     @keyframes ballWiggle {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-22deg); }
-      75% { transform: rotate(22deg); }
+      0%, 100% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); }
+      25% { transform: translate(0px, -18px) scale(0.92) rotate(-22deg); }
+      75% { transform: translate(0px, -18px) scale(0.92) rotate(22deg); }
+    }
+
+    @keyframes ballWobbleLeft {
+      0% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+      24% { transform: translate(-11px, -21px) scale(0.94) rotate(-26deg); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95)); }
+      54% { transform: translate(6px, -18px) scale(0.92) rotate(11deg); filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.45)); }
+      78% { transform: translate(-3px, -18px) scale(0.92) rotate(-5deg); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.2)); }
+      100% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+    }
+
+    @keyframes ballWobbleRight {
+      0% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+      24% { transform: translate(11px, -21px) scale(0.94) rotate(26deg); filter: drop-shadow(0 0 12px rgba(239, 68, 68, 0.95)); }
+      54% { transform: translate(-6px, -18px) scale(0.92) rotate(-11deg); filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.45)); }
+      78% { transform: translate(3px, -18px) scale(0.92) rotate(5deg); filter: drop-shadow(0 0 2px rgba(239, 68, 68, 0.2)); }
+      100% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0)); }
+    }
+
+    @keyframes ballCatchLock {
+      0% { transform: translate(0px, -18px) scale(0.92) rotate(0deg); filter: drop-shadow(0 0 4px rgba(250, 204, 21, 0.5)); }
+      45% { transform: translate(0px, -23px) scale(1.03) rotate(0deg); filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)); }
+      100% { transform: translate(0px, -18px) scale(0.95) rotate(0deg); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.75)); }
     }
 
     .catch-stars {
@@ -6679,7 +6740,52 @@
         openTray: null,
         activeBallType: 'poke',
         heldItem: { kind: 'ball', id: 'poke' },
+        timers: [],
       };
+
+      function vibrateDevice(pattern) {
+        try {
+          const arr = Array.isArray(pattern) ? pattern : [pattern];
+          const clean = arr.map((n) => Math.max(0, Math.round(Number(n) || 0)));
+          if (window.AndroidHaptic && typeof window.AndroidHaptic.vibrate === 'function') {
+            window.AndroidHaptic.vibrate(clean.join(','));
+            return;
+          }
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(clean.length === 1 ? clean[0] : clean);
+          }
+        } catch (_) {}
+      }
+
+      function scheduleCatchTimer(fn, ms) {
+        const id = setTimeout(fn, ms);
+        catchState.timers.push(id);
+        return id;
+      }
+
+      function clearCatchTimers() {
+        while (catchState.timers.length > 0) {
+          clearTimeout(catchState.timers.pop());
+        }
+      }
+
+      function triggerSingleBallWobble(wobbleNum) {
+        if (!els.catchModal.classList.contains('open')) return;
+        els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
+        void els.catchBallWrap.offsetWidth;
+        els.catchBallWrap.classList.add(wobbleNum % 2 === 1 ? 'wobble-left' : 'wobble-right');
+
+        const freqs = [392, 440, 493.88];
+        const pulses = [45, 55, 70];
+        const labels = [
+          '🔴 흔들... (1/3)',
+          '🔴 흔들... 흔들... (2/3)',
+          '🔴 흔들... 흔들... 흔들...!! (3/3)',
+        ];
+        playChime(freqs[wobbleNum - 1] || 392, 0.09);
+        vibrateDevice(pulses[wobbleNum - 1] || 45);
+        els.catchStatusPill.textContent = labels[wobbleNum - 1] || '🔴 흔들흔들...';
+      }
 
       function getPokemonArtworkSrc(char) {
         const custom = ImageStore.get(char.name);
@@ -6905,6 +7011,7 @@
         playChime(659.25, 0.07);
         setTimeout(() => {
           playChime(880, 0.11);
+          els.catchHeartsPop.textContent = '❤️✨❤️';
           els.catchHeartsPop.classList.remove('show');
           void els.catchHeartsPop.offsetWidth;
           els.catchHeartsPop.classList.add('show');
@@ -6937,7 +7044,7 @@
         catchState.spinAccumRad = 0;
         catchState.prevTheta = null;
         catchState.trail = [];
-        els.catchBallWrap.classList.remove('wiggle', 'curve-charged', 'curve-ccw');
+        els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock', 'curve-charged', 'curve-ccw');
         els.catchBallWrap.style.transition = '';
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         els.catchBallWrap.style.opacity = '1';
@@ -7045,6 +7152,7 @@
 
       function openCatchModal(char, gainedMinutes, rewardDrops = []) {
         cancelAnimationFrame(catchState.animId);
+        clearCatchTimers();
         ensureDailyInventory();
         catchState.char = char;
         catchState.attempts = 0;
@@ -7091,8 +7199,9 @@
         }
 
         // Reset visual elements
-        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled');
+        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled', 'fled-left', 'fled-right');
         els.catchFlashBurst.classList.remove('active');
+        els.catchHeartsPop.textContent = '❤️✨❤️';
         els.catchHeartsPop.classList.remove('show');
         els.catchFlyingBerry.classList.remove('fly');
         els.catchStars.classList.remove('show');
@@ -7418,17 +7527,31 @@
 
       function onPokemonFlee() {
         if (!catchState.char) return;
+        clearCatchTimers();
         catchState.phase = 'fled';
         const name = catchState.char.name;
-        els.catchBallWrap.classList.remove('wiggle');
+        els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         els.catchBallWrap.style.transition = 'opacity 0.2s ease';
         els.catchBallWrap.style.opacity = '0';
         els.catchFlashBurst.classList.remove('active');
         void els.catchFlashBurst.offsetWidth;
         els.catchFlashBurst.classList.add('active');
-        els.catchPokemonZone.classList.remove('absorbed', 'calmed');
-        els.catchPokemonZone.classList.add('fled');
+        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled', 'fled-left', 'fled-right');
+        void els.catchPokemonZone.offsetWidth;
 
+        // Pop out at center with dust puff, then sprint off sideways (left or right)
+        els.catchHeartsPop.textContent = '💨💨';
+        els.catchHeartsPop.classList.remove('show');
+        void els.catchHeartsPop.offsetWidth;
+        els.catchHeartsPop.classList.add('show');
+
+        const fleeDirClass = Math.random() < 0.5 ? 'fled-left' : 'fled-right';
+        scheduleCatchTimer(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          els.catchPokemonZone.classList.add(fleeDirClass);
+        }, 140);
+
+        vibrateDevice([45, 55, 80]);
         playChime(392, 0.09);
         setTimeout(() => playChime(330, 0.09), 120);
         setTimeout(() => playChime(262, 0.18), 240);
@@ -7440,18 +7563,20 @@
       }
 
       function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!', ballType = 'poke') {
+        clearCatchTimers();
         catchState.phase = 'wiggling';
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
         const catchChance = computeCatchChance(ballType, catchState.activeBerry, wasCurve, grade);
         const willCatch = ballInfo.guaranteed || (Math.random() < catchChance);
         catchState.attempts += 1;
 
+        vibrateDevice(30);
         playChime(ballInfo.guaranteed ? 987.77 : (wasCurve ? 880 : 784), 0.12);
         els.catchFlashBurst.classList.remove('active');
         void els.catchFlashBurst.offsetWidth;
         els.catchFlashBurst.classList.add('active');
         els.catchPokemonZone.classList.add('absorbed');
-        els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
+        els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         if (ballInfo.guaranteed) {
           els.catchStatusPill.textContent = '🟣✨ 마스터볼 명중!! 흔들흔들... 100% 포획!';
         } else if (wasCurve) {
@@ -7470,30 +7595,38 @@
         els.catchBallWrap.style.transition = 'transform 0.35s ease-in';
         els.catchBallWrap.style.transform = `translate(${hitX}px, ${dropY}px) scale(0.72) rotate(0deg)`;
 
-        setTimeout(() => {
+        scheduleCatchTimer(() => {
+          if (!els.catchModal.classList.contains('open')) return;
           els.catchBallWrap.style.transition = '';
-          els.catchBallWrap.style.transform = 'translate(0px, -18px) scale(0.95) rotate(0deg)';
-          els.catchBallWrap.classList.add('wiggle');
+          els.catchBallWrap.style.transform = 'translate(0px, -18px) scale(0.92) rotate(0deg)';
 
           if (willCatch) {
-            playChime(392, 0.08);
-            setTimeout(() => playChime(440, 0.08), 550);
-            setTimeout(() => playChime(493.88, 0.08), 1100);
-            setTimeout(() => {
+            triggerSingleBallWobble(1);
+            scheduleCatchTimer(() => triggerSingleBallWobble(2), 820);
+            scheduleCatchTimer(() => triggerSingleBallWobble(3), 1640);
+            scheduleCatchTimer(() => {
+              if (!els.catchModal.classList.contains('open')) return;
+              els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right');
+              els.catchBallWrap.classList.add('caught-lock');
+              vibrateDevice([90, 60, 150]);
               renderCatchHitsBar();
               onCatchSuccess(wasCurve, ballType);
-            }, 1650);
+            }, 2420);
           } else {
-            // Break out after wiggles — 5% chance Pokemon flees after 1+ attempt!
-            playChime(392, 0.08);
-            setTimeout(() => playChime(330, 0.1), 550);
-            setTimeout(() => {
+            // Break out after 1 or 2 wobbles — fleeChance determines sideways flee vs retry
+            const breakoutWobbles = Math.random() < 0.5 ? 1 : 2;
+            triggerSingleBallWobble(1);
+            if (breakoutWobbles === 2) {
+              scheduleCatchTimer(() => triggerSingleBallWobble(2), 820);
+            }
+            const resolveDelay = breakoutWobbles === 2 ? 1560 : 740;
+            scheduleCatchTimer(() => {
               if (!els.catchModal.classList.contains('open')) return;
               if (!ballInfo.guaranteed && Math.random() < (catchState.fleeChance || 0.05)) {
                 onPokemonFlee();
                 return;
               }
-              els.catchBallWrap.classList.remove('wiggle');
+              els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
               els.catchFlashBurst.classList.remove('active');
               void els.catchFlashBurst.offsetWidth;
               els.catchFlashBurst.classList.add('active');
@@ -7504,10 +7637,11 @@
               catchState.heldItem = { kind: 'ball', id: nextBall };
               renderCatchHitsBar();
               renderCatchInventoryUI();
+              vibrateDevice([40, 40, 40]);
               playChime(280, 0.14);
               els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요! 열매나 더 좋은 볼을 써봐요!`;
               resetCatchBallReady();
-            }, 1050);
+            }, resolveDelay);
           }
         }, 380);
       }
@@ -7517,7 +7651,7 @@
         catchState.phase = 'caught';
         const name = catchState.char.name;
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
-        els.catchBallWrap.classList.remove('wiggle');
+        els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right');
         els.catchStars.classList.add('show');
 
         appState.caughtCounts[name] = (appState.caughtCounts[name] || 0) + 1;
@@ -7582,6 +7716,7 @@
 
       els.catchRunBtn.addEventListener('click', () => {
         cancelAnimationFrame(catchState.animId);
+        clearCatchTimers();
         toggleCatchTray(null);
         els.catchModal.classList.remove('open');
         playChime(392, 0.08);
