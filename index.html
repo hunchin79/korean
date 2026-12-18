@@ -2010,6 +2010,38 @@
       animation: none;
     }
 
+    .catch-pokemon-zone.jumping {
+      animation: pokeWildJump 0.68s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+
+    .catch-pokemon-zone.jumping .catch-target-ring,
+    .catch-pokemon-zone.jumping .catch-target-inner {
+      opacity: 0.16;
+      transition: opacity 0.14s ease;
+    }
+
+    @keyframes pokeWildJump {
+      0% { transform: translateY(4px) scale(1.06, 0.92); }
+      42% { transform: translateY(-64px) scale(0.95, 1.06); }
+      82% { transform: translateY(3px) scale(1.05, 0.94); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+
+    .catch-pokemon-zone.size-small .catch-pokemon-img { width: 122px; height: 122px; }
+    .catch-pokemon-zone.size-small .catch-target-ring { width: 112px; height: 112px; }
+    .catch-pokemon-zone.size-small .catch-target-inner { width: 104px; height: 104px; }
+    .catch-pokemon-zone.size-small .catch-pokemon-shadow { width: 84px; }
+
+    .catch-pokemon-zone.size-medium .catch-pokemon-img { width: 158px; height: 158px; }
+    .catch-pokemon-zone.size-medium .catch-target-ring { width: 148px; height: 148px; }
+    .catch-pokemon-zone.size-medium .catch-target-inner { width: 140px; height: 140px; }
+    .catch-pokemon-zone.size-medium .catch-pokemon-shadow { width: 112px; }
+
+    .catch-pokemon-zone.size-large .catch-pokemon-img { width: 192px; height: 192px; }
+    .catch-pokemon-zone.size-large .catch-target-ring { width: 174px; height: 174px; }
+    .catch-pokemon-zone.size-large .catch-target-inner { width: 166px; height: 166px; }
+    .catch-pokemon-zone.size-large .catch-pokemon-shadow { width: 138px; }
+
     .catch-pokemon-shadow {
       position: absolute;
       bottom: 16px;
@@ -2341,6 +2373,20 @@
       background: #ef4444;
       color: #ffffff;
       font-size: 0.66rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+    }
+
+    .catch-reward-new {
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      background: #ec4899;
+      color: #ffffff;
+      font-size: 0.62rem;
       font-weight: 900;
       padding: 1px 6px;
       border-radius: 999px;
@@ -6971,8 +7017,83 @@
         openTray: null,
         activeBallType: 'poke',
         heldItem: { kind: 'ball', id: 'poke' },
+        sizeHitScale: 1.0,
+        pokeLv: 1,
+        isJumping: false,
+        jumpTimer: null,
+        jumpEndTimer: null,
         timers: [],
       };
+
+      const SMALL_POKE_IDS = new Set([
+        10, 13, 16, 19, 21, 29, 32, 35, 39, 41, 43, 46, 50, 52, 60, 69, 74, 81, 90, 92, 98, 100,
+        102, 104, 116, 118, 129, 132, 133, 138, 140, 151, 152, 155, 158, 161, 163, 165, 167, 170,
+        172, 173, 174, 175, 177, 179, 183, 187, 191, 194, 200, 204, 211, 220, 223, 231, 238, 239,
+        240, 246, 252, 255, 258, 261, 263, 265, 270, 273, 276, 278, 280, 283, 285, 287, 290, 293,
+        296, 298, 299, 300, 304, 307, 309, 315, 316, 318, 322, 325, 328, 331, 333, 339, 341, 343,
+        345, 347, 349, 351, 353, 355, 360, 361, 363, 366, 371, 374, 438,
+      ]);
+
+      const LARGE_POKE_IDS = new Set([
+        3, 6, 9, 18, 31, 34, 59, 62, 68, 76, 78, 80, 95, 112, 115, 130, 131, 142, 143, 144, 145,
+        146, 149, 150, 154, 157, 160, 181, 199, 208, 217, 248, 254, 257, 260, 282, 289, 295, 297,
+        306, 319, 320, 321, 323, 330, 350, 365, 373, 376, 464, 466, 467, 468, 469, 472, 473, 475,
+        476, 477, 658, 901,
+      ]);
+
+      function getPokemonSizeInfo(char) {
+        const pid = char && char.pokeId ? Number(char.pokeId) : null;
+        if (pid && SMALL_POKE_IDS.has(pid)) {
+          return { tier: 'small', hitScale: 0.84 };
+        }
+        if ((pid && LARGE_POKE_IDS.has(pid)) || getPokemonEvoStage(char) >= 2) {
+          return { tier: 'large', hitScale: 1.14 };
+        }
+        return { tier: 'medium', hitScale: 1.0 };
+      }
+
+      function stopWildJumpLoop() {
+        clearTimeout(catchState.jumpTimer);
+        clearTimeout(catchState.jumpEndTimer);
+        catchState.jumpTimer = null;
+        catchState.jumpEndTimer = null;
+        catchState.isJumping = false;
+        els.catchPokemonZone.classList.remove('jumping');
+      }
+
+      function scheduleNextWildJump() {
+        clearTimeout(catchState.jumpTimer);
+        clearTimeout(catchState.jumpEndTimer);
+        catchState.jumpTimer = null;
+        catchState.jumpEndTimer = null;
+        if (!els.catchModal.classList.contains('open') || catchState.calmed) return;
+        if (catchState.phase !== 'ready' && catchState.phase !== 'flying') return;
+
+        const lv = catchState.pokeLv || 1;
+        const delayMs = lv <= 5
+          ? 4400 + Math.random() * 2400
+          : lv <= 20
+            ? 3400 + Math.random() * 2200
+            : 2600 + Math.random() * 2000;
+
+        catchState.jumpTimer = setTimeout(() => {
+          if (!els.catchModal.classList.contains('open') || catchState.calmed) return;
+          if (catchState.phase !== 'ready' && catchState.phase !== 'flying') return;
+
+          catchState.isJumping = true;
+          els.catchPokemonZone.classList.remove('jumping');
+          void els.catchPokemonZone.offsetWidth;
+          els.catchPokemonZone.classList.add('jumping');
+          playChime(500, 0.06);
+          setTimeout(() => playChime(660, 0.07), 60);
+
+          catchState.jumpEndTimer = setTimeout(() => {
+            catchState.isJumping = false;
+            els.catchPokemonZone.classList.remove('jumping');
+            scheduleNextWildJump();
+          }, 560);
+        }, delayMs);
+      }
 
       function vibrateDevice(pattern) {
         try {
@@ -6995,6 +7116,7 @@
       }
 
       function clearCatchTimers() {
+        stopWildJumpLoop();
         while (catchState.timers.length > 0) {
           clearTimeout(catchState.timers.pop());
         }
@@ -7221,6 +7343,7 @@
           els.catchStatusPill.textContent = '🍓 라즈열매 냠냠! 포획 원이 초록빛으로 쉬워졌어요!';
         } else if (berryId === 'nanab') {
           catchState.calmed = true;
+          stopWildJumpLoop();
           els.catchPokemonZone.classList.add('calmed');
           els.catchStatusPill.textContent = '🍌 나나열매 냠냠! 포켓몬이 얌전히 기다려줘요!';
         } else if (berryId === 'pinap') {
@@ -7228,6 +7351,7 @@
           els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 사탕 2배 & 선물 보너스!';
         } else if (berryId === 'golden') {
           catchState.calmed = true;
+          stopWildJumpLoop();
           els.catchPokemonZone.classList.add('calmed');
           els.catchStatusPill.textContent = '✨ 황금라즈 냠냠! 포획 확률이 엄청 높아졌어요!';
         }
@@ -7278,6 +7402,7 @@
         els.catchBallWrap.style.zIndex = '6';
         clearCatchFxCanvas();
         requestAnimationFrame(updateCatchGuideLine);
+        scheduleNextWildJump();
       }
 
       const WORLD_CAM_Y = 1.35;
@@ -7392,6 +7517,10 @@
         // Hidden Pokemon Level 1~50 determines CP, catch difficulty & flee tendency (never displayed numerically)
         const pokeLv = getPokemonHiddenLevel(char);
         const levelDiff = pokeLv - (appState.trainerLevel || 1);
+        const sizeInfo = getPokemonSizeInfo(char);
+        catchState.pokeLv = pokeLv;
+        catchState.sizeHitScale = sizeInfo.hitScale;
+        catchState.isJumping = false;
         catchState.cp = 80 + pokeLv * 28 + Math.floor(Math.random() * 90);
         if (levelDiff < 0) {
           catchState.baseCatchRate = 0.78;
@@ -7430,7 +7559,8 @@
         }
 
         // Reset visual elements
-        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled', 'fled-left', 'fled-right');
+        els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled', 'fled-left', 'fled-right', 'jumping', 'size-small', 'size-medium', 'size-large');
+        els.catchPokemonZone.classList.add(`size-${sizeInfo.tier}`);
         els.catchFlashBurst.classList.remove('active');
         els.catchHeartsPop.textContent = '❤️✨❤️';
         els.catchHeartsPop.classList.remove('show');
@@ -7623,13 +7753,22 @@
                 return;
               }
             } else {
-              const effectiveHitR = WORLD_R_HIT * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
-              const nearBall = ballType === 'master' || (bounces === 0 && (dist <= effectiveHitR || (Math.abs(ix - livePokeX) <= 1.55 && iy >= m.yPoke - 1.15 && iy <= m.yPoke + 1.45)));
+              const sizeScale = catchState.sizeHitScale || 1.0;
+              const effectiveHitR = WORLD_R_HIT * sizeScale * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
+              const nearBall = ballType === 'master' || (bounces === 0 && (
+                dist <= effectiveHitR ||
+                (Math.abs(ix - livePokeX) <= 1.55 * sizeScale && iy >= m.yPoke - 1.15 * sizeScale && iy <= m.yPoke + 1.45 * sizeScale)
+              ));
               if (nearBall) {
+                if (ballType !== 'master' && catchState.isJumping) {
+                  clearCatchFxCanvas();
+                  onPokeballJumpDodge();
+                  return;
+                }
                 let grade = '나이스!';
                 if (ballType === 'master') grade = '마스터 캐치!!';
-                else if (dist <= 0.35) grade = '엑설런트!!';
-                else if (dist <= 0.72) grade = '그레이트!';
+                else if (dist <= 0.35 * sizeScale) grade = '엑설런트!!';
+                else if (dist <= 0.72 * sizeScale) grade = '그레이트!';
 
                 clearCatchFxCanvas();
                 const hitProj = project3D(ballType === 'master' ? livePokeX : ix, ballType === 'master' ? m.yPoke : iy, WORLD_Z_POKE, m);
@@ -7758,9 +7897,28 @@
         }, 560);
       }
 
+      function onPokeballJumpDodge() {
+        const bounceDir = Math.random() < 0.5 ? -1 : 1;
+        els.catchBallWrap.style.transition = 'transform 0.34s ease-out, opacity 0.34s ease-out';
+        els.catchBallWrap.style.transform = `translate(${bounceDir * 110}px, -110px) scale(0.55) rotate(${bounceDir * 45}deg)`;
+        els.catchBallWrap.style.opacity = '0';
+        vibrateDevice(30);
+        playChime(420, 0.08);
+        setTimeout(() => playChime(290, 0.11), 90);
+        els.catchStatusPill.classList.remove('wobble-quiet');
+        els.catchStatusPill.textContent = '🦘 폴짝! 점프해서 피했어요! 내려오면 던져봐요!';
+        scheduleCatchTimer(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          ensureUsableBallSelected();
+          renderCatchInventoryUI();
+          resetCatchBallReady();
+        }, 520);
+      }
+
       function onPokemonFlee() {
         if (!catchState.char) return;
         clearCatchTimers();
+        stopWildJumpLoop();
         catchState.phase = 'fled';
         const name = catchState.char.name;
         els.catchBallWrap.classList.remove('wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
@@ -7799,6 +7957,7 @@
 
       function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!', ballType = 'poke') {
         clearCatchTimers();
+        stopWildJumpLoop();
         catchState.phase = 'wiggling';
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
         const catchChance = computeCatchChance(ballType, catchState.activeBerry, wasCurve, grade);
@@ -7884,6 +8043,7 @@
 
       function onCatchSuccess(wasCurve = false, ballType = 'poke') {
         if (!catchState.char) return;
+        stopWildJumpLoop();
         catchState.phase = 'caught';
         const name = catchState.char.name;
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
@@ -7931,10 +8091,10 @@
         const rewardItems = [
           {
             extraClass: caughtTotal === 1 ? 'is-new' : '',
-            badgeHtml: '',
+            badgeHtml: caughtTotal === 1 ? '<span class="catch-reward-new">NEW</span>' : '',
             iconHtml: pokePortraitHtml,
-            qtyText: caughtTotal === 1 ? 'NEW!' : `×${caughtTotal}`,
-            popText: caughtTotal === 1 ? '✨ NEW!' : '✨ 잡았다!',
+            qtyText: '+1',
+            popText: caughtTotal === 1 ? '✨ NEW!' : '✨ +1',
           },
           {
             extraClass: '',
