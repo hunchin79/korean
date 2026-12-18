@@ -9142,7 +9142,7 @@
           const ballR = Math.max(10, 48 * proj.scale);
           const calmBonus = catchState.calmed ? 1.16 : 1.0;
           const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
-          const hitRx = (Math.max(58, artW * 0.56) + ballR * 0.85) * ballHitScale * calmBonus;
+          const hitRx = (Math.max(62, artW * 0.62) + ballR * 0.85) * ballHitScale * calmBonus;
           const hitRy = (Math.max(44, artH * 0.46) + ballR * 0.60) * ballHitScale * calmBonus;
           const midSx = (proj.sx + prevProj.sx) * 0.5;
           const midSy = (proj.sy + prevProj.sy) * 0.5;
@@ -9153,16 +9153,20 @@
           const hitSx = useMid ? midSx : proj.sx;
           const hitSy = useMid ? midSy : proj.sy;
           const artBottomRel = artRect.bottom - arenaRect.top;
+          const mountainCutoffY = m.h * 0.34; // distant SVG treeline/mountain line
           const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 3.2 && hitSy <= artBottomRel - 2);
+          const hitDirect = allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 3.55 && z <= 6.55 && visualNormDist <= 1.0;
+          const hitMeadowBehind = !isThrowingBerry && bounces === 0 && vy < 0 && z >= WORLD_Z_POKE && z <= 6.25 &&
+            Math.abs(hitSx - artCx) <= hitRx * 1.15 && hitSy > mountainCutoffY && hitSy <= artBottomRel + 20;
 
-          // 1) Visual hit: whenever the flying ball/berry actually touches the Pokemon (ignoring perspective near-front)
+          // 1) Visual hit: direct contact OR descending into green meadow right behind Pokemon (not over mountains)
           if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
             clearCatchFxCanvas();
             onPokeballHit(artCx - m.dockCx, artCy - m.dockCy, wasCurve, '마스터 캐치!!', ballType);
             return;
           }
 
-          if (allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 3.55 && z <= 6.55 && visualNormDist <= 1.0) {
+          if (hitDirect || hitMeadowBehind) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
@@ -9170,11 +9174,13 @@
             }
             const centerPxDist = Math.hypot(hitSx - artCx, hitSy - artCy);
             let grade = '나이스!';
-            if (centerPxDist <= artW * 0.24) grade = '엑설런트!!';
-            else if (centerPxDist <= artW * 0.44) grade = '그레이트!';
+            if (hitDirect && centerPxDist <= artW * 0.24) grade = '엑설런트!!';
+            else if (hitDirect && centerPxDist <= artW * 0.44) grade = '그레이트!';
 
             clearCatchFxCanvas();
-            onPokeballHit(hitSx - m.dockCx, hitSy - m.dockCy, wasCurve, grade, ballType, proj.scale);
+            const impactX = hitDirect ? hitSx : Math.max(artCx - hitRx * 0.75, Math.min(artCx + hitRx * 0.75, hitSx));
+            const impactY = hitDirect ? hitSy : Math.max(artCy - artH * 0.35, Math.min(artCy + artH * 0.25, hitSy));
+            onPokeballHit(impactX - m.dockCx, impactY - m.dockCy, wasCurve, grade, ballType, proj.scale);
             return;
           }
           prevProj = proj;
@@ -9732,18 +9738,18 @@
           const h = Math.max(260, arenaRect.height);
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
           let powerRatio;
-          if (vyScreen < 0.50) {
-            // Very weak/slow push drops short in foreground grass well below Pokemon
-            const t = Math.max(0, (vyScreen - 0.15) / (0.50 - 0.15));
-            powerRatio = 0.34 + t * 0.18;
-          } else if (vyScreen < 1.85) {
-            // Normal kid flick smoothly scales to reach the Pokemon with a crisp rising-then-falling arc
-            const t = (vyScreen - 0.50) / (1.85 - 0.50);
-            powerRatio = 0.78 + t * 0.28;
+          if (vyScreen < 0.82) {
+            // Soft/weak flick drops short in foreground grass well below Pokemon
+            const t = Math.max(0, (vyScreen - 0.15) / (0.82 - 0.15));
+            powerRatio = 0.34 + t * 0.28;
+          } else if (vyScreen < 3.40) {
+            // Normal-to-hard 6yo throws smoothly arc into the Pokemon or green meadow behind it
+            const t = (vyScreen - 0.82) / (3.40 - 0.82);
+            powerRatio = 0.82 + t * 0.30;
           } else {
-            // Extreme fast fling arcs higher to reach jumping Pokemon or overshoot resting heads
-            const t = Math.min(1.0, (vyScreen - 1.85) / 1.55);
-            powerRatio = 1.06 + t * 0.26;
+            // Ultra-extreme full-power fling sails past the meadow into the distant mountains
+            const t = Math.min(1.0, (vyScreen - 3.40) / 1.60);
+            powerRatio = 1.12 + t * 0.28;
           }
 
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
