@@ -9110,8 +9110,8 @@
           const ballR = Math.max(10, 48 * proj.scale);
           const calmBonus = catchState.calmed ? 1.16 : 1.0;
           const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
-          const hitRx = (artW * 0.46 + ballR * 0.78) * ballHitScale * calmBonus;
-          const hitRy = (artH * 0.46 + ballR * 0.78) * ballHitScale * calmBonus;
+          const hitRx = (artW * 0.35 + ballR * 0.45) * ballHitScale * calmBonus;
+          const hitRy = (artH * 0.35 + ballR * 0.45) * ballHitScale * calmBonus;
           const midSx = (proj.sx + prevProj.sx) * 0.5;
           const midSy = (proj.sy + prevProj.sy) * 0.5;
           const ndNow = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
@@ -9130,7 +9130,7 @@
             return;
           }
 
-          if (allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 4.50 && z <= 6.55 && visualNormDist <= 1.0) {
+          if (allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 4.65 && z <= 6.60 && visualNormDist <= 1.0) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
@@ -9138,11 +9138,11 @@
             }
             const centerPxDist = Math.hypot(hitSx - artCx, hitSy - artCy);
             let grade = '나이스!';
-            if (centerPxDist <= artW * 0.28) grade = '엑설런트!!';
-            else if (centerPxDist <= artW * 0.52) grade = '그레이트!';
+            if (centerPxDist <= artW * 0.24) grade = '엑설런트!!';
+            else if (centerPxDist <= artW * 0.44) grade = '그레이트!';
 
             clearCatchFxCanvas();
-            onPokeballHit(hitSx - m.dockCx, hitSy - m.dockCy, wasCurve, grade, ballType);
+            onPokeballHit(hitSx - m.dockCx, hitSy - m.dockCy, wasCurve, grade, ballType, proj.scale);
             return;
           }
           prevProj = proj;
@@ -9314,7 +9314,7 @@
         els.catchNextBtn.classList.add('visible');
       }
 
-      function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!', ballType = 'poke') {
+      function onPokeballHit(hitX, hitY, wasCurve = false, grade = '나이스!', ballType = 'poke', hitScale = 0.28) {
         clearCatchTimers();
         stopWildJumpLoop();
         catchState.phase = 'wiggling';
@@ -9323,12 +9323,8 @@
         const willCatch = ballInfo.guaranteed || (Math.random() < catchChance);
         catchState.attempts += 1;
 
-        vibrateDevice(30);
-        playChime(ballInfo.guaranteed ? 987.77 : (wasCurve ? 880 : 784), 0.12);
-        els.catchFlashBurst.classList.remove('active');
-        void els.catchFlashBurst.offsetWidth;
-        els.catchFlashBurst.classList.add('active');
-        els.catchPokemonZone.classList.add('absorbed');
+        vibrateDevice(35);
+        playChime(ballInfo.guaranteed ? 987.77 : (wasCurve ? 880 : 784), 0.11);
         els.catchBallWrap.classList.remove('flying', 'curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         els.catchStatusPill.classList.remove('wobble-quiet');
         if (ballInfo.guaranteed) {
@@ -9343,12 +9339,39 @@
             : `${grade}`;
         }
 
-        // Drop Pokeball onto the grass
-        const dropY = hitY + 46;
-        els.catchBallWrap.style.zIndex = '6';
-        els.catchBallWrap.style.transition = 'transform 0.35s ease-in';
-        els.catchBallWrap.style.transform = `translate(${hitX}px, ${dropY}px) scale(0.72) rotate(0deg)`;
+        // Phase 1: Bonk! Ball visibly bounces up & slightly sideways off the Pokemon's head/arm
+        const bounceDir = hitX >= 0 ? 1 : -1;
+        const reboundX = hitX + bounceDir * 24;
+        const reboundY = hitY - 54;
+        const reboundRot = bounceDir * 150;
+        const startScale = Math.max(0.22, Math.min(0.42, hitScale || 0.28));
 
+        els.catchBallWrap.style.zIndex = '7';
+        els.catchBallWrap.style.transition = 'none';
+        els.catchBallWrap.style.transform = `translate(${hitX}px, ${hitY}px) scale(${startScale}) rotate(0deg)`;
+        void els.catchBallWrap.offsetWidth;
+        els.catchBallWrap.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+        els.catchBallWrap.style.transform = `translate(${reboundX}px, ${reboundY}px) scale(0.38) rotate(${reboundRot}deg)`;
+
+        // Shortly after impact bounce starts, flash & pull Pokemon into the bouncing ball
+        scheduleCatchTimer(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          els.catchFlashBurst.classList.remove('active');
+          void els.catchFlashBurst.offsetWidth;
+          els.catchFlashBurst.classList.add('active');
+          els.catchPokemonZone.classList.add('absorbed');
+          playChime(987.77, 0.08);
+        }, 95);
+
+        // Phase 2: Drop from rebound peak down onto the grass
+        scheduleCatchTimer(() => {
+          if (!els.catchModal.classList.contains('open')) return;
+          els.catchBallWrap.style.zIndex = '6';
+          els.catchBallWrap.style.transition = 'transform 0.26s cubic-bezier(0.45, 0, 0.9, 0.55)';
+          els.catchBallWrap.style.transform = 'translate(0px, -18px) scale(0.92) rotate(0deg)';
+        }, 230);
+
+        // Phase 3: Landed on grass -> Wobble 1..3 & resolve
         scheduleCatchTimer(() => {
           if (!els.catchModal.classList.contains('open')) return;
           els.catchBallWrap.style.transition = '';
@@ -9396,7 +9419,7 @@
               resetCatchBallReady();
             }, resolveDelay);
           }
-        }, 380);
+        }, 510);
       }
 
       function onCatchSuccess(wasCurve = false, ballType = 'poke') {
