@@ -3132,6 +3132,20 @@
         { name: '에레브', series: '포켓몬', stage: 1, pokeId: 125 },
         { name: '투구푸스', series: '포켓몬', stage: 1, pokeId: 141 },
 
+        // 1단계 - 포켓몬 2세대 추가 (받침 없음)
+        { name: '베이리프', series: '포켓몬', stage: 1, pokeId: 153 },
+        { name: '다꼬리', series: '포켓몬', stage: 1, pokeId: 162 },
+        { name: '부우부', series: '포켓몬', stage: 1, pokeId: 163 },
+        { name: '레디바', series: '포켓몬', stage: 1, pokeId: 165 },
+        { name: '아리아도스', series: '포켓몬', stage: 1, pokeId: 168 },
+        { name: '초라기', series: '포켓몬', stage: 1, pokeId: 170 },
+        { name: '네이티', series: '포켓몬', stage: 1, pokeId: 177 },
+        { name: '네이티오', series: '포켓몬', stage: 1, pokeId: 178 },
+        { name: '메리프', series: '포켓몬', stage: 1, pokeId: 179 },
+        { name: '두코', series: '포켓몬', stage: 1, pokeId: 188 },
+        { name: '해너츠', series: '포켓몬', stage: 1, pokeId: 191 },
+        { name: '해루미', series: '포켓몬', stage: 1, pokeId: 192 },
+
         // 2단계 - 포켓몬 (받침 포함)
         { name: '파이리', series: '포켓몬', stage: 2, pokeId: 4 },
         { name: '리자드', series: '포켓몬', stage: 2, pokeId: 5 },
@@ -3233,9 +3247,30 @@
         { name: '썬더', series: '포켓몬', stage: 2, pokeId: 145 },
         { name: '폴리곤', series: '포켓몬', stage: 2, pokeId: 137 },
         { name: '켄타로스', series: '포켓몬', stage: 2, pokeId: 128 },
+
+        // 2단계 - 포켓몬 2세대 추가 (받침 포함)
+        { name: '메가니움', series: '포켓몬', stage: 2, pokeId: 154 },
+        { name: '브케인', series: '포켓몬', stage: 2, pokeId: 155 },
+        { name: '마그케인', series: '포켓몬', stage: 2, pokeId: 156 },
+        { name: '블레이범', series: '포켓몬', stage: 2, pokeId: 157 },
+        { name: '엘리게이', series: '포켓몬', stage: 2, pokeId: 159 },
+        { name: '장크로다일', series: '포켓몬', stage: 2, pokeId: 160 },
+        { name: '꼬리선', series: '포켓몬', stage: 2, pokeId: 161 },
+        { name: '야부엉', series: '포켓몬', stage: 2, pokeId: 164 },
+        { name: '레디안', series: '포켓몬', stage: 2, pokeId: 166 },
+        { name: '페이검', series: '포켓몬', stage: 2, pokeId: 167 },
+        { name: '크로뱃', series: '포켓몬', stage: 2, pokeId: 169 },
+        { name: '랜턴', series: '포켓몬', stage: 2, pokeId: 171 },
+        { name: '토게틱', series: '포켓몬', stage: 2, pokeId: 176 },
+        { name: '보송송', series: '포켓몬', stage: 2, pokeId: 180 },
+        { name: '전룡', series: '포켓몬', stage: 2, pokeId: 181 },
+        { name: '마릴', series: '포켓몬', stage: 2, pokeId: 183 },
+        { name: '마릴리', series: '포켓몬', stage: 2, pokeId: 184 },
+        { name: '통통코', series: '포켓몬', stage: 2, pokeId: 187 },
+        { name: '솜솜코', series: '포켓몬', stage: 2, pokeId: 189 },
       ];
 
-      const APP_DECK_VERSION = 5;
+      const APP_DECK_VERSION = 6;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
@@ -3953,22 +3988,24 @@
       // 5. Hidden Pokemon Level (1~50) by Evolution Stage & Level-Matched Daily Queue
       // =========================================================
       const EVO_STAGE_BY_POKE_ID = {
-        // Tier 0: Basic / Unevolved (61 pokeIds + 지우 null -> 62 total)
+        // Tier 0: Basic / Unevolved (72 pokeIds + 지우 null -> 73 total)
         1:0, 4:0, 7:0, 10:0, 13:0, 16:0, 19:0, 21:0, 23:0, 25:0, 27:0, 29:0, 32:0, 35:0, 37:0, 39:0,
         41:0, 43:0, 46:0, 48:0, 50:0, 52:0, 54:0, 56:0, 58:0, 60:0, 63:0, 66:0, 69:0, 72:0, 74:0, 77:0,
         79:0, 81:0, 83:0, 84:0, 86:0, 88:0, 90:0, 92:0, 96:0, 98:0, 100:0, 102:0, 104:0, 108:0, 109:0,
-        111:0, 114:0, 116:0, 118:0, 120:0, 129:0, 132:0, 133:0, 138:0, 140:0, 147:0, 152:0, 158:0, 175:0,
+        111:0, 114:0, 116:0, 118:0, 120:0, 129:0, 132:0, 133:0, 138:0, 140:0, 147:0, 152:0, 155:0, 158:0,
+        161:0, 163:0, 165:0, 167:0, 170:0, 175:0, 177:0, 179:0, 183:0, 187:0, 191:0,
 
-        // Tier 1: 1st Evolution & Notable Single-Stage (70 pokeIds)
+        // Tier 1: 1st Evolution & Notable Single-Stage (84 pokeIds)
         2:1, 5:1, 8:1, 11:1, 14:1, 17:1, 20:1, 22:1, 24:1, 26:1, 28:1, 30:1, 33:1, 36:1, 38:1, 40:1,
         42:1, 44:1, 47:1, 49:1, 51:1, 53:1, 55:1, 57:1, 59:1, 61:1, 64:1, 67:1, 70:1, 73:1, 75:1, 78:1,
         80:1, 82:1, 85:1, 87:1, 89:1, 91:1, 93:1, 95:1, 97:1, 99:1, 101:1, 103:1, 105:1, 106:1, 107:1,
         110:1, 112:1, 113:1, 115:1, 117:1, 119:1, 121:1, 122:1, 123:1, 124:1, 125:1, 126:1, 127:1, 128:1,
-        134:1, 135:1, 136:1, 137:1, 139:1, 141:1, 148:1, 197:1, 448:1,
+        134:1, 135:1, 136:1, 137:1, 139:1, 141:1, 148:1, 153:1, 156:1, 159:1, 162:1, 164:1, 166:1, 168:1,
+        171:1, 176:1, 178:1, 180:1, 184:1, 188:1, 192:1, 197:1, 448:1,
 
-        // Tier 2: 2nd / Final Evolution & Powerhouses (21 pokeIds)
+        // Tier 2: 2nd / Final Evolution & Powerhouses (27 pokeIds)
         3:2, 6:2, 9:2, 12:2, 15:2, 18:2, 31:2, 34:2, 45:2, 62:2, 65:2, 68:2, 71:2, 76:2, 94:2,
-        130:2, 131:2, 142:2, 143:2, 149:2, 658:2,
+        130:2, 131:2, 142:2, 143:2, 149:2, 154:2, 157:2, 160:2, 169:2, 181:2, 189:2, 658:2,
 
         // Tier 3: Legendary & Mythical (5 pokeIds)
         144:3, 145:3, 146:3, 150:3, 151:3,
