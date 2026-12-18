@@ -2450,7 +2450,7 @@
             <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#1e293b" stroke-width="6"/>
             <circle cx="50" cy="50" r="6" fill="#e2e8f0"/>
           </svg>
-          <span>게임 시간 <span id="energyText" class="energy-time">0분 / 30분</span></span>
+          <span>트레이너 <span id="energyText" class="energy-time">Lv.1 (0/100)</span></span>
         </div>
         <span id="queueCountPill" class="energy-queue-info">남은 0개</span>
       </div>
@@ -2459,16 +2459,16 @@
       </div>
     </section>
 
-    <!-- 30 Min Goal Banner -->
+    <!-- Max Trainer Level Banner -->
     <div id="goalBanner" class="goal-banner" role="status">
-      🏆 포켓몬고 30분 획득! 신나게 즐겨요! 🎉
+      🏆 마스터 트레이너 Lv.50 달성! 🎉
     </div>
 
     <!-- Wrong Letter Finger Writing Bar -->
     <div id="writingReviewBar" class="writing-review-bar" role="button" tabindex="0">
       <div style="display:flex;flex-direction:column;gap:2px;">
         <span style="font-size:0.92rem;font-weight:700;color:#9a3412;">✏️ 틀린 글자 손가락 쓰기 (<span id="wrongCountBadge">0</span>개)</span>
-        <span style="font-size:0.74rem;color:#c2410c;">순서대로 10번 따라 쓰면 +1분 에너지!</span>
+        <span style="font-size:0.74rem;color:#c2410c;">순서대로 10번 따라 쓰면 마스터!</span>
       </div>
       <span class="writing-review-cta">쓰기 복습 →</span>
     </div>
@@ -2641,7 +2641,7 @@
       </p>
       <div id="doneTomorrowPill" class="done-tomorrow-pill">📅 내일 새 문제가 자동으로 열려요!</div>
       <button id="donePokedexBtn" class="big-action-btn" style="background: linear-gradient(180deg, #facc15 0%, #eab308 100%); color: #422006; box-shadow: 0 5px 0 #a16207;" type="button">📖 내가 잡은 포켓몬 도감 보기</button>
-      <button id="doneWriteReviewBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 5px 0 #c2410c;" type="button">✏️ 틀린 글자 10번 쓰기 (+1분)</button>
+      <button id="doneWriteReviewBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 5px 0 #c2410c;" type="button">✏️ 틀린 글자 따라 쓰기</button>
       <div class="done-parent-divider">
         <button id="parentUnlockMoreBtn" type="button" class="parent-unlock-btn">🔒 부모님 제한 풀기 (더 풀기 / 자유 탐험)</button>
         <div id="doneParentUnlockedBox" class="done-parent-unlocked-box hidden">
@@ -2745,17 +2745,17 @@
           </div>
         </div>
 
-        <!-- Energy Management -->
+        <!-- Trainer Level Management -->
         <div class="section-box">
           <h3 class="section-title">
-            <span>2. 포켓몬고 에너지 관리</span>
-            <span id="parentEnergyReadout" style="color: #ef4444;">0분 / 30분</span>
+            <span>2. 트레이너 레벨 관리 (Lv. 1 ~ 50)</span>
+            <span id="parentEnergyReadout" style="color: #ef4444;">Lv.1 (0/100)</span>
           </h3>
           <div class="btn-row">
-            <button type="button" class="small-btn" data-energy-delta="-5">-5분 차감</button>
-            <button type="button" class="small-btn" data-energy-delta="-10">-10분 차감</button>
-            <button type="button" class="small-btn" data-energy-delta="-30">-30분 사용</button>
-            <button type="button" class="small-btn red" id="resetEnergyBtn">0분 리셋</button>
+            <button type="button" class="small-btn" data-level-delta="-1">-1 레벨</button>
+            <button type="button" class="small-btn blue" data-level-delta="1">+1 레벨</button>
+            <button type="button" class="small-btn green" data-xp-delta="10">+10 경험치</button>
+            <button type="button" class="small-btn red" id="resetEnergyBtn">Lv.1 리셋</button>
           </div>
         </div>
 
@@ -2895,7 +2895,7 @@
               <path d="M9.8 8.9L7 20h2.2l1.8-6.4L13.5 16v4h2.2v-5.6l-2.4-2.4.7-2.8c1.4 1.6 3.5 2.6 5.8 2.6V9.6c-1.8 0-3.4-.9-4.3-2.3l-1-1.5c-.4-.6-1.1-.9-1.8-.9-.3 0-.6.1-.9.2L6.5 7.4V12h2.1V8.9z"/>
             </svg>
           </button>
-          <span id="catchRewardBadge" class="badge badge-stage" style="box-shadow:0 2px 8px rgba(0,0,0,0.2);">+1분</span>
+          <span id="catchRewardBadge" class="badge badge-stage" style="box-shadow:0 2px 8px rgba(0,0,0,0.2);">⚡ 야생</span>
         </div>
         <div class="catch-hud-right">
           <button id="catchGuideBtn" type="button" class="guide-toggle-btn active">〰️ 회전선 ON</button>
@@ -3005,13 +3005,13 @@
     </div>
   </div>
 
-  <!-- 30 Min Celebration Modal -->
+  <!-- Level-Up Celebration Modal -->
   <div id="celebrationModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="celebration-box">
       <div style="font-size: 3.6rem;">🎉⚡🏆</div>
-      <h2 style="margin: 8px 0 6px; font-size: 1.75rem; color: #b91c1c;">포켓몬고 30분 획득!</h2>
-      <p style="margin: 0 0 18px; font-size: 1.02rem; color: #334155; line-height: 1.5;">
-        우와! 정말 대단해요!<br />열심히 한글을 읽어서 에너지를 가득 채웠어요!
+      <h2 id="celebrationTitle" style="margin: 8px 0 6px; font-size: 1.75rem; color: #b91c1c;">레벨 업! Lv. 2 달성!</h2>
+      <p id="celebrationDesc" style="margin: 0 0 18px; font-size: 1.02rem; color: #334155; line-height: 1.5;">
+        우와! 정말 대단해요!<br />이제 더 멋진 포켓몬들을 만날 수 있어요!
       </p>
       <button id="closeCelebrationBtn" class="big-action-btn" type="button">계속 놀기 / 확인</button>
     </div>
@@ -3235,13 +3235,17 @@
         { name: '켄타로스', series: '포켓몬', stage: 2, pokeId: 128 },
       ];
 
-      const APP_DECK_VERSION = 3;
+      const APP_DECK_VERSION = 4;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
       const IDB_NAME = 'poke_mecard_images_db';
       const IDB_STORE = 'images';
-      const GOAL_MINUTES = 30;
+      const MAX_TRAINER_LEVEL = 50;
+
+      function getXpNeededForLevel(lv) {
+        return 100 + Math.min(100, Math.max(0, lv - 1) * 5);
+      }
 
       // =========================================================
       // 2. Date & Hangul Utilities
@@ -3603,6 +3607,8 @@
       };
 
       const DEFAULT_STATE = {
+        trainerLevel: 1,
+        trainerXp: 0,
         energyMinutes: 0,
         celebrated30: false,
         settings: {
@@ -3629,7 +3635,7 @@
 
       let appState = loadState();
       let currentQuestion = null; // { char, blankIdx, choices, solved, pokeFailed }
-      let pending30Celebration = false;
+      let pendingLevelUp = null;
       let freePracticeMode = false;
       let pendingUploadTargetName = null;
       let pasteTargetName = null; // when uploading/pasting inside parent modal
@@ -3653,7 +3659,28 @@
           const parsedBalls = hasInv && parsed.inventory.balls && typeof parsed.inventory.balls === 'object' ? parsed.inventory.balls : null;
           const parsedBerries = hasInv && parsed.inventory.berries && typeof parsed.inventory.berries === 'object' ? parsed.inventory.berries : null;
           const selectedBall = ['poke', 'great', 'ultra', 'master'].includes(parsed.selectedBall) ? parsed.selectedBall : 'poke';
+          const caughtCounts = parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? parsed.caughtCounts : {};
+
+          // Migrate existing catches seamlessly to RPG Trainer Level 1~50 (100 catches for Lv.1 -> Lv.2)
+          let trainerLevel = 1;
+          let trainerXp = 0;
+          if (parsed.trainerLevel !== undefined) {
+            trainerLevel = Math.max(1, Math.min(MAX_TRAINER_LEVEL, Math.floor(Number(parsed.trainerLevel) || 1)));
+            trainerXp = Math.max(0, Math.floor(Number(parsed.trainerXp) || 0));
+          } else {
+            let totalCaught = 0;
+            for (const v of Object.values(caughtCounts)) totalCaught += Math.max(0, Number(v) || 0);
+            trainerXp = totalCaught;
+            while (trainerLevel < MAX_TRAINER_LEVEL && trainerXp >= getXpNeededForLevel(trainerLevel)) {
+              trainerXp -= getXpNeededForLevel(trainerLevel);
+              trainerLevel += 1;
+            }
+            if (trainerLevel >= MAX_TRAINER_LEVEL) trainerXp = 0;
+          }
+
           return {
+            trainerLevel,
+            trainerXp,
             energyMinutes: Number(parsed.energyMinutes) || 0,
             celebrated30: Boolean(parsed.celebrated30),
             settings: {
@@ -3667,7 +3694,7 @@
             cards: parsed.cards && typeof parsed.cards === 'object' ? parsed.cards : {},
             customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
             wrongLetters: [],
-            caughtCounts: parsed.caughtCounts && typeof parsed.caughtCounts === 'object' ? parsed.caughtCounts : {},
+            caughtCounts,
             candies: parsed.candies && typeof parsed.candies === 'object' ? parsed.candies : {},
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
@@ -3905,64 +3932,99 @@
       }
 
       // =========================================================
-      // 5. Daily Mix Queue (New Pokemon + 2~5 Caught Repeats)
+      // 5. Hidden Pokemon Level (1~50) & Level-Matched Daily Queue
       // =========================================================
-      function getRemainingQueue() {
-        const chars = getFilteredCharacters();
-        const caughtPool = [];
-        const newCards = [];
-
-        for (const ch of chars) {
-          const st = getCardState(ch.name);
-          const isCaught = (appState.caughtCounts[ch.name] || 0) > 0 || (st.correct || 0) > 0;
-          if (isCaught) {
-            caughtPool.push({ char: ch, card: st });
+      function getPokemonHiddenLevelMap() {
+        const sorted = [...getAllCharacters()].sort(compareWordDifficulty);
+        const map = new Map();
+        const total = sorted.length;
+        sorted.forEach((ch, idx) => {
+          if (idx < 6) {
+            map.set(ch.name, 1);
           } else {
-            newCards.push({ char: ch, card: st });
+            const frac = (idx - 6) / Math.max(1, total - 6);
+            const lv = Math.min(MAX_TRAINER_LEVEL, Math.max(2, 2 + Math.floor(frac * (MAX_TRAINER_LEVEL - 1))));
+            map.set(ch.name, lv);
           }
+        });
+        return map;
+      }
+
+      function getPokemonHiddenLevel(char) {
+        if (!char) return 1;
+        return getPokemonHiddenLevelMap().get(char.name) || 1;
+      }
+
+      function getLevelPools(excludeNames = new Set()) {
+        const lvMap = getPokemonHiddenLevelMap();
+        const chars = getFilteredCharacters().filter((c) => !excludeNames.has(c.name));
+        const poolChars = chars.length > 0 ? chars : getFilteredCharacters();
+        const trainerLv = appState.trainerLevel || 1;
+
+        // Find effective target level matching trainerLv, or closest hidden level in current stage filter
+        let effLv = trainerLv;
+        const availableLvs = poolChars.map((c) => lvMap.get(c.name) || 1);
+        if (availableLvs.length > 0 && !availableLvs.includes(trainerLv)) {
+          effLv = availableLvs.reduce((best, cur) =>
+            Math.abs(cur - trainerLv) < Math.abs(best - trainerLv) ? cur : best, availableLvs[0]);
         }
 
-        // Order new Pokemon by Stage & Vowel Level (ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)
-        newCards.sort((a, b) => compareWordDifficulty(a.char, b.char));
+        const samePool = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv);
+        const lowerPool = effLv > 1 ? poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv - 1) : [];
+        const higherPlus1 = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv + 1);
+        const higherPlus2 = poolChars.filter((c) => (lvMap.get(c.name) || 1) === effLv + 2);
+        const higherPool = [...higherPlus1, ...higherPlus2.slice(0, Math.max(1, Math.floor(higherPlus2.length * 0.5)))];
 
-        return { caughtPool, newCards, total: caughtPool.length + newCards.length };
+        return { effLv, poolChars, samePool, lowerPool, higherPool };
+      }
+
+      function getRemainingQueue() {
+        const { samePool, lowerPool, higherPool } = getLevelPools();
+        const all = getFilteredCharacters();
+        return { samePool, lowerPool, higherPool, total: all.length };
       }
 
       function buildDailyQueueItems(excludeNames = new Set()) {
-        const { caughtPool, newCards } = getRemainingQueue();
-        const availCaught = caughtPool.filter((x) => !excludeNames.has(x.char.name));
-        const availNew = newCards.filter((x) => !excludeNames.has(x.char.name));
+        const { samePool, lowerPool, higherPool, poolChars } = getLevelPools(excludeNames);
         const limit = appState.settings.dailyLimit;
+
+        if (poolChars.length === 0) return [];
 
         let chosen = [];
         if (limit <= 0) {
-          chosen = [...availNew, ...availCaught];
+          chosen = [...samePool, ...lowerPool, ...higherPool];
+          if (chosen.length === 0) chosen = [...poolChars];
         } else {
-          const shuffledCaught = [...availCaught];
-          shuffleArray(shuffledCaught);
+          const sSame = shuffleArray([...samePool]);
+          const sLower = shuffleArray([...lowerPool]);
+          const sHigher = shuffleArray([...higherPool]);
 
-          // Mix 2~5 previously caught/solved Pokemon per daily batch (when available)
-          const rawRepeat = 2 + Math.floor(Math.random() * 4);
-          const maxRepeat = Math.max(1, Math.floor(limit * 0.5));
-          const repeatCount = shuffledCaught.length > 0
-            ? Math.min(shuffledCaught.length, Math.min(rawRepeat, maxRepeat))
-            : 0;
-          const repeatPick = shuffledCaught.slice(0, repeatCount);
+          const higherCount = sHigher.length > 0 ? (limit >= 8 ? (Math.random() < 0.45 ? 2 : 1) : 1) : 0;
+          const lowerCount = sLower.length > 0 ? (limit >= 8 ? (Math.random() < 0.45 ? 2 : 1) : 1) : 0;
 
-          const neededNew = Math.max(0, limit - repeatPick.length);
-          const newPick = availNew.slice(0, neededNew);
-          chosen = [...newPick, ...repeatPick];
+          const pickedHigher = sHigher.slice(0, higherCount);
+          const pickedLower = sLower.slice(0, lowerCount);
+          chosen.push(...pickedHigher, ...pickedLower);
 
-          if (chosen.length < limit) {
-            const extraCaught = shuffledCaught.slice(repeatCount, repeatCount + (limit - chosen.length));
-            chosen.push(...extraCaught);
+          const primarySource = sSame.length > 0 ? sSame : shuffleArray([...poolChars]);
+          let idx = 0;
+          while (chosen.length < limit) {
+            if (idx > 0 && idx % primarySource.length === 0) {
+              shuffleArray(primarySource);
+            }
+            chosen.push(primarySource[idx % primarySource.length]);
+            idx += 1;
           }
           shuffleArray(chosen);
         }
 
-        return chosen.map(({ char, card }) => {
+        const batchCursorOffset = new Map();
+        return chosen.map((char) => {
+          const card = getCardState(char.name);
           const orderedBlanks = getWordOrderedBlankIndices(char.name);
-          const cursor = (card.blankCursor || 0) % orderedBlanks.length;
+          const extra = batchCursorOffset.get(char.name) || 0;
+          batchCursorOffset.set(char.name, extra + 1);
+          const cursor = ((card.blankCursor || 0) + extra) % orderedBlanks.length;
           return {
             name: char.name,
             blankIdx: orderedBlanks[cursor],
@@ -4302,6 +4364,8 @@
         resetProgressBtn: document.getElementById('resetProgressBtn'),
         resetAllBtn: document.getElementById('resetAllBtn'),
         celebrationModal: document.getElementById('celebrationModal'),
+        celebrationTitle: document.getElementById('celebrationTitle'),
+        celebrationDesc: document.getElementById('celebrationDesc'),
         closeCelebrationBtn: document.getElementById('closeCelebrationBtn'),
         confettiLayer: document.getElementById('confettiLayer'),
         toast: document.getElementById('toast'),
@@ -4333,16 +4397,16 @@
       }
 
       function renderEnergyAndHeader() {
-        const mins = appState.energyMinutes;
-        els.energyText.textContent = `${mins}분 / ${GOAL_MINUTES}분`;
-        const pct = Math.min(100, Math.round((mins / GOAL_MINUTES) * 100));
-        els.energyGaugeFill.style.width = `${pct}%`;
+        const lv = appState.trainerLevel || 1;
+        const xp = appState.trainerXp || 0;
+        const need = getXpNeededForLevel(lv);
+        const pct = lv >= MAX_TRAINER_LEVEL ? 100 : Math.min(100, Math.round((xp / need) * 100));
 
-        if (mins >= GOAL_MINUTES) {
-          els.goalBanner.classList.add('visible');
-        } else {
-          els.goalBanner.classList.remove('visible');
-        }
+        els.energyText.textContent = lv >= MAX_TRAINER_LEVEL
+          ? `Lv.${MAX_TRAINER_LEVEL} MAX!`
+          : `Lv.${lv} (${xp}/${need})`;
+        els.energyGaugeFill.style.width = `${pct}%`;
+        els.goalBanner.classList.toggle('visible', lv >= MAX_TRAINER_LEVEL);
 
         const filterMap = { '1': '1단계', '2': '2단계', 'all': '전체' };
         els.stageBadge.textContent = filterMap[appState.settings.stageFilter] || '전체';
@@ -4357,19 +4421,16 @@
         els.writingReviewBar.classList.toggle('visible', wrongCount > 0);
         if (els.doneWriteReviewBtn) {
           els.doneWriteReviewBtn.classList.toggle('hidden', wrongCount === 0);
-          if (wrongCount > 0) {
-            els.doneWriteReviewBtn.textContent = `✏️ 틀린 글자 ${wrongCount}개 10번 쓰기 (+1분)`;
-          }
         }
 
         const allChars = getAllCharacters();
         const caughtSpecies = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0).length;
         els.pokedexCountBadge.textContent = `${caughtSpecies}/${allChars.length}`;
         if (els.mapTrainerLevel) {
-          els.mapTrainerLevel.textContent = String(Math.max(1, caughtSpecies));
+          els.mapTrainerLevel.textContent = String(lv);
         }
         if (els.mapTrainerXpFill) {
-          els.mapTrainerXpFill.style.width = `${Math.max(12, pct)}%`;
+          els.mapTrainerXpFill.style.width = `${Math.max(8, pct)}%`;
         }
       }
 
@@ -4438,9 +4499,20 @@
       let mapZoomTimer = null;
 
       function refreshFreePracticeSpawns() {
-        const chars = [...getFilteredCharacters()];
-        shuffleArray(chars);
-        freePracticeSpawns = chars.slice(0, MAP_SLOTS.length).map((ch) => {
+        const { samePool, lowerPool, higherPool, poolChars } = getLevelPools();
+        const picked = [];
+        const sSame = shuffleArray([...samePool]);
+        const sOther = shuffleArray([...lowerPool, ...higherPool]);
+        if (sOther.length > 0 && Math.random() < 0.45) picked.push(sOther[0]);
+        for (const ch of sSame) {
+          if (picked.length >= MAP_SLOTS.length) break;
+          if (!picked.some((p) => p.name === ch.name)) picked.push(ch);
+        }
+        for (const ch of shuffleArray([...poolChars])) {
+          if (picked.length >= MAP_SLOTS.length) break;
+          if (!picked.some((p) => p.name === ch.name)) picked.push(ch);
+        }
+        freePracticeSpawns = picked.slice(0, MAP_SLOTS.length).map((ch) => {
           const orderedBlanks = getWordOrderedBlankIndices(ch.name);
           return {
             char: ch,
@@ -4458,7 +4530,21 @@
         const dq = ensureDailyQueue();
         const allMap = new Map(getAllCharacters().map((c) => [c.name, c]));
         dq.items = dq.items.filter((it) => allMap.has(it.name));
-        return dq.items.slice(0, MAP_SLOTS.length).map((it) => ({
+        // Prefer distinct Pokemon species simultaneously visible on the map
+        const picked = [];
+        const usedNames = new Set();
+        for (const it of dq.items) {
+          if (picked.length >= MAP_SLOTS.length) break;
+          if (!usedNames.has(it.name)) {
+            usedNames.add(it.name);
+            picked.push(it);
+          }
+        }
+        for (const it of dq.items) {
+          if (picked.length >= MAP_SLOTS.length) break;
+          if (!picked.includes(it)) picked.push(it);
+        }
+        return picked.map((it) => ({
           char: allMap.get(it.name),
           blankIdx: it.blankIdx,
           wasWrong: Boolean(it.wasWrong),
@@ -4494,8 +4580,12 @@
           els.doneTitleText.textContent = limitNum > 0
             ? `오늘의 ${limitNum}문제 완료! 내일 또 만나요! 🌙`
             : '오늘의 카드를 모두 풀었어요! 🌙';
-          els.doneSummaryText.textContent =
-            `${filterLabel} 오늘 준비된 ${limitText} 문제를 다 풀었어요! 현재 모은 시간은 ${appState.energyMinutes}분이에요.`;
+          const lv = appState.trainerLevel || 1;
+          const xp = appState.trainerXp || 0;
+          const need = getXpNeededForLevel(lv);
+          els.doneSummaryText.textContent = lv >= MAX_TRAINER_LEVEL
+            ? `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 마스터 Lv.${MAX_TRAINER_LEVEL} 달성!`
+            : `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 현재 Lv.${lv} (다음 레벨까지 ${Math.max(0, need - xp)}마리!)`;
           els.doneTomorrowPill.textContent = `📅 내일(${addDaysStr(getTodayStr(), 1)}) 새 문제가 자동으로 열려요!`;
 
           const moreAvailable = getRemainingQueue().total > 0;
@@ -4540,10 +4630,12 @@
           });
           btn.appendChild(rippleWrap);
 
-          const badge = document.createElement('span');
-          badge.className = 'map-wild-badge' + (sp.wasWrong ? ' retry' : '');
-          badge.textContent = sp.wasWrong ? '🔁' : `${sp.char.stage}단계`;
-          btn.appendChild(badge);
+          if (sp.wasWrong) {
+            const badge = document.createElement('span');
+            badge.className = 'map-wild-badge retry';
+            badge.textContent = '🔁';
+            btn.appendChild(badge);
+          }
 
           const src = getPokemonArtworkSrc(sp.char);
           if (src) {
@@ -4628,13 +4720,13 @@
         const cardState = getCardState(nextChar.name);
         const alreadyCaught = (appState.caughtCounts[nextChar.name] || 0) > 0 || (cardState.correct || 0) > 0;
         if (activeItem.wasWrong) {
-          els.boxBadge.textContent = '🔁 아까 틀린 문제 (다시 도전!)';
+          els.boxBadge.textContent = '🔁 아까 틀린 문제';
           els.boxBadge.className = 'badge badge-box due';
         } else if (alreadyCaught) {
-          els.boxBadge.textContent = '⭐ 다시 만난 포켓몬 (+1분)';
+          els.boxBadge.textContent = '⭐ 다시 만난 포켓몬';
           els.boxBadge.className = 'badge badge-box due';
         } else {
-          els.boxBadge.textContent = '✨ 새로운 포켓몬 (+1분)';
+          els.boxBadge.textContent = '✨ 새로운 포켓몬';
           els.boxBadge.className = 'badge badge-box';
         }
 
@@ -4712,32 +4804,31 @@
           els.imageStage.classList.add('pop');
           setTimeout(() => els.imageStage.classList.remove('pop'), 350);
 
-          let gained = 0;
           let rewardDrops = [];
 
           if (!freePracticeMode) {
             const dq = ensureDailyQueue();
-            const qIdx = dq.items.findIndex((it) => it.name === q.char.name);
+            let qIdx = dq.items.findIndex((it) => it.name === q.char.name && it.blankIdx === q.blankIdx);
+            if (qIdx < 0) qIdx = dq.items.findIndex((it) => it.name === q.char.name);
             const finishedItem = qIdx >= 0 ? dq.items.splice(qIdx, 1)[0] : null;
             const wasWrongToday = finishedItem ? Boolean(finishedItem.wasWrong) : q.wasWrongToday;
 
             card.correct += 1;
             card.blankCursor = (card.blankCursor || 0) + 1;
 
-            // Every problem completed awards a flat +1분 (so 10 daily problems = +10분 max)
-            gained = 1;
-            addEnergy(gained);
             rewardDrops = grantHangulItemRewards(q.char.stage, wasWrongToday, false);
             const dropText = rewardDrops.map((d) => `${d.shortName}+${d.qty}`).join(' ');
-            els.feedbackMsg.textContent = `정답! ${q.char.name}! 에너지 +${gained}분 ⚡ · 🎁 ${dropText}`;
+            els.feedbackMsg.textContent = `정답! ${q.char.name}! 🎁 ${dropText} 획득!`;
             els.feedbackMsg.className = 'feedback-msg success';
-            showFloatingReward(`+${gained}분 ⚡`);
+            showFloatingReward('포획 도전! ⚡');
             saveState();
           } else {
             freePracticeSpawns = freePracticeSpawns.filter((sp) => sp.char.name !== q.char.name);
             rewardDrops = grantHangulItemRewards(q.char.stage, false, true);
             const dropText = rewardDrops.map((d) => `${d.shortName}+${d.qty}`).join(' ');
-            els.feedbackMsg.textContent = `정답! ${q.char.name}! 🎁 ${dropText} 획득 🎉`;
+            els.feedbackMsg.textContent = dropText
+              ? `정답! ${q.char.name}! 🎁 ${dropText} 획득 🎉`
+              : `정답! ${q.char.name}! 참 잘했어요 🎉`;
             els.feedbackMsg.className = 'feedback-msg success';
           }
 
@@ -4748,7 +4839,7 @@
           }, 260);
 
           advanceTimer = setTimeout(() => {
-            openCatchModal(q.char, gained, rewardDrops);
+            openCatchModal(q.char, 0, rewardDrops);
           }, 850);
         } else {
           // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue (no point loss)
@@ -4765,7 +4856,8 @@
 
             // Move selected item to the very back of today's queue keeping the EXACT same blankIdx
             const dq = ensureDailyQueue();
-            const qIdx = dq.items.findIndex((it) => it.name === q.char.name);
+            let qIdx = dq.items.findIndex((it) => it.name === q.char.name && it.blankIdx === q.blankIdx);
+            if (qIdx < 0) qIdx = dq.items.findIndex((it) => it.name === q.char.name);
             if (qIdx >= 0) {
               const missedItem = dq.items.splice(qIdx, 1)[0];
               missedItem.wasWrong = true;
@@ -4796,19 +4888,31 @@
         }
       }
 
-      function addEnergy(minutes) {
-        if (minutes <= 0) return;
-        const prev = appState.energyMinutes;
-        appState.energyMinutes = Math.max(0, prev + minutes);
+      function addTrainerXp(amount = 1) {
+        if (amount <= 0) return false;
+        if ((appState.trainerLevel || 1) >= MAX_TRAINER_LEVEL) return false;
+
+        appState.trainerXp = (appState.trainerXp || 0) + amount;
         els.pokeballIcon.classList.remove('spin');
         void els.pokeballIcon.offsetWidth;
         els.pokeballIcon.classList.add('spin');
 
-        if (appState.energyMinutes >= GOAL_MINUTES && !appState.celebrated30) {
-          appState.celebrated30 = true;
-          pending30Celebration = true;
-          saveState();
+        let leveledUp = false;
+        while (appState.trainerLevel < MAX_TRAINER_LEVEL && appState.trainerXp >= getXpNeededForLevel(appState.trainerLevel)) {
+          appState.trainerXp -= getXpNeededForLevel(appState.trainerLevel);
+          appState.trainerLevel += 1;
+          leveledUp = true;
+          // Level-up reward pack!
+          appState.inventory.balls.great = (appState.inventory.balls.great || 0) + 5;
+          appState.inventory.balls.ultra = (appState.inventory.balls.ultra || 0) + 3;
+          appState.inventory.balls.master = (appState.inventory.balls.master || 0) + 1;
+          pendingLevelUp = appState.trainerLevel;
         }
+        if (appState.trainerLevel >= MAX_TRAINER_LEVEL) {
+          appState.trainerXp = 0;
+        }
+        saveState();
+        return leveledUp;
       }
 
       function showFloatingReward(text) {
@@ -4819,10 +4923,14 @@
         setTimeout(() => el.remove(), 1200);
       }
 
-      function trigger30MinCelebration() {
+      function triggerLevelUpCelebration(newLevel) {
+        els.celebrationTitle.textContent = `레벨 업! Lv.${newLevel} 달성!`;
+        els.celebrationDesc.innerHTML = newLevel >= MAX_TRAINER_LEVEL
+          ? '대단해요! 최고 트레이너 레벨 50을 달성했어요!<br />앞으로도 포켓몬들과 신나게 놀아요!'
+          : '우와! 정말 대단해요!<br />이제 더 멋진 새로운 포켓몬들을 만날 수 있어요! (슈퍼볼·하이퍼볼·마스터볼 선물!)';
         els.celebrationModal.classList.add('open');
         launchConfetti();
-        speakKo('축하해요! 포켓몬고 30분 획득!', 0.92);
+        speakKo(`축하해요! 트레이너 레벨 ${newLevel} 달성!`, 0.92);
       }
 
       function launchConfetti() {
@@ -5029,9 +5137,11 @@
         savedRealFreePractice = freePracticeMode;
         parentDemoMode = true;
         freePracticeMode = false;
-        pending30Celebration = false;
+        pendingLevelUp = null;
 
         const demoState = structuredCloneCompat(DEFAULT_STATE);
+        demoState.trainerLevel = savedRealStateBackup.trainerLevel || 1;
+        demoState.trainerXp = savedRealStateBackup.trainerXp || 0;
         demoState.settings = structuredCloneCompat(savedRealStateBackup.settings);
         demoState.customWords = structuredCloneCompat(savedRealStateBackup.customWords);
         demoState.inventoryDate = getTodayStr();
@@ -5064,7 +5174,7 @@
         freePracticeMode = savedRealFreePractice;
         savedRealStateBackup = null;
         parentDemoMode = false;
-        pending30Celebration = false;
+        pendingLevelUp = null;
 
         els.demoModeBanner.classList.remove('visible');
         renderEnergyAndHeader();
@@ -5083,7 +5193,12 @@
         els.writeSpeedSelect.value = appState.settings.writeSpeedLevel || 'normal';
         els.autoSpeakToggle.checked = appState.settings.autoSpeak;
         els.autoOpenWriteToggle.checked = appState.settings.autoOpenWrite;
-        els.parentEnergyReadout.textContent = `${appState.energyMinutes}분 / ${GOAL_MINUTES}분`;
+        const lv = appState.trainerLevel || 1;
+        const xp = appState.trainerXp || 0;
+        const need = getXpNeededForLevel(lv);
+        els.parentEnergyReadout.textContent = lv >= MAX_TRAINER_LEVEL
+          ? `Lv.${MAX_TRAINER_LEVEL} MAX!`
+          : `Lv.${lv} (${xp}/${need})`;
 
         const dq = ensureDailyQueue();
         const batch = appState.settings.dailyLimit > 0 ? appState.settings.dailyLimit : '남은';
@@ -5316,27 +5431,45 @@
         saveState();
       });
 
-      document.querySelectorAll('[data-energy-delta]').forEach((btn) => {
+      document.querySelectorAll('[data-level-delta]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const delta = Number(btn.dataset.energyDelta);
-          appState.energyMinutes = Math.max(0, appState.energyMinutes + delta);
-          if (appState.energyMinutes < GOAL_MINUTES) {
-            appState.celebrated30 = false;
-          }
+          const delta = Number(btn.dataset.levelDelta);
+          appState.trainerLevel = Math.max(1, Math.min(MAX_TRAINER_LEVEL, (appState.trainerLevel || 1) + delta));
+          appState.trainerXp = 0;
+          rebuildDailyQueue();
           saveState();
           renderParentModal();
-          renderEnergyAndHeader();
-          showToast(`게임 시간을 ${Math.abs(delta)}분 차감했어요.`);
+          renderMapScreen();
+          showToast(`트레이너 레벨을 Lv.${appState.trainerLevel}로 변경했어요.`);
+        });
+      });
+
+      document.querySelectorAll('[data-xp-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.xpDelta);
+          addTrainerXp(delta);
+          if (pendingLevelUp) {
+            const newLv = pendingLevelUp;
+            pendingLevelUp = null;
+            rebuildDailyQueue();
+            showToast(`레벨 업! Lv.${newLv} 달성!`);
+          } else {
+            showToast(`경험치 +${delta}을 추가했어요.`);
+          }
+          renderParentModal();
+          renderMapScreen();
         });
       });
 
       els.resetEnergyBtn.addEventListener('click', () => {
-        appState.energyMinutes = 0;
-        appState.celebrated30 = false;
+        appState.trainerLevel = 1;
+        appState.trainerXp = 0;
+        pendingLevelUp = null;
+        rebuildDailyQueue();
         saveState();
         renderParentModal();
-        renderEnergyAndHeader();
-        showToast('게임 시간을 0분으로 리셋했어요.');
+        renderMapScreen();
+        showToast('트레이너 레벨을 Lv.1로 리셋했어요.');
       });
 
       els.addNewWordBtn.addEventListener('click', () => {
@@ -5380,13 +5513,16 @@
           showToast('체험 모드에서는 실제 데이터를 초기화할 수 없어요. 체험을 종료해 주세요.');
           return;
         }
-        if (!confirm('학습 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
+        if (!confirm('학습 기록과 레벨을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
+        appState.trainerLevel = 1;
+        appState.trainerXp = 0;
         appState.energyMinutes = 0;
         appState.celebrated30 = false;
-        pending30Celebration = false;
+        pendingLevelUp = null;
         appState.cards = {};
         appState.wrongLetters = [];
         appState.caughtCounts = {};
+        appState.candies = {};
         appState.dailyQueue = null;
         appState.inventory = structuredCloneCompat(DEFAULT_STATE.inventory);
         appState.selectedBall = 'poke';
@@ -6062,7 +6198,7 @@
                 drawTraceCanvas();
               }, 1300);
             } else {
-              // 10 reps done -> practice complete (no extra +1분)
+              // 10 reps done -> practice complete without extra XP or minute bonus
               appState.wrongLetters = [];
               saveState();
               renderEnergyAndHeader();
@@ -6236,6 +6372,7 @@
         char: null,
         phase: 'ready', // 'ready' | 'flying' | 'wiggling' | 'caught' | 'fled'
         baseCatchRate: 0.55,
+        fleeChance: 0.05,
         attempts: 0,
         showGuide: true,
         isCurveCharged: false,
@@ -6630,23 +6767,32 @@
         catchState.pinapBonus = false;
         catchState.calmed = false;
         catchState.openTray = null;
-        catchState.cp = char.stage === 2
-          ? 480 + Math.floor(Math.random() * 870)
-          : 120 + Math.floor(Math.random() * 460);
-        // Authentic Stage / CP catch difficulty (higher CP / Stage 2 = harder base rate -> yellow/orange/red ring)
-        const cpNorm = char.stage === 2
-          ? Math.min(1, Math.max(0, (catchState.cp - 480) / 870))
-          : Math.min(1, Math.max(0, (catchState.cp - 120) / 460));
-        catchState.baseCatchRate = char.stage === 2
-          ? Number((0.44 - cpNorm * 0.20).toFixed(2))
-          : Number((0.68 - cpNorm * 0.20).toFixed(2));
+
+        // Hidden Pokemon Level 1~50 determines CP, catch difficulty & flee tendency (never displayed numerically)
+        const pokeLv = getPokemonHiddenLevel(char);
+        const levelDiff = pokeLv - (appState.trainerLevel || 1);
+        catchState.cp = 80 + pokeLv * 28 + Math.floor(Math.random() * 90);
+        if (levelDiff < 0) {
+          catchState.baseCatchRate = 0.78;
+          catchState.fleeChance = 0.03;
+        } else if (levelDiff === 0) {
+          catchState.baseCatchRate = 0.62;
+          catchState.fleeChance = 0.05;
+        } else if (levelDiff === 1) {
+          catchState.baseCatchRate = 0.34;
+          catchState.fleeChance = 0.12;
+        } else {
+          catchState.baseCatchRate = 0.22;
+          catchState.fleeChance = 0.20;
+        }
+
         const initBall = ensureUsableBallSelected();
         catchState.heldItem = { kind: 'ball', id: initBall };
 
         els.catchPowerNeedle.classList.remove('show');
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
-        els.catchRewardBadge.textContent = gainedMinutes > 0 ? `+${gainedMinutes}분` : '자유 탐험';
+        els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
         els.catchStatusPill.textContent = '볼이나 열매를 위로 쓱 던져보세요!';
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
 
@@ -7057,7 +7203,7 @@
             setTimeout(() => playChime(330, 0.1), 550);
             setTimeout(() => {
               if (!els.catchModal.classList.contains('open')) return;
-              if (!ballInfo.guaranteed && Math.random() < 0.05) {
+              if (!ballInfo.guaranteed && Math.random() < (catchState.fleeChance || 0.05)) {
                 onPokemonFlee();
                 return;
               }
@@ -7091,8 +7237,11 @@
         appState.caughtCounts[name] = (appState.caughtCounts[name] || 0) + 1;
         const candyGain = catchState.pinapBonus ? 6 : 3;
         appState.candies[name] = (appState.candies[name] || 0) + candyGain;
+        if (!freePracticeMode) {
+          addTrainerXp(1);
+        }
 
-        let bonusMsg = ` (🍬 사탕 +${candyGain})`;
+        let bonusMsg = ` (🍬 사탕 +${candyGain}${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
         if (catchState.pinapBonus) {
           const extra = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 35 },
@@ -7103,7 +7252,7 @@
           const extraLabel = extra.kind === 'ball' ? BALL_TYPES[extra.id].name : BERRY_TYPES[extra.id].name;
           if (extra.kind === 'ball') appState.inventory.balls[extra.id] = (appState.inventory.balls[extra.id] || 0) + 1;
           else appState.inventory.berries[extra.id] = (appState.inventory.berries[extra.id] || 0) + 1;
-          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & ${extraLabel}!)`;
+          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & ${extraLabel}!${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
         } else if (Math.random() < 0.35) {
           const gift = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 32 },
@@ -7116,7 +7265,7 @@
           const giftLabel = gift.kind === 'ball' ? BALL_TYPES[gift.id].name : BERRY_TYPES[gift.id].name;
           if (gift.kind === 'ball') appState.inventory.balls[gift.id] = (appState.inventory.balls[gift.id] || 0) + 1;
           else appState.inventory.berries[gift.id] = (appState.inventory.berries[gift.id] || 0) + 1;
-          bonusMsg = ` (🍬 사탕 +${candyGain} · 🎁 ${giftLabel}+1)`;
+          bonusMsg = ` (🍬 사탕 +${candyGain} · 🎁 ${giftLabel}+1${!freePracticeMode ? ' · ✨ 경험치 +1' : ''})`;
         }
 
         els.catchStatusPill.textContent = wasCurve
@@ -7138,9 +7287,10 @@
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
         els.catchNextBtn.classList.add('visible');
 
-        if (pending30Celebration) {
-          pending30Celebration = false;
-          setTimeout(trigger30MinCelebration, 700);
+        if (pendingLevelUp) {
+          const newLv = pendingLevelUp;
+          pendingLevelUp = null;
+          setTimeout(() => triggerLevelUpCelebration(newLv), 700);
         }
       }
 
