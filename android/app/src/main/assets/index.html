@@ -8824,7 +8824,7 @@
         let y = yStart;
         let z = WORLD_Z_START;
         let vx = vxScreen * 1.35;
-        let vy = vyIdeal * (0.60 + powerRatio * 0.44);
+        let vy = vyIdeal * (0.58 + powerRatio * 0.50);
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
 
@@ -8923,9 +8923,10 @@
               const sizeScale = catchState.sizeHitScale || 1.0;
               const effectiveHitR = WORLD_R_HIT * sizeScale * ballInfo.hitScale * (catchState.calmed ? 1.22 : 1.0);
               const hitLiveBody = ballType === 'master' || (bounces === 0 &&
+                iy <= livePokeY + 1.18 * sizeScale &&
                 (!isAirborne || iy >= livePokeY - 0.92 * sizeScale) && (
                   dist <= effectiveHitR ||
-                  (Math.abs(ix - livePokeX) <= 1.55 * sizeScale && iy >= livePokeY - 1.15 * sizeScale && iy <= livePokeY + 1.45 * sizeScale)
+                  (Math.abs(ix - livePokeX) <= 1.55 * sizeScale && iy >= livePokeY - 1.15 * sizeScale)
                 ));
               if (hitLiveBody) {
                 let grade = '나이스!';
@@ -9461,9 +9462,9 @@
             const t = (vyScreen - 0.62) / (1.85 - 0.62);
             powerRatio = 0.82 + t * 0.24;
           } else {
-            // Fast/high flick arcs higher to reach jumping Pokemon mid-air
-            const t = Math.min(1.0, (vyScreen - 1.85) / 1.8);
-            powerRatio = 1.06 + t * 0.16;
+            // Fast/high flick arcs higher to reach jumping Pokemon mid-air (and extreme flings sail over resting heads)
+            const t = Math.min(1.0, (vyScreen - 1.85) / 1.55);
+            powerRatio = 1.06 + t * 0.24;
           }
 
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
