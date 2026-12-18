@@ -1794,49 +1794,6 @@
       z-index: 2;
     }
 
-    .catch-drop-banner {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: linear-gradient(90deg, rgba(254, 243, 199, 0.96), rgba(252, 231, 243, 0.96));
-      border: 2px solid #f472b6;
-      border-radius: 999px;
-      padding: 4px 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      z-index: 7;
-      cursor: pointer;
-      animation: dropBannerFloat 1.8s ease-in-out infinite;
-    }
-
-    @keyframes dropBannerFloat {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-4px) scale(1.04); }
-    }
-
-    .catch-drop-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.92);
-      color: #9d174d;
-      border-radius: 999px;
-      padding: 2px 9px 2px 4px;
-      font-size: 0.9rem;
-      font-weight: 900;
-      border: 1px solid rgba(244, 114, 182, 0.45);
-    }
-
-    .catch-drop-icon {
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
     .catch-nameplate {
       background: rgba(20, 42, 22, 0.56);
       backdrop-filter: blur(4px);
@@ -1849,6 +1806,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
       z-index: 6;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     }
@@ -3725,8 +3683,6 @@
       </div>
 
       <div id="catchArena" class="catch-arena">
-        <div id="catchDropBanner" class="catch-drop-banner hidden"></div>
-
         <div id="catchNameplate" class="catch-nameplate">
           <svg viewBox="0 0 24 24" style="width:18px;height:18px;flex-shrink:0;" aria-hidden="true">
             <circle cx="12" cy="12" r="10" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
@@ -6150,7 +6106,6 @@
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
-        catchDropBanner: document.getElementById('catchDropBanner'),
         catchNameplate: document.getElementById('catchNameplate'),
         catchNameText: document.getElementById('catchNameText'),
         catchCpText: document.getElementById('catchCpText'),
@@ -6695,7 +6650,7 @@
           els.imageStage.classList.add('pop');
           setTimeout(() => els.imageStage.classList.remove('pop'), 350);
 
-          let rewardDrops = [];
+          let pendingHangulReward = { stage: q.char.stage, wasWrongToday: false, isFreePractice: freePracticeMode };
 
           if (!freePracticeMode) {
             const dq = ensureDailyQueue();
@@ -6707,19 +6662,15 @@
             card.correct += 1;
             card.blankCursor = (card.blankCursor || 0) + 1;
 
-            rewardDrops = grantHangulItemRewards(q.char.stage, wasWrongToday, false);
-            const dropText = rewardDrops.map((d) => `${d.shortName}+${d.qty}`).join(' ');
-            els.feedbackMsg.textContent = `정답! ${q.char.name}! 🎁 ${dropText} 획득!`;
+            pendingHangulReward = { stage: q.char.stage, wasWrongToday, isFreePractice: false };
+            els.feedbackMsg.textContent = `정답! ${q.char.name}! 포켓볼을 던져 잡아볼까요? ⚡`;
             els.feedbackMsg.className = 'feedback-msg success';
             showFloatingReward('포획 도전! ⚡');
             saveState();
           } else {
             freePracticeSpawns = freePracticeSpawns.filter((sp) => sp.char.name !== q.char.name);
-            rewardDrops = grantHangulItemRewards(q.char.stage, false, true);
-            const dropText = rewardDrops.map((d) => `${d.shortName}+${d.qty}`).join(' ');
-            els.feedbackMsg.textContent = dropText
-              ? `정답! ${q.char.name}! 🎁 ${dropText} 획득 🎉`
-              : `정답! ${q.char.name}! 참 잘했어요 🎉`;
+            pendingHangulReward = { stage: q.char.stage, wasWrongToday: false, isFreePractice: true };
+            els.feedbackMsg.textContent = `정답! ${q.char.name}! 참 잘했어요 🎉`;
             els.feedbackMsg.className = 'feedback-msg success';
           }
 
@@ -6730,7 +6681,7 @@
           }, 260);
 
           advanceTimer = setTimeout(() => {
-            openCatchModal(q.char, 0, rewardDrops);
+            openCatchModal(q.char, 0, pendingHangulReward);
           }, 850);
         } else {
           // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue (no point loss)
@@ -8290,6 +8241,7 @@
         pinapBonus: false,
         calmed: false,
         cp: 320,
+        pendingHangulReward: null,
         openTray: null,
         activeBallType: 'poke',
         heldItem: { kind: 'ball', id: 'poke' },
@@ -8732,7 +8684,7 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
 
-      function openCatchModal(char, gainedMinutes, rewardDrops = []) {
+      function openCatchModal(char, gainedMinutes, pendingHangulReward = null) {
         cancelAnimationFrame(catchState.animId);
         clearCatchTimers();
         ensureDailyInventory();
@@ -8742,6 +8694,7 @@
         catchState.activeBerry = null;
         catchState.pinapBonus = false;
         catchState.calmed = false;
+        catchState.pendingHangulReward = pendingHangulReward;
         catchState.openTray = null;
 
         // Hidden Pokemon Level 1~50 determines CP, catch difficulty & flee tendency (never displayed numerically)
@@ -8779,17 +8732,6 @@
         els.catchStatusPill.textContent = '';
         els.catchStatusPill.classList.add('wobble-quiet');
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
-
-        if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
-          els.catchDropBanner.innerHTML = rewardDrops.map((d) => {
-            const iconSvg = d.kind === 'ball' ? getBallSvg(d.id) : getBerrySvg(d.id);
-            return `<span class="catch-drop-chip"><span class="catch-drop-icon">${iconSvg}</span><span>+${d.qty}</span></span>`;
-          }).join('');
-          els.catchDropBanner.classList.remove('hidden');
-        } else {
-          els.catchDropBanner.innerHTML = '';
-          els.catchDropBanner.classList.add('hidden');
-        }
 
         // Reset visual elements
         els.catchPokemonZone.classList.remove('absorbed', 'calmed', 'fled', 'fled-left', 'fled-right', 'jumping', 'size-small', 'size-medium', 'size-large');
@@ -9263,6 +9205,15 @@
           addTrainerXp(1);
         }
 
+        const postGiftDrops = [];
+        if (catchState.pendingHangulReward) {
+          const cfg = catchState.pendingHangulReward;
+          catchState.pendingHangulReward = null;
+          grantHangulItemRewards(cfg.stage, cfg.wasWrongToday, cfg.isFreePractice).forEach((d) => {
+            postGiftDrops.push({ kind: d.kind, id: d.id, qty: d.qty });
+          });
+        }
+
         let bonusGift = null;
         if (catchState.pinapBonus) {
           bonusGift = pickWeightedItem([
@@ -9284,6 +9235,9 @@
         if (bonusGift) {
           if (bonusGift.kind === 'ball') appState.inventory.balls[bonusGift.id] = (appState.inventory.balls[bonusGift.id] || 0) + 1;
           else appState.inventory.berries[bonusGift.id] = (appState.inventory.berries[bonusGift.id] || 0) + 1;
+          const existing = postGiftDrops.find((g) => g.kind === bonusGift.kind && g.id === bonusGift.id);
+          if (existing) existing.qty += 1;
+          else postGiftDrops.push({ kind: bonusGift.kind, id: bonusGift.id, qty: 1 });
         }
 
         // Floating tap-to-collect picture bubbles (zero text labels for 6-year-old)
@@ -9317,16 +9271,16 @@
             popText: '⭐ +1',
           });
         }
-        if (bonusGift) {
-          const giftSvg = bonusGift.kind === 'ball' ? getBallSvg(bonusGift.id) : getBerrySvg(bonusGift.id);
+        postGiftDrops.forEach((gift) => {
+          const giftSvg = gift.kind === 'ball' ? getBallSvg(gift.id) : getBerrySvg(gift.id);
           rewardItems.push({
             extraClass: '',
             badgeHtml: '',
             iconHtml: giftSvg,
-            qtyText: '+1',
-            popText: '🎁 +1',
+            qtyText: `+${gift.qty}`,
+            popText: `🎁 +${gift.qty}`,
           });
-        }
+        });
 
         const tiles = rewardItems.map((item, idx) => `
           <button type="button" class="catch-reward-tile unclaimed ${item.extraClass}" style="--delay:${(idx * 0.16).toFixed(2)}s" data-pop-label="${item.popText}">
@@ -9375,13 +9329,6 @@
         els.catchModal.classList.remove('open');
         playChime(392, 0.08);
         renderMapScreen();
-      });
-
-      els.catchDropBanner.addEventListener('click', (e) => {
-        e.stopPropagation();
-        playChime(880, 0.08);
-        vibrateDevice(25);
-        els.catchDropBanner.classList.add('hidden');
       });
 
       els.catchRewardCard.addEventListener('click', (e) => {
