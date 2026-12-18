@@ -2703,10 +2703,10 @@
           </div>
         </div>
 
-        <!-- Leitner Box Overview -->
+        <!-- Catch & Study Overview -->
         <div class="section-box">
           <h3 class="section-title">
-            <span>3. 라이트너 박스 현황</span>
+            <span>3. 학습 &amp; 포켓몬 포획 현황</span>
             <span id="dueTodayCountText" style="font-size: 0.78rem; color: #ea580c;"></span>
           </h3>
           <div class="leitner-grid" id="leitnerGrid"></div>
@@ -2965,7 +2965,7 @@
   <div id="writingModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel writing-panel">
       <div class="modal-header" style="background: #ffedd5; border-color: #fed7aa;">
-        <h2>✏️ 순서대로 10번 따라 쓰기 (+1분)</h2>
+        <h2>✏️ 순서대로 따라 쓰기 연습</h2>
         <button id="closeWritingBtn" class="close-btn" type="button">✕</button>
       </div>
       <div class="modal-body" style="gap: 11px; align-items: center;">
@@ -3186,7 +3186,6 @@
       const IDB_NAME = 'poke_mecard_images_db';
       const IDB_STORE = 'images';
       const GOAL_MINUTES = 30;
-      const LEITNER_INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 15 };
 
       // =========================================================
       // 2. Date & Hangul Utilities
@@ -3846,45 +3845,62 @@
       }
 
       // =========================================================
-      // 5. Leitner Queue, Vowel Leveling & Fixed Daily Session
+      // 5. Daily Mix Queue (New Pokemon + 2~5 Caught Repeats)
       // =========================================================
       function getRemainingQueue() {
-        const today = getTodayStr();
         const chars = getFilteredCharacters();
-
-        const dueReview = [];
+        const caughtPool = [];
         const newCards = [];
 
         for (const ch of chars) {
           const st = getCardState(ch.name);
-          if (st.nextReviewDate === null) {
+          const isCaught = (appState.caughtCounts[ch.name] || 0) > 0 || (st.correct || 0) > 0;
+          if (isCaught) {
+            caughtPool.push({ char: ch, card: st });
+          } else {
             newCards.push({ char: ch, card: st });
-          } else if (st.nextReviewDate <= today) {
-            dueReview.push({ char: ch, card: st });
           }
         }
 
-        // Priority 1: due reviews (lowest box -> earliest due date -> vowel progression)
-        dueReview.sort((a, b) => {
-          if (a.card.box !== b.card.box) return a.card.box - b.card.box;
-          const cmpDate = a.card.nextReviewDate.localeCompare(b.card.nextReviewDate);
-          if (cmpDate !== 0) return cmpDate;
-          return compareWordDifficulty(a.char, b.char);
-        });
-
-        // Priority 2: new cards ordered by Stage & Vowel Level (ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)
+        // Order new Pokemon by Stage & Vowel Level (ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)
         newCards.sort((a, b) => compareWordDifficulty(a.char, b.char));
 
-        return { dueReview, newCards, total: dueReview.length + newCards.length };
+        return { caughtPool, newCards, total: caughtPool.length + newCards.length };
       }
 
       function buildDailyQueueItems(excludeNames = new Set()) {
-        const { dueReview, newCards } = getRemainingQueue();
-        const ordered = [...dueReview, ...newCards].filter((x) => !excludeNames.has(x.char.name));
+        const { caughtPool, newCards } = getRemainingQueue();
+        const availCaught = caughtPool.filter((x) => !excludeNames.has(x.char.name));
+        const availNew = newCards.filter((x) => !excludeNames.has(x.char.name));
         const limit = appState.settings.dailyLimit;
-        const slice = limit > 0 ? ordered.slice(0, limit) : ordered;
 
-        return slice.map(({ char, card }) => {
+        let chosen = [];
+        if (limit <= 0) {
+          chosen = [...availNew, ...availCaught];
+        } else {
+          const shuffledCaught = [...availCaught];
+          shuffleArray(shuffledCaught);
+
+          // Mix 2~5 previously caught/solved Pokemon per daily batch (when available)
+          const rawRepeat = 2 + Math.floor(Math.random() * 4);
+          const maxRepeat = Math.max(1, Math.floor(limit * 0.5));
+          const repeatCount = shuffledCaught.length > 0
+            ? Math.min(shuffledCaught.length, Math.min(rawRepeat, maxRepeat))
+            : 0;
+          const repeatPick = shuffledCaught.slice(0, repeatCount);
+
+          const neededNew = Math.max(0, limit - repeatPick.length);
+          const newPick = availNew.slice(0, neededNew);
+          chosen = [...newPick, ...repeatPick];
+
+          if (chosen.length < limit) {
+            const extraCaught = shuffledCaught.slice(repeatCount, repeatCount + (limit - chosen.length));
+            chosen.push(...extraCaught);
+          }
+          shuffleArray(chosen);
+        }
+
+        return chosen.map(({ char, card }) => {
           const orderedBlanks = getWordOrderedBlankIndices(char.name);
           const cursor = (card.blankCursor || 0) % orderedBlanks.length;
           return {
@@ -4546,16 +4562,16 @@
         els.cardStageBadge.textContent = `${nextChar.stage}단계`;
 
         const cardState = getCardState(nextChar.name);
+        const alreadyCaught = (appState.caughtCounts[nextChar.name] || 0) > 0 || (cardState.correct || 0) > 0;
         if (activeItem.wasWrong) {
-          els.boxBadge.textContent = '🔁 아까 틀린 카드 (다시 도전!)';
+          els.boxBadge.textContent = '🔁 아까 틀린 문제 (다시 도전!)';
           els.boxBadge.className = 'badge badge-box due';
-        } else if (cardState.nextReviewDate === null) {
-          els.boxBadge.textContent = '✨ 신규 카드 (+1분)';
-          els.boxBadge.className = 'badge badge-box';
+        } else if (alreadyCaught) {
+          els.boxBadge.textContent = '⭐ 다시 만난 포켓몬 (+1분)';
+          els.boxBadge.className = 'badge badge-box due';
         } else {
-          const reward = cardState.box === 1 ? '+1분' : '+2분';
-          els.boxBadge.textContent = `📦 Box ${cardState.box} 복습 (${reward})`;
-          els.boxBadge.className = 'badge badge-box due';
+          els.boxBadge.textContent = '✨ 새로운 포켓몬 (+1분)';
+          els.boxBadge.className = 'badge badge-box';
         }
 
         // Visual
@@ -4644,23 +4660,10 @@
             card.correct += 1;
             card.blankCursor = (card.blankCursor || 0) + 1;
 
-            if (wasWrongToday) {
-              // Missed earlier today -> stays in Box 1 and comes back tomorrow, +1 min reward for conquering it
-              gained = 1;
-              card.box = 1;
-              card.nextReviewDate = addDaysStr(today, LEITNER_INTERVALS[1]);
-            } else if (card.box === 1) {
-              gained = 1;
-              card.nextReviewDate = addDaysStr(today, LEITNER_INTERVALS[1]); // +1 day
-              card.box = 2;
-            } else {
-              gained = 2;
-              const interval = LEITNER_INTERVALS[card.box] || 15;
-              card.nextReviewDate = addDaysStr(today, interval); // +3 / +7 / +15 days
-              card.box = Math.min(4, card.box + 1);
-            }
+            // Every problem completed awards a flat +1분 (so 10 daily problems = +10분 max)
+            gained = 1;
             addEnergy(gained);
-            rewardDrops = grantHangulItemRewards(q.char.stage, wasWrongToday || card.box > 2, false);
+            rewardDrops = grantHangulItemRewards(q.char.stage, wasWrongToday, false);
             const dropText = rewardDrops.map((d) => `${d.shortName}+${d.qty}`).join(' ');
             els.feedbackMsg.textContent = `정답! ${q.char.name}! 에너지 +${gained}분 ⚡ · 🎁 ${dropText}`;
             els.feedbackMsg.className = 'feedback-msg success';
@@ -4684,7 +4687,7 @@
             openCatchModal(q.char, gained, rewardDrops);
           }, 850);
         } else {
-          // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue, Box 1 (no point loss)
+          // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue (no point loss)
           btn.classList.add('wrong');
           els.choicesGrid.querySelectorAll('.choice-btn').forEach((b) => {
             if (b.textContent === q.targetChar) {
@@ -4695,8 +4698,6 @@
 
           if (!freePracticeMode) {
             card.wrong += 1;
-            card.box = 1;
-            card.nextReviewDate = today;
 
             // Move selected item to the very back of today's queue keeping the EXACT same blankIdx
             const dq = ensureDailyQueue();
@@ -4978,30 +4979,28 @@
           els.parentDailyStatusText.textContent = `오늘 남은 문제 ${dq.items.length}개`;
         }
 
-        // Leitner counts across all characters
+        // Catch & Study stats across all characters
         const allChars = getAllCharacters();
-        const today = getTodayStr();
-        let newCount = 0;
-        const boxes = { 1: 0, 2: 0, 3: 0, 4: 0 };
-        let dueToday = 0;
+        let caughtSpecies = 0;
+        let totalCaught = 0;
+        let totalCorrect = 0;
+        let totalWrong = 0;
 
         for (const ch of allChars) {
           const st = getCardState(ch.name);
-          if (st.nextReviewDate === null) {
-            newCount++;
-          } else {
-            boxes[st.box] = (boxes[st.box] || 0) + 1;
-            if (st.nextReviewDate <= today) dueToday++;
-          }
+          const cnt = appState.caughtCounts[ch.name] || 0;
+          if (cnt > 0) caughtSpecies++;
+          totalCaught += cnt;
+          totalCorrect += st.correct || 0;
+          totalWrong += st.wrong || 0;
         }
 
-        els.dueTodayCountText.textContent = `오늘 복습 도래: ${dueToday}개`;
+        els.dueTodayCountText.textContent = `도감 달성: ${caughtSpecies} / ${allChars.length}`;
         els.leitnerGrid.innerHTML = `
-          <div class="leitner-stat"><div class="num">${newCount}</div><div class="lbl">신규</div></div>
-          <div class="leitner-stat"><div class="num">${boxes[1]}</div><div class="lbl">Box 1 (1일)</div></div>
-          <div class="leitner-stat"><div class="num">${boxes[2]}</div><div class="lbl">Box 2 (3일)</div></div>
-          <div class="leitner-stat"><div class="num">${boxes[3]}</div><div class="lbl">Box 3 (7일)</div></div>
-          <div class="leitner-stat"><div class="num">${boxes[4]}</div><div class="lbl">Box 4 (15일)</div></div>
+          <div class="leitner-stat"><div class="num">${caughtSpecies}</div><div class="lbl">잡은 종류</div></div>
+          <div class="leitner-stat"><div class="num">${totalCaught}</div><div class="lbl">총 포획 수</div></div>
+          <div class="leitner-stat"><div class="num">${totalCorrect}</div><div class="lbl">맞힌 문제</div></div>
+          <div class="leitner-stat"><div class="num">${totalWrong}</div><div class="lbl">틀린 문제</div></div>
         `;
 
         if (currentQuestion) {
@@ -5258,7 +5257,7 @@
       });
 
       els.resetProgressBtn.addEventListener('click', () => {
-        if (!confirm('라이트너 박스 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
+        if (!confirm('학습 기록과 게임 시간을 초기화할까요? (등록한 사진과 추가 단어는 유지됩니다)')) return;
         appState.energyMinutes = 0;
         appState.celebrated30 = false;
         pending30Celebration = false;
@@ -5932,18 +5931,16 @@
                 drawTraceCanvas();
               }, 1300);
             } else {
-              // 10 reps done -> award +1 minute!
-              addEnergy(1);
+              // 10 reps done -> practice complete (no extra +1분)
               appState.wrongLetters = [];
               saveState();
               renderEnergyAndHeader();
-              showFloatingReward('+1분 ⚡');
               els.writingHint.textContent = stepJump > 1
-                ? `🎉 초고속 통과${finishTimeMsg}! '${item.letter}' 마스터! +1분!`
-                : `🎉 10번 완료${finishTimeMsg}! '${item.letter}' 마스터! +1분!`;
+                ? `🎉 초고속 통과${finishTimeMsg}! '${item.letter}' 쓰기 완료!`
+                : `🎉 10번 완료${finishTimeMsg}! '${item.letter}' 쓰기 통과!`;
               els.writingHint.className = 'writing-hint ok';
               playChime(880, 0.22);
-              speakKo(stepJump > 1 ? `우와! 엄청 빨라요! 바로 통과! 에너지 1분 획득!` : `우와! 10번 다 썼어요! 에너지 1분 획득!`, 0.92);
+              speakKo(`우와! 쓰기 연습 완료! 이제 다시 도전해 봐요!`, 0.92);
 
               const finishedLetter = item.letter;
               setTimeout(() => {
@@ -5953,11 +5950,7 @@
                 stopWritingTimer(true);
                 els.writingModal.classList.remove('open');
                 renderEnergyAndHeader();
-                showToast(`'${finishedLetter}' 쓰기 완료! (+1분 ⚡)`);
-                if (pending30Celebration) {
-                  pending30Celebration = false;
-                  setTimeout(trigger30MinCelebration, 500);
-                }
+                showToast(`'${finishedLetter}' 쓰기 연습 완료! 👏`);
               }, 1500);
             }
           } else {
@@ -6346,7 +6339,7 @@
           els.catchStatusPill.textContent = '🍌 나나열매 냠냠! 포켓몬이 얌전히 기다려줘요!';
         } else if (berryId === 'pinap') {
           catchState.pinapBonus = true;
-          els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 사탕 2배 & 에너지 보너스!';
+          els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 사탕 2배 & 선물 보너스!';
         } else if (berryId === 'golden') {
           catchState.calmed = true;
           els.catchPokemonZone.classList.add('calmed');
@@ -6970,7 +6963,6 @@
 
         let bonusMsg = ` (🍬 사탕 +${candyGain})`;
         if (catchState.pinapBonus) {
-          addEnergy(1);
           const extra = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 35 },
             { kind: 'ball', id: 'great', w: 35 },
@@ -6980,7 +6972,7 @@
           const extraLabel = extra.kind === 'ball' ? BALL_TYPES[extra.id].name : BERRY_TYPES[extra.id].name;
           if (extra.kind === 'ball') appState.inventory.balls[extra.id] = (appState.inventory.balls[extra.id] || 0) + 1;
           else appState.inventory.berries[extra.id] = (appState.inventory.berries[extra.id] || 0) + 1;
-          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & +1분 & ${extraLabel}!)`;
+          bonusMsg = ` (🍍 사탕 2배 +${candyGain} & ${extraLabel}!)`;
         } else if (Math.random() < 0.35) {
           const gift = pickWeightedItem([
             { kind: 'berry', id: 'razz', w: 32 },
