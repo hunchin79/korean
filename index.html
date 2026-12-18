@@ -8829,9 +8829,9 @@
       const WORLD_CAM_Y = 1.35;
       const WORLD_Z_START = 1.25;
       const WORLD_Z_POKE = 5.20;
-      const WORLD_GRAVITY = 12.2;
+      const WORLD_GRAVITY = 21.5;
       const WORLD_CURVE_ACCEL = 4.2;
-      const WORLD_T_IDEAL = 0.64;
+      const WORLD_T_IDEAL = 0.70;
       const WORLD_R_HIT = 1.38;
 
       function getCatchWorldMetrics() {
@@ -9023,7 +9023,7 @@
         let y = yStart;
         let z = WORLD_Z_START;
         let vx = Math.max(-2.5, Math.min(2.5, vxScreen * 1.15));
-        let vy = vyIdeal * (0.58 + powerRatio * 0.50);
+        let vy = vyIdeal * (0.55 + powerRatio * 0.48);
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
 
@@ -9130,7 +9130,7 @@
             return;
           }
 
-          if (allowHitAfterBounce && z >= 4.45 && z <= 6.25 && visualNormDist <= 1.0) {
+          if (allowHitAfterBounce && z >= 4.55 && z <= 6.25 && visualNormDist <= 1.0) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
@@ -9669,9 +9669,9 @@
             const t = Math.max(0, (vyScreen - 0.15) / (0.50 - 0.15));
             powerRatio = 0.40 + t * 0.24;
           } else if (vyScreen < 1.85) {
-            // Normal kid flick smoothly scales to reach the Pokemon
+            // Normal kid flick smoothly scales to reach the Pokemon with a crisp rising-then-falling arc
             const t = (vyScreen - 0.50) / (1.85 - 0.50);
-            powerRatio = 0.72 + t * 0.34;
+            powerRatio = 0.78 + t * 0.28;
           } else {
             // Extreme fast fling arcs higher to reach jumping Pokemon or overshoot resting heads
             const t = Math.min(1.0, (vyScreen - 1.85) / 1.55);
