@@ -6781,7 +6781,7 @@
                 : `🎉 10번 완료${finishTimeMsg}! '${item.letter}' 쓰기 통과!`;
               els.writingHint.className = 'writing-hint ok';
               playChime(880, 0.22);
-              speakKo(`우와! 쓰기 연습 완료! 이제 다시 도전해 봐요!`, 0.92);
+              speakKo('우와! 쓰기 연습 완료! 다시 포켓몬을 잡으러 가볼까요?', 0.92);
 
               const finishedLetter = item.letter;
               setTimeout(() => {
@@ -6790,7 +6790,11 @@
                 writingSession.activeItem = null;
                 stopWritingTimer(true);
                 els.writingModal.classList.remove('open');
+                clearTimeout(advanceTimer);
+                clearTimeout(feedbackSpeakTimer);
+                els.postWrongActions.classList.remove('visible');
                 renderEnergyAndHeader();
+                renderMapScreen();
                 showToast(`'${finishedLetter}' 쓰기 연습 완료! 👏`);
               }, 1500);
             }
