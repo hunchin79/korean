@@ -1440,72 +1440,6 @@
       to { transform: rotate(0deg); }
     }
 
-    .catch-hits-bar {
-      position: relative;
-      background: rgba(15, 23, 42, 0.52);
-      backdrop-filter: blur(4px);
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    /* Throw Velocity Power Meter (Left side of Catch Arena) */
-    .catch-power-wrap {
-      position: absolute;
-      left: 10px;
-      top: 44%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .catch-power-track {
-      width: 14px;
-      height: 156px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #ef4444 0%, #ef4444 22%, #22c55e 24%, #22c55e 68%, #f59e0b 70%, #f59e0b 100%);
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-      position: relative;
-      overflow: visible;
-    }
-
-    .catch-power-needle {
-      position: absolute;
-      left: -6px;
-      width: 22px;
-      height: 7px;
-      border-radius: 999px;
-      background: #ffffff;
-      border: 2px solid #0f172a;
-      bottom: 50%;
-      transform: translateY(50%);
-      opacity: 0;
-      transition: bottom 0.22s ease, opacity 0.2s ease;
-    }
-
-    .catch-power-needle.show {
-      opacity: 1;
-    }
-
-    .catch-power-lbl {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(15, 23, 42, 0.68);
-      padding: 2px 5px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
     /* Pokemon GO Overworld Map Screen */
     .map-screen {
       flex: 1;
@@ -3852,7 +3786,6 @@
         </div>
         <div class="catch-hud-right">
           <button id="catchGuideBtn" type="button" class="guide-toggle-btn active">〰️ 회전선 ON</button>
-          <div id="catchHitsBar" class="catch-hits-bar">●●</div>
         </div>
       </div>
 
@@ -3870,14 +3803,6 @@
           <span class="catch-cp-sep">/</span>
           <span id="catchCpText">CP 320</span>
           <span id="catchActiveBerryBadge" class="catch-active-berry-badge hidden"></span>
-        </div>
-
-        <div class="catch-power-wrap" aria-hidden="true">
-          <span class="catch-power-lbl">세게</span>
-          <div class="catch-power-track">
-            <div id="catchPowerNeedle" class="catch-power-needle"></div>
-          </div>
-          <span class="catch-power-lbl">약함</span>
         </div>
 
         <svg id="catchGuideSvg" class="catch-guide-svg" xmlns="http://www.w3.org/2000/svg">
@@ -6300,13 +6225,11 @@
         catchRunBtn: document.getElementById('catchRunBtn'),
         catchGuideBtn: document.getElementById('catchGuideBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
-        catchHitsBar: document.getElementById('catchHitsBar'),
         catchDropBanner: document.getElementById('catchDropBanner'),
         catchNameplate: document.getElementById('catchNameplate'),
         catchNameText: document.getElementById('catchNameText'),
         catchCpText: document.getElementById('catchCpText'),
         catchActiveBerryBadge: document.getElementById('catchActiveBerryBadge'),
-        catchPowerNeedle: document.getElementById('catchPowerNeedle'),
         catchGuideSvg: document.getElementById('catchGuideSvg'),
         catchFxCanvas: document.getElementById('catchFxCanvas'),
         catchSpinRing: document.getElementById('catchSpinRing'),
@@ -8613,19 +8536,7 @@
       }
 
       function renderCatchHitsBar() {
-        const selBallId = ensureUsableBallSelected();
-        const ball = BALL_TYPES[selBallId] || BALL_TYPES.poke;
-        if (ball.guaranteed) {
-          els.catchHitsBar.textContent = '🟣 100% 한방';
-          return;
-        }
-        const rate = getPreviewCatchRate();
-        const pct = Math.round(rate * 100);
-        let label = '🟢 쉬움';
-        if (rate < 0.34) label = '🔴 어려움';
-        else if (rate < 0.50) label = '🟠 조금어려움';
-        else if (rate < 0.72) label = '🟡 보통';
-        els.catchHitsBar.textContent = `${label} ${pct}%`;
+        // Hidden so child picks balls naturally without seeing numeric % hints
       }
 
       function ensureUsableBallSelected() {
@@ -8982,7 +8893,6 @@
         const initBall = ensureUsableBallSelected();
         catchState.heldItem = { kind: 'ball', id: initBall };
 
-        els.catchPowerNeedle.classList.remove('show');
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
         els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
@@ -9074,12 +8984,7 @@
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         const m = getCatchWorldMetrics();
 
-        // Update throw power needle on left meter (0.35..1.40 -> 0%..100%)
-        const needlePct = Math.max(0, Math.min(100, ((powerRatio - 0.35) / 1.05) * 100));
-        els.catchPowerNeedle.style.bottom = `${needlePct}%`;
-        els.catchPowerNeedle.classList.add('show');
-
-        // Setup high-DPI 3D FX canvas (shadow, ribbon trail, grass bounce puffs)
+        // Setup high-DPI 3D FX canvas (ribbon trail and grass bounce puffs)
         const canvas = els.catchFxCanvas;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.round(m.w * dpr);
