@@ -2000,8 +2000,8 @@
 
     .catch-pokemon-zone {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 176px;
+      height: 176px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -2016,7 +2016,7 @@
     }
 
     .catch-pokemon-zone.jumping {
-      animation: pokeWildJump 0.68s cubic-bezier(0.33, 1, 0.68, 1);
+      animation: pokeWildJump 0.78s cubic-bezier(0.28, 0.95, 0.55, 1);
     }
 
     .catch-pokemon-zone.jumping .catch-target-ring,
@@ -2026,32 +2026,45 @@
     }
 
     @keyframes pokeWildJump {
-      0% { transform: translateY(4px) scale(1.06, 0.92); }
-      42% { transform: translateY(-64px) scale(0.95, 1.06); }
-      82% { transform: translateY(3px) scale(1.05, 0.94); }
+      0%   { transform: translateY(5px) scale(1.08, 0.90); }
+      16%  { transform: translateY(-60px) scale(0.94, 1.07); }
+      44%  { transform: translateY(-102px) scale(0.96, 1.04); }
+      72%  { transform: translateY(-45px) scale(0.98, 1.02); }
+      88%  { transform: translateY(5px) scale(1.07, 0.92); }
       100% { transform: translateY(0) scale(1, 1); }
     }
 
-    .catch-pokemon-zone.size-small .catch-pokemon-img { width: 122px; height: 122px; }
-    .catch-pokemon-zone.size-small .catch-target-ring { width: 112px; height: 112px; }
-    .catch-pokemon-zone.size-small .catch-target-inner { width: 104px; height: 104px; }
-    .catch-pokemon-zone.size-small .catch-pokemon-shadow { width: 84px; }
+    @keyframes pokeWildJumpShadow {
+      0%   { transform: translateY(-5px) scale(1.05); opacity: 0.48; }
+      44%  { transform: translateY(102px) scale(0.55); opacity: 0.18; }
+      88%  { transform: translateY(-5px) scale(1.05); opacity: 0.48; }
+      100% { transform: translateY(0) scale(1); opacity: 0.42; }
+    }
 
-    .catch-pokemon-zone.size-medium .catch-pokemon-img { width: 158px; height: 158px; }
-    .catch-pokemon-zone.size-medium .catch-target-ring { width: 148px; height: 148px; }
-    .catch-pokemon-zone.size-medium .catch-target-inner { width: 140px; height: 140px; }
-    .catch-pokemon-zone.size-medium .catch-pokemon-shadow { width: 112px; }
+    .catch-pokemon-zone.jumping .catch-pokemon-shadow {
+      animation: pokeWildJumpShadow 0.78s cubic-bezier(0.28, 0.95, 0.55, 1);
+    }
 
-    .catch-pokemon-zone.size-large .catch-pokemon-img { width: 192px; height: 192px; }
-    .catch-pokemon-zone.size-large .catch-target-ring { width: 174px; height: 174px; }
-    .catch-pokemon-zone.size-large .catch-target-inner { width: 166px; height: 166px; }
-    .catch-pokemon-zone.size-large .catch-pokemon-shadow { width: 138px; }
+    .catch-pokemon-zone.size-small .catch-pokemon-img { width: 92px; height: 92px; }
+    .catch-pokemon-zone.size-small .catch-target-ring { width: 86px; height: 86px; }
+    .catch-pokemon-zone.size-small .catch-target-inner { width: 80px; height: 80px; }
+    .catch-pokemon-zone.size-small .catch-pokemon-shadow { width: 66px; }
+
+    .catch-pokemon-zone.size-medium .catch-pokemon-img { width: 120px; height: 120px; }
+    .catch-pokemon-zone.size-medium .catch-target-ring { width: 114px; height: 114px; }
+    .catch-pokemon-zone.size-medium .catch-target-inner { width: 106px; height: 106px; }
+    .catch-pokemon-zone.size-medium .catch-pokemon-shadow { width: 88px; }
+
+    .catch-pokemon-zone.size-large .catch-pokemon-img { width: 148px; height: 148px; }
+    .catch-pokemon-zone.size-large .catch-target-ring { width: 140px; height: 140px; }
+    .catch-pokemon-zone.size-large .catch-target-inner { width: 132px; height: 132px; }
+    .catch-pokemon-zone.size-large .catch-pokemon-shadow { width: 110px; }
 
     .catch-pokemon-shadow {
       position: absolute;
-      bottom: 16px;
-      width: 112px;
-      height: 24px;
+      bottom: 12px;
+      width: 88px;
+      height: 20px;
       border-radius: 50%;
       background: rgba(15, 35, 10, 0.42);
       filter: blur(3px);
@@ -2106,8 +2119,8 @@
 
     .catch-target-ring {
       position: absolute;
-      width: 148px;
-      height: 148px;
+      width: 114px;
+      height: 114px;
       border-radius: 999px;
       border: 4px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
@@ -2117,8 +2130,8 @@
 
     .catch-target-inner {
       position: absolute;
-      width: 140px;
-      height: 140px;
+      width: 106px;
+      height: 106px;
       border-radius: 999px;
       border: 4px solid #22c55e;
       animation: targetRingShrink 1.6s linear infinite;
@@ -2145,8 +2158,8 @@
     }
 
     .catch-pokemon-img {
-      width: 162px;
-      height: 162px;
+      width: 120px;
+      height: 120px;
       object-fit: contain;
       filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.28));
       pointer-events: none;
@@ -3892,7 +3905,7 @@
 
         <div id="catchFlyingBerry" class="catch-flying-berry" aria-hidden="true"></div>
 
-        <div id="catchStatusPill" class="catch-status-pill">볼을 위로 쓱 던져보세요!</div>
+        <div id="catchStatusPill" class="catch-status-pill wobble-quiet"></div>
 
         <!-- Expandable Item Selection Trays -->
         <div id="catchBerryTray" class="catch-item-tray" aria-label="열매 선택 목록"></div>
@@ -8527,7 +8540,7 @@
             catchState.isJumping = false;
             els.catchPokemonZone.classList.remove('jumping');
             scheduleNextWildJump();
-          }, 560);
+          }, 640);
         }, delayMs);
       }
 
@@ -8716,7 +8729,6 @@
           card.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!info.infinite && count <= 0) {
-              els.catchStatusPill.textContent = `${info.name}이 없어요! 몬스터볼은 무한대로 쓸 수 있어요!`;
               playChime(240, 0.08);
               return;
             }
@@ -8727,7 +8739,6 @@
             renderCatchHitsBar();
             renderCatchInventoryUI();
             playChime(659.25, 0.07);
-            els.catchStatusPill.textContent = `${info.name} 선택! (${info.effect}) 위로 쓱 던져보세요!`;
           });
           els.catchBallTray.appendChild(card);
         });
@@ -8747,12 +8758,10 @@
         if (catchState.phase !== 'ready' || !catchState.char) return;
         const count = appState.inventory.berries[berryId] || 0;
         if (count <= 0) {
-          els.catchStatusPill.textContent = `${BERRY_TYPES[berryId].name}가 없어요! 다른 열매나 볼을 써봐요!`;
           playChime(240, 0.08);
           return;
         }
         if (catchState.activeBerry) {
-          els.catchStatusPill.textContent = '이미 열매를 먹었어요! 이제 볼을 던져볼까요?';
           toggleCatchTray(null);
           playChime(330, 0.07);
           return;
@@ -8763,8 +8772,6 @@
         toggleCatchTray(null);
         renderCatchInventoryUI();
         playChime(659.25, 0.08);
-        const info = BERRY_TYPES[berryId];
-        els.catchStatusPill.textContent = `🎁 ${info.name} 준비! 포켓몬을 향해 위로 쓱 던져 먹여주세요!`;
       }
 
       function onBerryThrowHit(berryId) {
@@ -8775,21 +8782,16 @@
         saveState();
 
         const info = BERRY_TYPES[berryId];
-        if (berryId === 'razz') {
-          els.catchStatusPill.textContent = '🍓 라즈열매 냠냠! 포획 원이 초록빛으로 쉬워졌어요!';
-        } else if (berryId === 'nanab') {
+        if (berryId === 'nanab') {
           catchState.calmed = true;
           stopWildJumpLoop();
           els.catchPokemonZone.classList.add('calmed');
-          els.catchStatusPill.textContent = '🍌 나나열매 냠냠! 포켓몬이 얌전히 기다려줘요!';
         } else if (berryId === 'pinap') {
           catchState.pinapBonus = true;
-          els.catchStatusPill.textContent = '🍍 파인열매 냠냠! 잡으면 사탕 2배 & 선물 보너스!';
         } else if (berryId === 'golden') {
           catchState.calmed = true;
           stopWildJumpLoop();
           els.catchPokemonZone.classList.add('calmed');
-          els.catchStatusPill.textContent = '✨ 황금라즈 냠냠! 포획 확률이 엄청 높아졌어요!';
         }
 
         els.catchBallWrap.style.transition = 'opacity 0.15s ease';
@@ -8815,7 +8817,6 @@
       function onBerryThrowMiss(berryId) {
         els.catchBallWrap.style.transition = 'opacity 0.2s ease';
         els.catchBallWrap.style.opacity = '0';
-        els.catchStatusPill.textContent = `앗! ${BERRY_TYPES[berryId].name}가 빗나갔어요! 포켓몬 쪽으로 다시 던져봐요!`;
         playChime(260, 0.1);
         setTimeout(() => {
           if (!els.catchModal.classList.contains('open')) return;
@@ -8830,7 +8831,8 @@
         catchState.spinAccumRad = 0;
         catchState.prevTheta = null;
         catchState.trail = [];
-        els.catchStatusPill.classList.remove('wobble-quiet');
+        els.catchStatusPill.textContent = '';
+        els.catchStatusPill.classList.add('wobble-quiet');
         if (els.catchBallDock) els.catchBallDock.classList.remove('throwing');
         els.catchBallWrap.classList.remove('flying', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock', 'curve-charged', 'curve-ccw');
         els.catchBallWrap.style.transition = '';
@@ -8869,7 +8871,7 @@
         const yPoke = WORLD_CAM_Y - ((pokeCy - horizonY) / focal) * WORLD_Z_POKE;
         const xPoke = ((pokeCx - w * 0.5) / focal) * WORLD_Z_POKE;
         const yGroundNear = WORLD_CAM_Y - ((dockCy + 38 - horizonY) / focal) * WORLD_Z_START;
-        const yGroundPoke = WORLD_CAM_Y - ((pokeCy + 74 - horizonY) / focal) * WORLD_Z_POKE;
+        const yGroundPoke = WORLD_CAM_Y - ((pokeCy + 56 - horizonY) / focal) * WORLD_Z_POKE;
 
         return {
           w, h, focal, horizonY,
@@ -8984,8 +8986,8 @@
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
         els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
-        els.catchStatusPill.classList.remove('wobble-quiet');
-        els.catchStatusPill.textContent = '볼이나 열매를 위로 쓱 던져보세요!';
+        els.catchStatusPill.textContent = '';
+        els.catchStatusPill.classList.add('wobble-quiet');
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
 
         if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
@@ -9060,16 +9062,9 @@
         const spinDir = catchState.spinDir;
         catchState.phase = 'flying';
         els.catchGuideSvg.style.opacity = '0';
+        els.catchStatusPill.textContent = '';
+        els.catchStatusPill.classList.add('wobble-quiet');
         els.catchBallWrap.classList.remove('curve-charged', 'curve-ccw');
-        if (isThrowingBerry) {
-          els.catchStatusPill.textContent = `🍓 ${BERRY_TYPES[berryId].name} 슝! 포켓몬에게 날아간다!`;
-        } else if (ballType === 'master') {
-          els.catchStatusPill.textContent = '🟣 마스터볼 발사!! 100% 명중!';
-        } else {
-          els.catchStatusPill.textContent = wasCurve
-            ? `🌀 ${ballInfo.name} 회전 커브볼 발사!!`
-            : `얍! ${ballInfo.name} 날아간다!`;
-        }
         playChime((!isThrowingBerry && ballType === 'master') ? 880 : (wasCurve ? 698.46 : 587.33), 0.09);
 
         // Snap projectile back cleanly to dock before measuring metrics
@@ -9311,17 +9306,6 @@
       function onPokeballMiss(wasCurve = false, missReason = 'side') {
         els.catchBallWrap.style.transition = 'opacity 0.2s ease';
         els.catchBallWrap.style.opacity = '0';
-        if (missReason === 'short') {
-          els.catchStatusPill.textContent = '앗! 힘이 약해서 앞에 떨어졌어요! 조금 더 위로 쓱!';
-        } else if (missReason === 'over') {
-          els.catchStatusPill.textContent = '우와, 너무 세게 던져서 위로 넘어갔어요! 가운데로 쓱!';
-        } else if (missReason === 'left' || missReason === 'right') {
-          els.catchStatusPill.textContent = wasCurve
-            ? '커브볼이 옆으로 빗나갔어요! 회전 방향 반대쪽 점선으로 던져봐요!'
-            : '앗! 옆으로 빗나갔어요! 포켓몬을 향해 던져봐요!';
-        } else {
-          els.catchStatusPill.textContent = '어이쿠! 빗나갔어요! 다시 한 번 던져봐요!';
-        }
         playChime(240, 0.12);
         setTimeout(() => {
           if (!els.catchModal.classList.contains('open')) return;
@@ -9339,8 +9323,6 @@
         vibrateDevice(30);
         playChime(420, 0.08);
         setTimeout(() => playChime(290, 0.11), 90);
-        els.catchStatusPill.classList.remove('wobble-quiet');
-        els.catchStatusPill.textContent = '🦘 폴짝! 점프해서 피했어요! 내려오면 던져봐요!';
         scheduleCatchTimer(() => {
           if (!els.catchModal.classList.contains('open')) return;
           ensureUsableBallSelected();
@@ -9382,8 +9364,8 @@
         setTimeout(() => playChime(262, 0.18), 240);
 
         els.catchRewardCard.classList.add('hidden');
-        els.catchStatusPill.classList.remove('wobble-quiet');
-        els.catchStatusPill.textContent = `💨 앗! ${name}(이)가 도망가 버렸어요!`;
+        els.catchStatusPill.textContent = '';
+        els.catchStatusPill.classList.add('wobble-quiet');
         speakKo(`앗! ${name}가 풀숲으로 도망가 버렸어요! 다음엔 꼭 잡아봐요!`, 0.92);
         els.catchNextBtn.textContent = '🗺️ 다른 포켓몬 찾으러 가기!';
         els.catchNextBtn.classList.add('visible');
@@ -9405,12 +9387,13 @@
         els.catchFlashBurst.classList.add('active');
         els.catchPokemonZone.classList.add('absorbed');
         els.catchBallWrap.classList.remove('flying', 'curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
+        els.catchStatusPill.classList.remove('wobble-quiet');
         if (ballInfo.guaranteed) {
-          els.catchStatusPill.textContent = '🟣✨ 마스터볼 명중!!';
+          els.catchStatusPill.textContent = '🟣✨ 마스터볼!!';
         } else if (wasCurve) {
           els.catchStatusPill.textContent = grade === '엑설런트!!'
-            ? `🌀✨ 엑설런트 커브볼!!`
-            : `🌀 ${grade} 커브볼!`;
+            ? `🌀✨ 엑설런트!`
+            : `🌀 ${grade}`;
         } else {
           els.catchStatusPill.textContent = grade === '엑설런트!!'
             ? `✨ 엑설런트!!`
@@ -9467,8 +9450,6 @@
               renderCatchInventoryUI();
               vibrateDevice([40, 40, 40]);
               playChime(280, 0.14);
-              els.catchStatusPill.classList.remove('wobble-quiet');
-              els.catchStatusPill.textContent = `앗! ${catchState.char.name}(이)가 튀어나왔어요!`;
               resetCatchBallReady();
             }, resolveDelay);
           }
@@ -9665,6 +9646,7 @@
         if (catchState.phase !== 'ready') return;
         e.preventDefault();
         if (catchState.openTray) toggleCatchTray(null);
+        if (els.catchBallDock) els.catchBallDock.classList.add('throwing');
         catchState.pointerId = e.pointerId;
         catchState.startX = e.clientX;
         catchState.startY = e.clientY;
@@ -9706,7 +9688,6 @@
           catchState.spinDir = catchState.spinAccumRad >= 0 ? 1 : -1;
           els.catchBallWrap.classList.add('curve-charged');
           els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
-          els.catchStatusPill.textContent = '🌀 커브볼 충전 완료! 노란 점선을 따라 던져봐요!';
           playChime(740, 0.08);
           updateCatchGuideLine();
         } else if (catchState.isCurveCharged && Math.abs(catchState.spinAccumRad) >= 1.5) {
@@ -9753,25 +9734,18 @@
           launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
         } else {
           // Finished spinning or tiny tap -> snap projectile back ready cleanly
+          if (els.catchBallDock) els.catchBallDock.classList.remove('throwing');
           els.catchBallWrap.style.transition = '';
           els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1)';
-          if (catchState.heldItem && catchState.heldItem.kind === 'berry') {
-            els.catchStatusPill.textContent = `🍓 ${BERRY_TYPES[catchState.heldItem.id].name}를 포켓몬에게 위로 쓱 던져보세요!`;
-          } else if (catchState.isCurveCharged) {
-            els.catchStatusPill.textContent = '🌀 회전 중! 이제 노란 점선 방향으로 쓱 던져보세요!';
-          } else {
-            els.catchStatusPill.textContent = '볼을 손가락으로 위로 쓱 밀어서 던져보세요!';
-          }
         }
       }
 
       els.catchBallWrap.addEventListener('pointerup', handleCatchBallPointerEnd);
       els.catchBallWrap.addEventListener('pointercancel', handleCatchBallPointerEnd);
 
-      // Clicking Pokemon gently reminds child to swipe-throw the Pokeball
+      // Clicking Pokemon gently reminds child without distracting text
       els.catchPokemonZone.addEventListener('click', () => {
         if (catchState.phase === 'ready') {
-          els.catchStatusPill.textContent = '아래 볼을 손가락으로 위로 쓱 던져보세요!';
           playChime(440, 0.06);
         }
       });
