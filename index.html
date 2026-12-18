@@ -3742,7 +3742,7 @@
         { name: '장침바루', series: '포켓몬', stage: 2, pokeId: 904 },
       ];
 
-      const APP_DECK_VERSION = 7;
+      const APP_DECK_VERSION = 8;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
@@ -3813,13 +3813,48 @@
           .map((x) => x.idx);
       }
 
+      function getTrainerHangulLimits(trainerLv = 1) {
+        const lv = Math.max(1, Number(trainerLv) || 1);
+        if (lv <= 10) {
+          // Lv.1: ㅏ, Lv.2: ㅏㅑ, Lv.3: ㅏㅑㅓ ... Lv.10: ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ (no double cho, no 받침)
+          return { maxHasJong: 0, maxVowelRank: lv - 1, allowDoubleCho: false };
+        }
+        if (lv <= 12) {
+          return { maxHasJong: 0, maxVowelRank: 9, allowDoubleCho: true };
+        }
+        if (lv <= 14) {
+          return { maxHasJong: 0, maxVowelRank: 99, allowDoubleCho: true };
+        }
+        return { maxHasJong: 1, maxVowelRank: 99, allowDoubleCho: true };
+      }
+
+      function getLevelAllowedBlankIndices(name, trainerLv = (typeof appState !== 'undefined' && appState ? appState.trainerLevel : 1)) {
+        const ordered = getWordOrderedBlankIndices(name);
+        if (ordered.length <= 1) return ordered;
+        const limits = getTrainerHangulLimits(trainerLv);
+        const chars = [...name];
+        const allowed = ordered.filter((idx) => {
+          const ch = chars[idx];
+          if (!/^[가-힣]$/.test(ch)) return false;
+          const d = getSyllableDifficulty(ch);
+          return (
+            d.hasJong <= limits.maxHasJong &&
+            d.vowelRank <= limits.maxVowelRank &&
+            (limits.allowDoubleCho || d.choRank < 20)
+          );
+        });
+        return allowed.length > 0 ? allowed : [ordered[0]];
+      }
+
       function getWordDifficultyScore(char) {
         const chars = [...char.name].filter((ch) => /^[가-힣]$/.test(ch));
         const diffs = (chars.length > 0 ? chars : [...char.name]).map(getSyllableDifficulty);
         let minDiff = diffs[0];
         let maxVowelRank = 0;
+        let hasDoubleCho = 0;
         for (const d of diffs) {
           if (d.vowelRank > maxVowelRank) maxVowelRank = d.vowelRank;
+          if (d.choRank >= 20) hasDoubleCho = 1;
           if (
             d.hasJong < minDiff.hasJong ||
             (d.hasJong === minDiff.hasJong && (d.vowelRank < minDiff.vowelRank || (d.vowelRank === minDiff.vowelRank && d.choRank < minDiff.choRank)))
@@ -3831,6 +3866,7 @@
           stage: char.stage,
           minHasJong: minDiff.hasJong,
           minVowelRank: minDiff.vowelRank,
+          hasDoubleCho,
           maxVowelRank,
           minChoRank: minDiff.choRank,
         };
@@ -3843,6 +3879,7 @@
           (sa.stage - sb.stage) ||
           (sa.minHasJong - sb.minHasJong) ||
           (sa.minVowelRank - sb.minVowelRank) ||
+          (sa.hasDoubleCho - sb.hasDoubleCho) ||
           (sa.maxVowelRank - sb.maxVowelRank) ||
           (sa.minChoRank - sb.minChoRank)
         );
@@ -4640,7 +4677,7 @@
         const batchCursorOffset = new Map();
         return chosen.map((char) => {
           const card = getCardState(char.name);
-          const orderedBlanks = getWordOrderedBlankIndices(char.name);
+          const orderedBlanks = getLevelAllowedBlankIndices(char.name);
           const extra = batchCursorOffset.get(char.name) || 0;
           batchCursorOffset.set(char.name, extra + 1);
           const cursor = ((card.blankCursor || 0) + extra) % orderedBlanks.length;
@@ -4696,7 +4733,7 @@
           const chars = getFilteredCharacters();
           if (chars.length === 0) return null;
           const ch = chars[Math.floor(Math.random() * chars.length)];
-          const orderedBlanks = getWordOrderedBlankIndices(ch.name);
+          const orderedBlanks = getLevelAllowedBlankIndices(ch.name);
           return {
             char: ch,
             blankIdx: orderedBlanks[Math.floor(Math.random() * orderedBlanks.length)],
@@ -5133,7 +5170,7 @@
           if (!picked.some((p) => p.name === ch.name)) picked.push(ch);
         }
         freePracticeSpawns = picked.slice(0, MAP_SLOTS.length).map((ch) => {
-          const orderedBlanks = getWordOrderedBlankIndices(ch.name);
+          const orderedBlanks = getLevelAllowedBlankIndices(ch.name);
           return {
             char: ch,
             blankIdx: orderedBlanks[Math.floor(Math.random() * orderedBlanks.length)],
