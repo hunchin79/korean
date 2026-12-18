@@ -8853,6 +8853,7 @@
         els.catchBallWrap.style.transform = 'translate(0px, 0px) scale(1) rotate(0deg)';
         els.catchBallWrap.style.opacity = '1';
         els.catchBallWrap.style.zIndex = '6';
+        if (els.catchFxCanvas) els.catchFxCanvas.style.zIndex = '4';
         clearCatchFxCanvas();
         scheduleNextWildJump();
       }
@@ -9054,7 +9055,7 @@
         let y = yStart;
         let z = WORLD_Z_START;
         let vx = Math.max(-1.8, Math.min(1.8, vxScreen * 0.82));
-        let vy = vyIdeal * (0.55 + powerRatio * 0.48);
+        let vy = vyIdeal * (0.48 + powerRatio * 0.55);
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
 
@@ -9142,7 +9143,7 @@
           const calmBonus = catchState.calmed ? 1.16 : 1.0;
           const ballHitScale = isThrowingBerry ? 1.15 : (ballInfo ? ballInfo.hitScale : 1.0);
           const hitRx = (Math.max(58, artW * 0.56) + ballR * 0.85) * ballHitScale * calmBonus;
-          const hitRy = (Math.max(42, artH * 0.36) + ballR * 0.45) * ballHitScale * calmBonus;
+          const hitRy = (Math.max(44, artH * 0.46) + ballR * 0.60) * ballHitScale * calmBonus;
           const midSx = (proj.sx + prevProj.sx) * 0.5;
           const midSy = (proj.sy + prevProj.sy) * 0.5;
           const ndNow = Math.hypot((proj.sx - artCx) / hitRx, (proj.sy - artCy) / hitRy);
@@ -9152,16 +9153,16 @@
           const hitSx = useMid ? midSx : proj.sx;
           const hitSy = useMid ? midSy : proj.sy;
           const artBottomRel = artRect.bottom - arenaRect.top;
-          const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 3.9 && hitSy <= artBottomRel - 4);
+          const allowHitAfterBounce = (bounces === 0) || (bounces === 1 && firstBounceZ >= 3.2 && hitSy <= artBottomRel - 2);
 
-          // 1) Visual hit: whenever the flying ball/berry actually overlaps the Pokemon picture inside depth slice
+          // 1) Visual hit: whenever the flying ball/berry actually touches the Pokemon (ignoring perspective near-front)
           if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
             clearCatchFxCanvas();
             onPokeballHit(artCx - m.dockCx, artCy - m.dockCy, wasCurve, '마스터 캐치!!', ballType);
             return;
           }
 
-          if (allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 4.10 && z <= 6.60 && visualNormDist <= 1.0) {
+          if (allowHitAfterBounce && (vy < 0 || bounces > 0) && z >= 3.55 && z <= 6.55 && visualNormDist <= 1.0) {
             if (isThrowingBerry) {
               clearCatchFxCanvas();
               onBerryThrowHit(berryId);
@@ -9255,13 +9256,23 @@
           }
           ctx.restore();
 
-          // Move ball/berry element in 3D perspective & send behind Pokemon once past Z_POKE
-          els.catchBallWrap.style.zIndex = z > WORLD_Z_POKE ? '1' : '6';
+          // Keep FX trail behind Pokemon once ball passes behind WORLD_Z_POKE (never pierce body)
+          if (els.catchFxCanvas) {
+            els.catchFxCanvas.style.zIndex = z > WORLD_Z_POKE ? '2' : '4';
+          }
+
+          // Move ball/berry element in 3D perspective; once behind Pokemon, tuck behind z-index & fade out cleanly
+          const isBehindPokemon = z > WORLD_Z_POKE;
+          els.catchBallWrap.style.zIndex = isBehindPokemon ? '1' : '6';
+          els.catchBallWrap.style.opacity = isBehindPokemon
+            ? String(Math.max(0, 1 - (z - WORLD_Z_POKE) * 0.78).toFixed(2))
+            : '1';
           els.catchBallWrap.style.transform = `translate(${proj.sx - m.dockCx}px, ${proj.sy - m.dockCy}px) scale(${proj.scale}) rotate(${rotDeg}deg)`;
 
           const outOfBounds = proj.sx < -65 || proj.sx > m.w + 65 || proj.sy < -75 || proj.sy > m.h + 75;
           const settled = bounces >= 2 && Math.abs(vy) < 0.75;
-          if (settled || z > 12.5 || outOfBounds || flightSec > 1.75) {
+          const fadedBehind = isBehindPokemon && z > 6.55;
+          if (settled || fadedBehind || z > 12.5 || outOfBounds || flightSec > 1.75) {
             if (!crossedPokePlane && !missReason) missReason = 'short';
             clearCatchFxCanvas();
             if (isThrowingBerry) {
@@ -9378,6 +9389,7 @@
         const startScale = Math.max(0.22, Math.min(0.42, hitScale || 0.28));
 
         els.catchBallWrap.style.zIndex = '7';
+        els.catchBallWrap.style.opacity = '1';
         els.catchBallWrap.style.transition = 'none';
         els.catchBallWrap.style.transform = `translate(${hitX}px, ${hitY}px) scale(${startScale}) rotate(0deg)`;
         void els.catchBallWrap.offsetWidth;
@@ -9721,9 +9733,9 @@
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
           let powerRatio;
           if (vyScreen < 0.50) {
-            // Very weak/slow push drops short in front of the Pokemon
+            // Very weak/slow push drops short in foreground grass well below Pokemon
             const t = Math.max(0, (vyScreen - 0.15) / (0.50 - 0.15));
-            powerRatio = 0.40 + t * 0.24;
+            powerRatio = 0.34 + t * 0.18;
           } else if (vyScreen < 1.85) {
             // Normal kid flick smoothly scales to reach the Pokemon with a crisp rising-then-falling arc
             const t = (vyScreen - 0.50) / (1.85 - 0.50);
