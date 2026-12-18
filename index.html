@@ -1924,30 +1924,36 @@
       flex-wrap: wrap;
       gap: 6px;
       background: linear-gradient(90deg, rgba(254, 243, 199, 0.96), rgba(252, 231, 243, 0.96));
-      color: #9d174d;
-      border: 1.5px solid #f472b6;
+      border: 2px solid #f472b6;
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.78rem;
-      font-weight: 900;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      padding: 4px 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
       z-index: 7;
-      animation: choicePop 0.35s ease;
+      cursor: pointer;
+      animation: dropBannerFloat 1.8s ease-in-out infinite;
+    }
+
+    @keyframes dropBannerFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
     }
 
     .catch-drop-chip {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      background: rgba(255, 255, 255, 0.85);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #9d174d;
       border-radius: 999px;
-      padding: 2px 7px 2px 4px;
+      padding: 2px 9px 2px 4px;
+      font-size: 0.9rem;
+      font-weight: 900;
       border: 1px solid rgba(244, 114, 182, 0.45);
     }
 
     .catch-drop-icon {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -2190,95 +2196,142 @@
 
     .catch-reward-card {
       position: absolute;
-      top: 102px;
+      top: 108px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(92%, 342px);
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border: 3px solid #facc15;
-      border-radius: 24px;
-      padding: 12px 12px 14px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.32), 0 0 0 4px rgba(250, 204, 21, 0.28);
+      width: min(94%, 356px);
+      background: transparent;
+      border: none;
+      padding: 6px;
+      box-shadow: none;
       z-index: 12;
       text-align: center;
-      animation: rewardCardPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
-    @keyframes rewardCardPop {
-      0% { opacity: 0; transform: translateX(-50%) scale(0.76) translateY(14px); }
-      100% { opacity: 1; transform: translateX(-50%) scale(1) translateY(0); }
-    }
-
-    .catch-reward-title {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #b45309;
-      margin-bottom: 10px;
-      letter-spacing: -0.02em;
+      pointer-events: none;
     }
 
     .catch-reward-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 12px;
     }
 
     .catch-reward-tile {
       position: relative;
-      flex: 1 1 72px;
-      max-width: 86px;
-      background: linear-gradient(180deg, #fefce8 0%, #fff7ed 100%);
-      border: 2px solid #fde68a;
-      border-radius: 16px;
+      width: 82px;
+      height: 92px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 3px solid #facc15;
+      border-radius: 22px;
       padding: 8px 4px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.14);
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.25), 0 0 18px rgba(250, 204, 21, 0.55);
+    }
+
+    .catch-reward-tile.unclaimed {
+      animation: rewardBubbleFloat 1.65s ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
     }
 
     .catch-reward-tile.is-new {
       background: linear-gradient(180deg, #fef3c7 0%, #fce7f3 100%);
       border-color: #f472b6;
+      box-shadow: 0 10px 22px rgba(219, 39, 119, 0.28), 0 0 18px rgba(244, 114, 182, 0.55);
+    }
+
+    .catch-reward-tile.claimed {
+      animation: rewardBubbleCollect 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      border-color: #22c55e;
+      background: rgba(220, 252, 231, 0.92);
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);
+      cursor: default;
+    }
+
+    @keyframes rewardBubbleFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg) scale(1); }
+      50% { transform: translateY(-9px) rotate(3deg) scale(1.06); }
+    }
+
+    @keyframes rewardBubbleCollect {
+      0% { transform: scale(1.18) rotate(-4deg); }
+      55% { transform: scale(0.92) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
 
     .catch-reward-icon {
-      width: 50px;
-      height: 50px;
+      width: 54px;
+      height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
+      pointer-events: none;
     }
 
     .catch-reward-icon img {
-      width: 50px;
-      height: 50px;
+      width: 54px;
+      height: 54px;
       object-fit: contain;
       filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.2));
     }
 
     .catch-reward-qty {
-      font-size: 0.94rem;
+      font-size: 1rem;
       font-weight: 900;
       color: #15803d;
-      line-height: 1.1;
+      line-height: 1.05;
+      pointer-events: none;
     }
 
     .catch-reward-tile.is-new .catch-reward-qty {
       color: #db2777;
     }
 
-    .catch-reward-lbl {
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #475569;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .catch-reward-check {
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #22c55e;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 0.78rem;
+      font-weight: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+    }
+
+    .catch-reward-tile.claimed .catch-reward-check {
+      display: flex;
+    }
+
+    .catch-reward-pop-fx {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #facc15;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      animation: rewardPopFloat 0.65s ease-out forwards;
+    }
+
+    @keyframes rewardPopFloat {
+      0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateX(-50%) translateY(-34px) scale(1.25); }
     }
 
     .catch-reward-x2 {
@@ -2287,7 +2340,7 @@
       right: -5px;
       background: #ef4444;
       color: #ffffff;
-      font-size: 0.64rem;
+      font-size: 0.66rem;
       font-weight: 900;
       padding: 1px 6px;
       border-radius: 999px;
@@ -3102,7 +3155,7 @@
       </div>
 
       <div id="catchArena" class="catch-arena">
-        <div id="catchDropBanner" class="catch-drop-banner hidden">🎁 선물 획득!</div>
+        <div id="catchDropBanner" class="catch-drop-banner hidden"></div>
 
         <div id="catchNameplate" class="catch-nameplate">
           <svg viewBox="0 0 24 24" style="width:18px;height:18px;flex-shrink:0;" aria-hidden="true">
@@ -7353,7 +7406,7 @@
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
 
         if (Array.isArray(rewardDrops) && rewardDrops.length > 0) {
-          els.catchDropBanner.innerHTML = '<span>🎁 선물!</span>' + rewardDrops.map((d) => {
+          els.catchDropBanner.innerHTML = rewardDrops.map((d) => {
             const iconSvg = d.kind === 'ball' ? renderBallSvg(d.id) : renderBerrySvg(d.id);
             return `<span class="catch-drop-chip"><span class="catch-drop-icon">${iconSvg}</span><span>+${d.qty}</span></span>`;
           }).join('');
@@ -7856,47 +7909,61 @@
           else appState.inventory.berries[bonusGift.id] = (appState.inventory.berries[bonusGift.id] || 0) + 1;
         }
 
-        // Visual picture-first reward card for 6-year-old
+        // Floating tap-to-collect picture bubbles (zero text labels for 6-year-old)
         const artSrc = getPokemonArtworkSrc(catchState.char);
         const pokePortraitHtml = artSrc
           ? `<img src="${escapeHtml(artSrc)}" alt="${escapeHtml(name)}" />`
-          : `<div style="width:48px;height:48px;">${renderFallbackIllustration(catchState.char)}</div>`;
-        const tiles = [
-          `<div class="catch-reward-tile ${caughtTotal === 1 ? 'is-new' : ''}">
-            <div class="catch-reward-icon">${pokePortraitHtml}</div>
-            <div class="catch-reward-qty">${caughtTotal === 1 ? 'NEW!' : `×${caughtTotal}`}</div>
-            <div class="catch-reward-lbl">${escapeHtml(name)}</div>
-          </div>`,
-          `<div class="catch-reward-tile">
-            ${catchState.pinapBonus ? '<span class="catch-reward-x2">×2</span>' : ''}
-            <div class="catch-reward-icon">${renderCandySvg()}</div>
-            <div class="catch-reward-qty">+${candyGain}</div>
-            <div class="catch-reward-lbl">사탕</div>
-          </div>`,
+          : `<div style="width:52px;height:52px;">${renderFallbackIllustration(catchState.char)}</div>`;
+
+        const rewardItems = [
+          {
+            extraClass: caughtTotal === 1 ? 'is-new' : '',
+            badgeHtml: '',
+            iconHtml: pokePortraitHtml,
+            qtyText: caughtTotal === 1 ? 'NEW!' : `×${caughtTotal}`,
+            popText: caughtTotal === 1 ? '✨ NEW!' : '✨ 잡았다!',
+          },
+          {
+            extraClass: '',
+            badgeHtml: catchState.pinapBonus ? '<span class="catch-reward-x2">×2</span>' : '',
+            iconHtml: renderCandySvg(),
+            qtyText: `+${candyGain}`,
+            popText: `✨ +${candyGain}`,
+          },
         ];
         if (gainedXp > 0) {
-          tiles.push(`<div class="catch-reward-tile">
-            <div class="catch-reward-icon">${renderXpStarSvg()}</div>
-            <div class="catch-reward-qty">+1</div>
-            <div class="catch-reward-lbl">레벨 별</div>
-          </div>`);
+          rewardItems.push({
+            extraClass: '',
+            badgeHtml: '',
+            iconHtml: renderXpStarSvg(),
+            qtyText: '+1',
+            popText: '⭐ +1',
+          });
         }
         if (bonusGift) {
           const giftSvg = bonusGift.kind === 'ball' ? renderBallSvg(bonusGift.id) : renderBerrySvg(bonusGift.id);
-          const giftName = bonusGift.kind === 'ball' ? BALL_TYPES[bonusGift.id].shortName : BERRY_TYPES[bonusGift.id].shortName;
-          tiles.push(`<div class="catch-reward-tile">
-            <div class="catch-reward-icon">${giftSvg}</div>
-            <div class="catch-reward-qty">+1</div>
-            <div class="catch-reward-lbl">${escapeHtml(giftName)}</div>
-          </div>`);
+          rewardItems.push({
+            extraClass: '',
+            badgeHtml: '',
+            iconHtml: giftSvg,
+            qtyText: '+1',
+            popText: '🎁 +1',
+          });
         }
-        els.catchRewardCard.innerHTML = `<div class="catch-reward-title">🎉 ${escapeHtml(name)} 잡았다!</div><div class="catch-reward-grid">${tiles.join('')}</div>`;
+
+        const tiles = rewardItems.map((item, idx) => `
+          <button type="button" class="catch-reward-tile unclaimed ${item.extraClass}" style="--delay:${(idx * 0.16).toFixed(2)}s" data-pop-label="${item.popText}">
+            <span class="catch-reward-check" aria-hidden="true">✓</span>
+            ${item.badgeHtml}
+            <div class="catch-reward-icon">${item.iconHtml}</div>
+            <div class="catch-reward-qty">${item.qtyText}</div>
+          </button>`
+        );
+        els.catchRewardCard.innerHTML = `<div class="catch-reward-grid">${tiles.join('')}</div>`;
         els.catchRewardCard.classList.remove('hidden');
 
         els.catchStatusPill.classList.remove('wobble-quiet');
-        els.catchStatusPill.textContent = wasCurve
-          ? `🌀🎉 ${ballInfo.name} 커브볼로 ${name} 포획!`
-          : `🎉 신난다! ${name}(을)를 잡았다!`;
+        els.catchStatusPill.textContent = `🎉 ${name}!`;
 
         saveState();
         renderEnergyAndHeader();
@@ -7928,6 +7995,41 @@
         els.catchModal.classList.remove('open');
         playChime(392, 0.08);
         renderMapScreen();
+      });
+
+      els.catchDropBanner.addEventListener('click', (e) => {
+        e.stopPropagation();
+        playChime(880, 0.08);
+        vibrateDevice(25);
+        els.catchDropBanner.classList.add('hidden');
+      });
+
+      els.catchRewardCard.addEventListener('click', (e) => {
+        const tile = e.target.closest('.catch-reward-tile');
+        if (!tile || !tile.classList.contains('unclaimed')) return;
+        e.stopPropagation();
+        tile.classList.remove('unclaimed');
+        tile.classList.add('claimed');
+
+        const fx = document.createElement('span');
+        fx.className = 'catch-reward-pop-fx';
+        fx.textContent = tile.getAttribute('data-pop-label') || '✨';
+        tile.appendChild(fx);
+        setTimeout(() => fx.remove(), 660);
+
+        const allTiles = els.catchRewardCard.querySelectorAll('.catch-reward-tile');
+        const claimedCount = els.catchRewardCard.querySelectorAll('.catch-reward-tile.claimed').length;
+        playChime(740 + claimedCount * 110, 0.1);
+        vibrateDevice(35);
+
+        if (claimedCount >= allTiles.length && allTiles.length > 0) {
+          setTimeout(() => {
+            playChime(1046.5, 0.12);
+            setTimeout(() => playChime(1318.5, 0.18), 90);
+            vibrateDevice([45, 40, 80]);
+            launchConfetti();
+          }, 120);
+        }
       });
 
       els.catchBerryBtn.addEventListener('click', (e) => {
