@@ -874,6 +874,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 8px;
     }
 
     .segmented-group {
@@ -1016,6 +1018,55 @@
       text-align: center;
       color: #1e293b;
       background: #f8fafc;
+    }
+
+    .stepper-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .stepper-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stepper-num {
+      width: 60px;
+      padding: 5px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    .stepper-delta-btn {
+      flex: 1;
+      min-width: 44px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
 
     .backup-textarea {
@@ -4582,6 +4633,7 @@
         <button id="parentUnlockMoreBtn" type="button" class="parent-unlock-btn">🔒 부모님 제한 풀기 (더 풀기 / 자유 탐험)</button>
         <div id="doneParentUnlockedBox" class="done-parent-unlocked-box hidden">
           <button id="moreCardsBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); box-shadow: 0 5px 0 #0369a1;" type="button">➕ 오늘 10개 더 풀기!</button>
+          <button id="moreTimeBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); box-shadow: 0 5px 0 #5b21b6;" type="button">⏱️ 오늘 10분 더 열기!</button>
           <button id="freePracticeBtn" class="big-action-btn" type="button">🔁 자유 탐험(무제한) 열기</button>
         </div>
       </div>
@@ -4640,25 +4692,29 @@
             <button type="button" class="seg-btn" data-stage="2">2단계만<br><small>(받침 포함)</small></button>
             <button type="button" class="seg-btn" data-stage="all">전체<br><small>(1+2단계)</small></button>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
-            <span style="font-size:0.84rem;font-weight:700;">하루 목표 개수 (모음 순서: ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ)</span>
-            <select id="dailyLimitSelect" class="select-input" style="width:auto;padding:6px 10px;">
-              <option value="5">5개</option>
-              <option value="10">10개 (추천)</option>
-              <option value="15">15개</option>
-              <option value="20">20개</option>
-              <option value="0">전체</option>
-            </select>
+          <div class="stepper-card">
+            <div class="stepper-head">
+              <span>📚 하루 기본 목표 개수</span>
+              <span id="dailyLimitBadge" style="font-size:0.78rem;font-weight:800;color:#2563eb;">10개</span>
+            </div>
+            <div class="stepper-row">
+              <button id="dailyLimitDecBtn" type="button" class="small-btn" style="padding:6px 10px;">－</button>
+              <input id="dailyLimitInput" class="stepper-num" type="number" min="0" max="100" step="1" value="10" />
+              <span style="font-size:0.78rem;font-weight:700;color:#475569;">개</span>
+              <button id="dailyLimitIncBtn" type="button" class="small-btn blue" style="padding:6px 10px;">＋</button>
+              <button id="dailyLimitUnlimitedBtn" type="button" class="small-btn" style="margin-left:auto;padding:6px 10px;font-size:0.76rem;">무제한</button>
+            </div>
+            <span style="font-size:0.72rem;color:#64748b;">모음 순서: ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ (0 또는 무제한 = 전체)</span>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:0.84rem;font-weight:700;">⚡ 쓰기 빠른 통과 기준</span>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <select id="writeSpeedSelect" class="select-input" style="width:auto;padding:6px 8px;">
+          <div class="stepper-card">
+            <span style="font-size:0.84rem;font-weight:700;color:#1e293b;">⚡ 쓰기 빠른 통과 기준</span>
+            <div class="stepper-row" style="flex-wrap:nowrap;">
+              <select id="writeSpeedSelect" class="select-input" style="flex:1;min-width:0;padding:7px 10px;">
                 <option value="easy">여유 (6살 처음)</option>
                 <option value="normal">표준 (추천)</option>
                 <option value="fast">도전 (엄청 빠르게)</option>
               </select>
-              <button id="testWriteSpeedBtn" type="button" class="small-btn blue" style="padding:6px 8px;font-size:0.74rem;white-space:nowrap;">⏱️ 속도 재보기</button>
+              <button id="testWriteSpeedBtn" type="button" class="small-btn blue" style="padding:7px 10px;font-size:0.76rem;white-space:nowrap;flex-shrink:0;">⏱️ 속도 재보기</button>
             </div>
           </div>
           <div class="throw-power-card">
@@ -4689,15 +4745,54 @@
             <input id="autoOpenWriteToggle" type="checkbox" />
             틀리면 바로 손가락 따라쓰기 창 열기
           </label>
-          <div style="display:flex;flex-direction:column;gap:6px;padding-top:6px;border-top:1px dashed #cbd5e1;">
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;font-weight:700;">
-              <span>🔒 오늘 문제 제한 상태</span>
-              <span id="parentDailyStatusText" style="color:#0284c7;">오늘 남은 문제 10개</span>
+          <div class="stepper-card" style="background:#f0f9ff;border-color:#bae6fd;">
+            <div class="stepper-head">
+              <span>🔒 오늘 남은 문제 조절</span>
+              <span id="parentDailyStatusText" style="color:#0284c7;font-size:0.78rem;font-weight:800;">오늘 남은 문제 10개</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="small-btn stepper-delta-btn" data-queue-delta="-5">-5</button>
+              <button type="button" class="small-btn stepper-delta-btn" data-queue-delta="-1">-1</button>
+              <button type="button" class="small-btn blue stepper-delta-btn" data-queue-delta="1">+1</button>
+              <button type="button" class="small-btn blue stepper-delta-btn" data-queue-delta="5">+5</button>
+            </div>
+            <div class="stepper-row">
+              <input id="todayQueueInput" class="stepper-num" type="number" min="0" max="100" step="1" value="10" />
+              <button id="applyTodayQueueBtn" type="button" class="small-btn blue" style="padding:6px 10px;font-size:0.76rem;">개 적용</button>
+              <button id="resetTodayQueueBtn" type="button" class="small-btn" style="margin-left:auto;padding:6px 9px;font-size:0.74rem;">↺ 기본값</button>
             </div>
             <div class="btn-row">
-              <button id="parentAddMoreBtn" type="button" class="small-btn blue">➕ 오늘 10개 더 풀기</button>
               <button id="parentFreePracticeBtn" type="button" class="small-btn green">🔓 자유 탐험 열기</button>
               <button id="parentRelockBtn" type="button" class="small-btn red hidden">🔒 자유 탐험 끄기</button>
+            </div>
+          </div>
+
+          <div class="stepper-card" style="background:#f5f3ff;border-color:#ddd6fe;">
+            <div class="stepper-head">
+              <span>⏱️ 하루 시간 제한 (일반+자유 탐험)</span>
+              <span id="parentTimeStatusText" style="color:#6d28d9;font-size:0.78rem;font-weight:800;">끄기 (제한 없음)</span>
+            </div>
+            <div class="stepper-row">
+              <span style="font-size:0.76rem;font-weight:700;color:#5b21b6;">기본</span>
+              <button id="timeLimitDecBtn" type="button" class="small-btn" style="padding:5px 9px;">－</button>
+              <input id="timeLimitInput" class="stepper-num" type="number" min="0" max="180" step="1" value="0" />
+              <span style="font-size:0.76rem;font-weight:700;color:#475569;">분</span>
+              <button id="timeLimitIncBtn" type="button" class="small-btn blue" style="padding:5px 9px;">＋</button>
+              <button id="timeLimitOffBtn" type="button" class="small-btn" style="padding:5px 8px;font-size:0.72rem;">끄기</button>
+              <button id="timeLimit15Btn" type="button" class="small-btn" style="padding:5px 8px;font-size:0.72rem;">15분</button>
+            </div>
+            <div id="todayTimeControlsWrap" class="hidden" style="display:flex;flex-direction:column;gap:6px;padding-top:4px;border-top:1px dashed #c4b5fd;">
+              <div class="stepper-row">
+                <button type="button" class="small-btn stepper-delta-btn" data-time-delta="-5">-5분</button>
+                <button type="button" class="small-btn stepper-delta-btn" data-time-delta="-1">-1분</button>
+                <button type="button" class="small-btn blue stepper-delta-btn" data-time-delta="1">+1분</button>
+                <button type="button" class="small-btn blue stepper-delta-btn" data-time-delta="5">+5분</button>
+              </div>
+              <div class="stepper-row">
+                <span style="font-size:0.76rem;font-weight:700;color:#5b21b6;">남은 시간</span>
+                <input id="todayTimeInput" class="stepper-num" type="number" min="0" max="180" step="1" value="15" />
+                <button id="applyTodayTimeBtn" type="button" class="small-btn blue" style="padding:6px 10px;font-size:0.76rem;">분 적용</button>
+              </div>
             </div>
           </div>
         </div>
@@ -4705,8 +4800,8 @@
         <!-- Trainer Level Management -->
         <div class="section-box">
           <h3 class="section-title">
-            <span>2. 트레이너 레벨 관리 (Lv. 1 ~ 50)</span>
-            <span id="parentEnergyReadout" style="color: #ef4444;">Lv.1 (0/100)</span>
+            <span>2. 트레이너 레벨 관리 (Lv.1~50)</span>
+            <span id="parentEnergyReadout" style="color: #ef4444; white-space: nowrap;">Lv.1 (0/100)</span>
           </h3>
           <div class="btn-row">
             <button type="button" class="small-btn" data-level-delta="-1">-1 레벨</button>
@@ -6525,7 +6620,8 @@
         celebrated30: false,
         settings: {
           stageFilter: 'all', // '1' | '2' | 'all'
-          dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
+          dailyLimit: 10,     // 0(unlimited) | 1..100
+          timeLimitMinutes: 0, // 0(off) | 1..180
           writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
           throwPower: 50, // 0..100 (higher requires firmer upward flick)
           throwPowerVersion: 3,
@@ -6543,6 +6639,7 @@
         partnerName: '피카츄',
         trainerOutfit: 'casual', // 'casual' | 'taekwondo'
         dailyQueue: null, // { deckVersion, date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
+        dailyTime: null,  // { date, remainingSec }
         inventoryDate: null,
         inventory: {
           balls: { poke: 999, great: 99, ultra: 49, master: 3 },
@@ -6631,6 +6728,24 @@
           const throwPower = (parsed.settings?.throwPowerVersion === 3 && Number.isFinite(rawThrowPower))
             ? Math.max(0, Math.min(100, Math.round(rawThrowPower)))
             : 50;
+          const dailyLimit = Number.isFinite(rawLimit)
+            ? Math.max(0, Math.min(100, Math.round(rawLimit)))
+            : 10;
+          const rawTimeLimit = Number(parsed.settings?.timeLimitMinutes);
+          const timeLimitMinutes = Number.isFinite(rawTimeLimit)
+            ? Math.max(0, Math.min(180, Math.round(rawTimeLimit)))
+            : 0;
+          const parsedDailyTime = (
+            parsed.dailyTime &&
+            typeof parsed.dailyTime === 'object' &&
+            typeof parsed.dailyTime.date === 'string' &&
+            Number.isFinite(Number(parsed.dailyTime.remainingSec))
+          )
+            ? {
+                date: parsed.dailyTime.date,
+                remainingSec: Math.max(0, Math.floor(Number(parsed.dailyTime.remainingSec))),
+              }
+            : null;
 
           return {
             trainerLevel,
@@ -6639,7 +6754,8 @@
             celebrated30: Boolean(parsed.celebrated30),
             settings: {
               stageFilter: ['1', '2', 'all'].includes(parsed.settings?.stageFilter) ? parsed.settings.stageFilter : 'all',
-              dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
+              dailyLimit,
+              timeLimitMinutes,
               writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
               throwPower,
               throwPowerVersion: 3,
@@ -6657,6 +6773,7 @@
             partnerName,
             trainerOutfit,
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
+            dailyTime: parsedDailyTime,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
               balls: parsedBalls ? {
@@ -7303,9 +7420,9 @@
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
-      function buildDailyQueueItems(excludeNames = new Set()) {
+      function buildDailyQueueItems(excludeNames = new Set(), countOverride = null) {
         const { samePool, revisitPool, lowerPool, higherPool, poolChars } = getLevelPools(excludeNames);
-        const limit = appState.settings.dailyLimit;
+        const limit = countOverride !== null ? Math.max(0, Math.round(Number(countOverride) || 0)) : appState.settings.dailyLimit;
 
         if (poolChars.length === 0) return [];
 
@@ -7397,14 +7514,204 @@
         ensureDailyQueue();
       }
 
-      function appendMoreToDailyQueue() {
+      function appendMoreToDailyQueue(countOverride = null) {
         const dq = ensureDailyQueue();
         const existingNames = new Set(dq.items.map((it) => it.name));
-        const more = buildDailyQueueItems(existingNames);
+        const batch = countOverride !== null
+          ? Math.max(1, Math.round(Number(countOverride) || 1))
+          : (appState.settings.dailyLimit > 0 ? appState.settings.dailyLimit : 10);
+        let more = buildDailyQueueItems(existingNames, batch);
+        if (more.length < batch) {
+          const extra = buildDailyQueueItems(new Set(), batch - more.length);
+          more = [...more, ...extra];
+        }
         if (more.length === 0) return 0;
-        dq.items.push(...more);
+        dq.items.push(...more.slice(0, batch));
         saveState();
-        return more.length;
+        return Math.min(batch, more.length);
+      }
+
+      function setTodayQueueCount(targetCount, silent = false) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(targetCount) || 0)));
+        const dq = ensureDailyQueue();
+        const prev = dq.items.length;
+        if (clamped < prev) {
+          dq.items = dq.items.slice(0, clamped);
+          freePracticeMode = false;
+          saveState();
+        } else if (clamped > prev) {
+          const need = clamped - prev;
+          appendMoreToDailyQueue(need);
+          freePracticeMode = false;
+        } else {
+          freePracticeMode = false;
+          saveState();
+        }
+        renderEnergyAndHeader();
+        renderParentModal();
+        renderMapScreen();
+        if (!silent) {
+          showToast(clamped === 0
+            ? '오늘 남은 문제를 0개로 맞췄어요.'
+            : `오늘 남은 문제를 ${dq.items.length}개로 맞췄어요.`);
+        }
+      }
+
+      function adjustTodayQueueCount(delta) {
+        const dq = ensureDailyQueue();
+        setTodayQueueCount(dq.items.length + Number(delta || 0), false);
+      }
+
+      // Daily Play Time Limit Engine (Option A: active in both normal & free practice modes)
+      let dailyTimeTickerId = null;
+      let dailyTimeSaveCounter = 0;
+
+      function ensureDailyTime() {
+        const limitMins = Math.max(0, Math.round(Number(appState.settings?.timeLimitMinutes) || 0));
+        if (limitMins <= 0) {
+          return { enabled: false, remainingSec: 0 };
+        }
+        const today = getTodayStr();
+        if (!appState.dailyTime || typeof appState.dailyTime !== 'object' || appState.dailyTime.date !== today) {
+          appState.dailyTime = { date: today, remainingSec: limitMins * 60 };
+          saveState();
+        }
+        return {
+          enabled: true,
+          remainingSec: Math.max(0, Math.floor(Number(appState.dailyTime.remainingSec) || 0)),
+        };
+      }
+
+      function isTimeLimitExpired() {
+        if (parentDemoMode) return false;
+        const dt = ensureDailyTime();
+        return dt.enabled && dt.remainingSec <= 0;
+      }
+
+      function formatRemainMinutesShort(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        if (s <= 0) return '0분';
+        if (s < 60) return `${s}초`;
+        return `${Math.ceil(s / 60)}분`;
+      }
+
+      function formatRemainFull(sec) {
+        const s = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}분 ${String(r).padStart(2, '0')}초`;
+      }
+
+      function setDailyTimeLimitMinutes(mins, resetToday = true, announce = false) {
+        const clamped = Math.max(0, Math.min(180, Math.round(Number(mins) || 0)));
+        appState.settings.timeLimitMinutes = clamped;
+        if (clamped <= 0) {
+          appState.dailyTime = null;
+        } else if (resetToday || !appState.dailyTime || appState.dailyTime.date !== getTodayStr()) {
+          appState.dailyTime = { date: getTodayStr(), remainingSec: clamped * 60 };
+        }
+        saveState();
+        renderEnergyAndHeader();
+        renderParentModal();
+        renderMapScreen();
+        if (announce) {
+          showToast(clamped <= 0
+            ? '하루 시간 제한을 껐어요.'
+            : `하루 시간 제한을 ${clamped}분으로 설정했어요.`);
+        }
+      }
+
+      function setTodayRemainingMinutes(targetMins, announce = true) {
+        const clamped = Math.max(0, Math.min(180, Math.round(Number(targetMins) || 0)));
+        if ((appState.settings.timeLimitMinutes || 0) <= 0 && clamped > 0) {
+          appState.settings.timeLimitMinutes = clamped;
+        }
+        if ((appState.settings.timeLimitMinutes || 0) > 0) {
+          appState.dailyTime = { date: getTodayStr(), remainingSec: clamped * 60 };
+        }
+        saveState();
+        renderEnergyAndHeader();
+        renderParentModal();
+        renderMapScreen();
+        if (announce) {
+          showToast(`오늘 남은 시간을 ${clamped}분으로 맞췄어요.`);
+        }
+      }
+
+      function adjustTodayRemainingMinutes(deltaMins) {
+        const dt = ensureDailyTime();
+        if (!dt.enabled) return;
+        const nextSec = Math.max(0, Math.min(180 * 60, dt.remainingSec + Math.round(Number(deltaMins) || 0) * 60));
+        appState.dailyTime = { date: getTodayStr(), remainingSec: nextSec };
+        saveState();
+        renderEnergyAndHeader();
+        renderParentModal();
+        renderMapScreen();
+        showToast(`오늘 남은 시간: ${formatRemainFull(nextSec)}`);
+      }
+
+      function updateLiveTimeBadges() {
+        const dt = ensureDailyTime();
+        if (!dt.enabled) return;
+        const tLabel = `⏱️ ${formatRemainMinutesShort(dt.remainingSec)}`;
+        const dq = ensureDailyQueue();
+        if (els.queueCountPill) {
+          els.queueCountPill.textContent = freePracticeMode
+            ? `자유 · ${tLabel}`
+            : `${tLabel} · ${dq.items.length}개`;
+        }
+        if (els.mapRemainPill) {
+          els.mapRemainPill.textContent = freePracticeMode
+            ? tLabel
+            : `${tLabel} · ${dq.items.length}마리`;
+        }
+      }
+
+      function isInActiveEncounterOrModal() {
+        return (
+          (els.catchModal && els.catchModal.classList.contains('open')) ||
+          (els.writingModal && els.writingModal.classList.contains('open')) ||
+          (els.evoExamModal && els.evoExamModal.classList.contains('open')) ||
+          (els.evoCinemaModal && els.evoCinemaModal.classList.contains('open')) ||
+          (els.questionCard && !els.questionCard.classList.contains('hidden'))
+        );
+      }
+
+      function startDailyTimeTicker() {
+        if (dailyTimeTickerId) clearInterval(dailyTimeTickerId);
+        dailyTimeTickerId = setInterval(() => {
+          if (parentDemoMode) return;
+          if ((appState.settings.timeLimitMinutes || 0) <= 0) return;
+          if (document.visibilityState !== 'visible') return;
+          if (els.parentModal && els.parentModal.classList.contains('open')) return;
+          if (els.lockModal && els.lockModal.classList.contains('open')) return;
+          if (els.celebrationModal && els.celebrationModal.classList.contains('open')) return;
+          if (els.doneScreen && els.doneScreen.classList.contains('visible')) return;
+
+          const dt = ensureDailyTime();
+          if (dt.remainingSec <= 0) {
+            if (!isInActiveEncounterOrModal()) {
+              renderMapScreen();
+            }
+            return;
+          }
+          appState.dailyTime.remainingSec = Math.max(0, dt.remainingSec - 1);
+          updateLiveTimeBadges();
+          dailyTimeSaveCounter += 1;
+          if (dailyTimeSaveCounter >= 10 || appState.dailyTime.remainingSec === 0) {
+            dailyTimeSaveCounter = 0;
+            saveState();
+          }
+          if (appState.dailyTime.remainingSec === 0 && !isInActiveEncounterOrModal()) {
+            renderMapScreen();
+          }
+        }, 1000);
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden' && !parentDemoMode && (appState.settings.timeLimitMinutes || 0) > 0) {
+            saveState();
+          }
+        });
       }
 
       function getActiveQueueItem() {
@@ -7605,6 +7912,7 @@
         parentUnlockMoreBtn: document.getElementById('parentUnlockMoreBtn'),
         doneParentUnlockedBox: document.getElementById('doneParentUnlockedBox'),
         moreCardsBtn: document.getElementById('moreCardsBtn'),
+        moreTimeBtn: document.getElementById('moreTimeBtn'),
         freePracticeBtn: document.getElementById('freePracticeBtn'),
         seriesBadge: document.getElementById('seriesBadge'),
         cardStageBadge: document.getElementById('cardStageBadge'),
@@ -7735,7 +8043,11 @@
         parentTestBossBtn: document.getElementById('parentTestBossBtn'),
         parentExitDemoBtn: document.getElementById('parentExitDemoBtn'),
         stageFilterGroup: document.getElementById('stageFilterGroup'),
-        dailyLimitSelect: document.getElementById('dailyLimitSelect'),
+        dailyLimitBadge: document.getElementById('dailyLimitBadge'),
+        dailyLimitDecBtn: document.getElementById('dailyLimitDecBtn'),
+        dailyLimitInput: document.getElementById('dailyLimitInput'),
+        dailyLimitIncBtn: document.getElementById('dailyLimitIncBtn'),
+        dailyLimitUnlimitedBtn: document.getElementById('dailyLimitUnlimitedBtn'),
         writeSpeedSelect: document.getElementById('writeSpeedSelect'),
         testWriteSpeedBtn: document.getElementById('testWriteSpeedBtn'),
         throwPowerBadge: document.getElementById('throwPowerBadge'),
@@ -7744,9 +8056,20 @@
         autoSpeakToggle: document.getElementById('autoSpeakToggle'),
         autoOpenWriteToggle: document.getElementById('autoOpenWriteToggle'),
         parentDailyStatusText: document.getElementById('parentDailyStatusText'),
-        parentAddMoreBtn: document.getElementById('parentAddMoreBtn'),
+        todayQueueInput: document.getElementById('todayQueueInput'),
+        applyTodayQueueBtn: document.getElementById('applyTodayQueueBtn'),
+        resetTodayQueueBtn: document.getElementById('resetTodayQueueBtn'),
         parentFreePracticeBtn: document.getElementById('parentFreePracticeBtn'),
         parentRelockBtn: document.getElementById('parentRelockBtn'),
+        parentTimeStatusText: document.getElementById('parentTimeStatusText'),
+        timeLimitDecBtn: document.getElementById('timeLimitDecBtn'),
+        timeLimitInput: document.getElementById('timeLimitInput'),
+        timeLimitIncBtn: document.getElementById('timeLimitIncBtn'),
+        timeLimitOffBtn: document.getElementById('timeLimitOffBtn'),
+        timeLimit15Btn: document.getElementById('timeLimit15Btn'),
+        todayTimeControlsWrap: document.getElementById('todayTimeControlsWrap'),
+        todayTimeInput: document.getElementById('todayTimeInput'),
+        applyTodayTimeBtn: document.getElementById('applyTodayTimeBtn'),
         parentEnergyReadout: document.getElementById('parentEnergyReadout'),
         resetEnergyBtn: document.getElementById('resetEnergyBtn'),
         dueTodayCountText: document.getElementById('dueTodayCountText'),
@@ -7840,9 +8163,17 @@
         els.stageBadge.textContent = filterMap[appState.settings.stageFilter] || '전체';
 
         const dq = ensureDailyQueue();
-        els.queueCountPill.textContent = freePracticeMode
-          ? '자유 탐험'
-          : `남은 ${dq.items.length}개`;
+        const dt = ensureDailyTime();
+        if (dt.enabled) {
+          const tLabel = `⏱️ ${formatRemainMinutesShort(dt.remainingSec)}`;
+          els.queueCountPill.textContent = freePracticeMode
+            ? `자유 · ${tLabel}`
+            : `${tLabel} · ${dq.items.length}개`;
+        } else {
+          els.queueCountPill.textContent = freePracticeMode
+            ? '자유 탐험'
+            : `남은 ${dq.items.length}개`;
+        }
 
         const wrongCount = appState.wrongLetters.length;
         els.wrongCountBadge.textContent = String(wrongCount);
@@ -8290,7 +8621,8 @@
         renderEnergyAndHeader();
 
         const spawns = getMapSpawnItems();
-        if (spawns.length === 0 && !freePracticeMode) {
+        const timeExpired = isTimeLimitExpired();
+        if ((spawns.length === 0 && !freePracticeMode) || timeExpired) {
           els.mapScreen.classList.add('hidden');
           els.questionCard.classList.add('hidden');
           els.doneScreen.classList.add('visible');
@@ -8305,22 +8637,30 @@
               : '전체';
           const limitNum = appState.settings.dailyLimit;
           const limitText = limitNum > 0 ? `${limitNum}개` : '전체';
-          els.doneTitleText.textContent = limitNum > 0
-            ? `오늘의 ${limitNum}문제 완료! 내일 또 만나요! 🌙`
-            : '오늘의 카드를 모두 풀었어요! 🌙';
           const lv = appState.trainerLevel || 1;
           const xp = appState.trainerXp || 0;
           const need = getXpNeededForLevel(lv);
-          els.doneSummaryText.textContent = lv >= MAX_TRAINER_LEVEL
-            ? `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 마스터 Lv.${MAX_TRAINER_LEVEL} 달성!`
-            : `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 현재 Lv.${lv} (다음 레벨까지 ${Math.max(0, need - xp)}마리!)`;
-          els.doneTomorrowPill.textContent = `📅 내일(${addDaysStr(getTodayStr(), 1)}) 새 문제가 자동으로 열려요!`;
-
-          const moreAvailable = getRemainingQueue().total > 0;
-          els.moreCardsBtn.classList.toggle('hidden', !moreAvailable);
-          if (moreAvailable) {
-            const batch = limitNum > 0 ? limitNum : '남은';
-            els.moreCardsBtn.textContent = `➕ 오늘 ${batch}개 더 풀기!`;
+          if (timeExpired) {
+            els.doneTitleText.textContent = '오늘의 놀이 시간이 끝났어요! 🌙';
+            els.doneSummaryText.textContent = `오늘 정해진 ${appState.settings.timeLimitMinutes}분 동안 재미있게 한글 포켓몬을 잡았어요! 현재 Lv.${lv}`;
+            els.doneTomorrowPill.textContent = `📅 내일(${addDaysStr(getTodayStr(), 1)}) 시간이 다시 충전돼요!`;
+            els.moreTimeBtn.classList.remove('hidden');
+            els.moreCardsBtn.classList.add('hidden');
+          } else {
+            els.doneTitleText.textContent = limitNum > 0
+              ? `오늘의 ${limitNum}문제 완료! 내일 또 만나요! 🌙`
+              : '오늘의 카드를 모두 풀었어요! 🌙';
+            els.doneSummaryText.textContent = lv >= MAX_TRAINER_LEVEL
+              ? `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 마스터 Lv.${MAX_TRAINER_LEVEL} 달성!`
+              : `${filterLabel} 오늘 준비된 ${limitText} 마리를 모두 만났어요! 현재 Lv.${lv} (다음 레벨까지 ${Math.max(0, need - xp)}마리!)`;
+            els.doneTomorrowPill.textContent = `📅 내일(${addDaysStr(getTodayStr(), 1)}) 새 문제가 자동으로 열려요!`;
+            els.moreTimeBtn.classList.add('hidden');
+            const moreAvailable = getRemainingQueue().total > 0;
+            els.moreCardsBtn.classList.toggle('hidden', !moreAvailable);
+            if (moreAvailable) {
+              const batch = limitNum > 0 ? limitNum : 10;
+              els.moreCardsBtn.textContent = `➕ 오늘 ${batch}개 더 풀기!`;
+            }
           }
           return;
         }
@@ -8330,7 +8670,14 @@
         els.mapScreen.classList.remove('hidden');
 
         els.mapTopBanner.textContent = '포켓몬을 잡자';
-        if (freePracticeMode) {
+        const dtMap = ensureDailyTime();
+        if (dtMap.enabled) {
+          const tLabel = `⏱️ ${formatRemainMinutesShort(dtMap.remainingSec)}`;
+          const dq = ensureDailyQueue();
+          els.mapRemainPill.textContent = freePracticeMode
+            ? tLabel
+            : `${tLabel} · ${dq.items.length}마리`;
+        } else if (freePracticeMode) {
           els.mapRemainPill.textContent = '자유 탐험';
         } else {
           const dq = ensureDailyQueue();
@@ -8929,7 +9276,11 @@
         els.stageFilterGroup.querySelectorAll('.seg-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.stage === appState.settings.stageFilter);
         });
-        els.dailyLimitSelect.value = String(appState.settings.dailyLimit);
+        const curDailyLimit = Math.max(0, Math.min(100, Math.round(Number(appState.settings.dailyLimit) || 0)));
+        if (els.dailyLimitInput) els.dailyLimitInput.value = String(curDailyLimit);
+        if (els.dailyLimitBadge) els.dailyLimitBadge.textContent = curDailyLimit === 0 ? '무제한 (전체)' : `${curDailyLimit}개`;
+        if (els.dailyLimitUnlimitedBtn) els.dailyLimitUnlimitedBtn.classList.toggle('blue', curDailyLimit === 0);
+
         els.writeSpeedSelect.value = appState.settings.writeSpeedLevel || 'normal';
         syncThrowPowerUi();
         els.autoSpeakToggle.checked = appState.settings.autoSpeak;
@@ -8942,9 +9293,7 @@
           : `Lv.${lv} (${xp}/${need})`;
 
         const dq = ensureDailyQueue();
-        const batch = appState.settings.dailyLimit > 0 ? appState.settings.dailyLimit : '남은';
-        els.parentAddMoreBtn.textContent = `➕ 오늘 ${batch}개 더 풀기`;
-        els.parentAddMoreBtn.disabled = getRemainingQueue().total === 0;
+        if (els.todayQueueInput) els.todayQueueInput.value = String(dq.items.length);
         els.parentRelockBtn.classList.toggle('hidden', !freePracticeMode);
         if (freePracticeMode) {
           els.parentDailyStatusText.textContent = '🔓 자유 탐험(무제한) 중';
@@ -8952,6 +9301,21 @@
           els.parentDailyStatusText.textContent = '🌙 오늘 완료 (내일까지 잠금)';
         } else {
           els.parentDailyStatusText.textContent = `오늘 남은 문제 ${dq.items.length}개`;
+        }
+
+        const timeLim = Math.max(0, Math.round(Number(appState.settings.timeLimitMinutes) || 0));
+        if (els.timeLimitInput) els.timeLimitInput.value = String(timeLim);
+        if (els.timeLimitOffBtn) els.timeLimitOffBtn.classList.toggle('blue', timeLim === 0);
+        if (els.timeLimit15Btn) els.timeLimit15Btn.classList.toggle('blue', timeLim === 15);
+        const dt = ensureDailyTime();
+        if (els.todayTimeControlsWrap) els.todayTimeControlsWrap.classList.toggle('hidden', !dt.enabled);
+        if (dt.enabled) {
+          els.parentTimeStatusText.textContent = dt.remainingSec <= 0
+            ? '🌙 오늘 시간 종료'
+            : `남은 ${formatRemainFull(dt.remainingSec)}`;
+          if (els.todayTimeInput) els.todayTimeInput.value = String(Math.ceil(dt.remainingSec / 60));
+        } else {
+          els.parentTimeStatusText.textContent = '끄기 (제한 없음)';
         }
 
         // Catch & Study stats across all characters
@@ -9141,13 +9505,32 @@
         renderMapScreen();
       });
 
-      els.dailyLimitSelect.addEventListener('change', () => {
-        appState.settings.dailyLimit = Number(els.dailyLimitSelect.value);
+      function applyDailyLimitSetting(rawVal, announce = false) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(rawVal) || 0)));
+        appState.settings.dailyLimit = clamped;
         freePracticeMode = false;
         rebuildDailyQueue();
         saveState();
         renderParentModal();
         renderMapScreen();
+        if (announce) {
+          showToast(clamped === 0
+            ? '하루 목표 개수를 무제한(전체)으로 설정했어요.'
+            : `하루 목표 개수를 ${clamped}개로 설정했어요.`);
+        }
+      }
+
+      els.dailyLimitDecBtn.addEventListener('click', () => {
+        applyDailyLimitSetting((appState.settings.dailyLimit || 0) - 1, false);
+      });
+      els.dailyLimitIncBtn.addEventListener('click', () => {
+        applyDailyLimitSetting((appState.settings.dailyLimit || 0) + 1, false);
+      });
+      els.dailyLimitInput.addEventListener('change', () => {
+        applyDailyLimitSetting(els.dailyLimitInput.value, true);
+      });
+      els.dailyLimitUnlimitedBtn.addEventListener('click', () => {
+        applyDailyLimitSetting(0, true);
       });
 
       els.writeSpeedSelect.addEventListener('change', () => {
@@ -9634,16 +10017,50 @@
         }, '🔒 부모님 제한 풀기');
       });
 
-      els.parentAddMoreBtn.addEventListener('click', () => {
-        const added = appendMoreToDailyQueue();
-        if (added > 0) {
-          freePracticeMode = false;
-          els.parentModal.classList.remove('open');
-          renderMapScreen();
-          showToast(`오늘 문제 ${added}개를 추가로 열었어요!`);
-        } else {
-          showToast('오늘 풀 수 있는 카드를 모두 완료했어요!');
-        }
+      document.querySelectorAll('[data-queue-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          adjustTodayQueueCount(Number(btn.dataset.queueDelta || 0));
+        });
+      });
+
+      els.applyTodayQueueBtn.addEventListener('click', () => {
+        setTodayQueueCount(els.todayQueueInput.value, false);
+      });
+
+      els.resetTodayQueueBtn.addEventListener('click', () => {
+        freePracticeMode = false;
+        rebuildDailyQueue();
+        saveState();
+        renderEnergyAndHeader();
+        renderParentModal();
+        renderMapScreen();
+        showToast('오늘 남은 문제를 기본값으로 되돌렸어요.');
+      });
+
+      els.timeLimitDecBtn.addEventListener('click', () => {
+        setDailyTimeLimitMinutes((appState.settings.timeLimitMinutes || 0) - 1, true, false);
+      });
+      els.timeLimitIncBtn.addEventListener('click', () => {
+        setDailyTimeLimitMinutes((appState.settings.timeLimitMinutes || 0) + 1, true, false);
+      });
+      els.timeLimitInput.addEventListener('change', () => {
+        setDailyTimeLimitMinutes(els.timeLimitInput.value, true, true);
+      });
+      els.timeLimitOffBtn.addEventListener('click', () => {
+        setDailyTimeLimitMinutes(0, true, true);
+      });
+      els.timeLimit15Btn.addEventListener('click', () => {
+        setDailyTimeLimitMinutes(15, true, true);
+      });
+
+      document.querySelectorAll('[data-time-delta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          adjustTodayRemainingMinutes(Number(btn.dataset.timeDelta || 0));
+        });
+      });
+
+      els.applyTodayTimeBtn.addEventListener('click', () => {
+        setTodayRemainingMinutes(els.todayTimeInput.value, true);
       });
 
       els.parentFreePracticeBtn.addEventListener('click', () => {
@@ -9669,6 +10086,10 @@
         } else {
           showToast('오늘 풀 수 있는 카드를 모두 완료했어요!');
         }
+      });
+
+      els.moreTimeBtn.addEventListener('click', () => {
+        adjustTodayRemainingMinutes(10);
       });
 
       els.freePracticeBtn.addEventListener('click', () => {
@@ -12924,6 +13345,7 @@
         els.doneTrainerImg.src = TRAINER_AVATAR_DATA_URI;
         syncMapBuddyIcon();
         await ImageStore.init();
+        startDailyTimeTicker();
         renderMapScreen();
       }
 
