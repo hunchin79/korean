@@ -982,6 +982,42 @@
       background: #ffffff;
     }
 
+    .throw-power-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .throw-power-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .throw-power-slider {
+      flex: 1;
+      min-width: 0;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .throw-power-num {
+      width: 64px;
+      padding: 5px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-align: center;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+
     .char-list {
       max-height: 240px;
       overflow-y: auto;
@@ -3681,6 +3717,26 @@
               <button id="testWriteSpeedBtn" type="button" class="small-btn blue" style="padding:6px 8px;font-size:0.74rem;white-space:nowrap;">⏱️ 속도 재보기</button>
             </div>
           </div>
+          <div class="throw-power-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:0.84rem;font-weight:700;">⚾ 포켓볼 던지기 강도 (0~100)</span>
+              <span id="throwPowerBadge" style="font-size:0.76rem;font-weight:800;color:#2563eb;">50 · 포켓몬GO 표준</span>
+            </div>
+            <div class="throw-power-row">
+              <span style="font-size:0.72rem;font-weight:700;color:#64748b;">0</span>
+              <input id="throwPowerRange" class="throw-power-slider" type="range" min="0" max="100" step="1" value="50" />
+              <span style="font-size:0.72rem;font-weight:700;color:#64748b;">100</span>
+              <input id="throwPowerInput" class="throw-power-num" type="number" min="0" max="100" step="1" value="50" />
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:0.72rem;color:#64748b;">클수록 더 세게 던져야 포켓몬에게 맞아요.</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="small-btn" data-throw-power="20" style="padding:4px 7px;font-size:0.72rem;">약하게 20</button>
+                <button type="button" class="small-btn blue" data-throw-power="50" style="padding:4px 7px;font-size:0.72rem;">표준 50</button>
+                <button type="button" class="small-btn" data-throw-power="75" style="padding:4px 7px;font-size:0.72rem;">세게 75</button>
+              </div>
+            </div>
+          </div>
           <label style="display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700; cursor: pointer;">
             <input id="autoSpeakToggle" type="checkbox" />
             새 문제가 나올 때 자동으로 소리 읽어주기
@@ -5420,6 +5476,7 @@
           stageFilter: 'all', // '1' | '2' | 'all'
           dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
           writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
+          throwPower: 50, // 0..100 (higher requires firmer upward flick)
           autoSpeak: true,
           autoOpenWrite: true,
           autoWriteVersion: 2,
@@ -5518,6 +5575,11 @@
             if (trainerLevel >= MAX_TRAINER_LEVEL) trainerXp = 0;
           }
 
+          const rawThrowPower = Number(parsed.settings?.throwPower);
+          const throwPower = Number.isFinite(rawThrowPower)
+            ? Math.max(0, Math.min(100, Math.round(rawThrowPower)))
+            : 50;
+
           return {
             trainerLevel,
             trainerXp,
@@ -5527,6 +5589,7 @@
               stageFilter: ['1', '2', 'all'].includes(parsed.settings?.stageFilter) ? parsed.settings.stageFilter : 'all',
               dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
               writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
+              throwPower,
               autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
               autoOpenWrite: parsed.settings?.autoWriteVersion === 2 ? Boolean(parsed.settings?.autoOpenWrite) : true,
               autoWriteVersion: 2,
@@ -6377,6 +6440,9 @@
         dailyLimitSelect: document.getElementById('dailyLimitSelect'),
         writeSpeedSelect: document.getElementById('writeSpeedSelect'),
         testWriteSpeedBtn: document.getElementById('testWriteSpeedBtn'),
+        throwPowerBadge: document.getElementById('throwPowerBadge'),
+        throwPowerRange: document.getElementById('throwPowerRange'),
+        throwPowerInput: document.getElementById('throwPowerInput'),
         autoSpeakToggle: document.getElementById('autoSpeakToggle'),
         autoOpenWriteToggle: document.getElementById('autoOpenWriteToggle'),
         parentDailyStatusText: document.getElementById('parentDailyStatusText'),
@@ -7251,6 +7317,7 @@
         savedRealStateBackup = null;
         parentDemoMode = false;
         pendingLevelUp = null;
+        saveState();
 
         els.demoModeBanner.classList.remove('visible');
         syncMapBuddyIcon();
@@ -7269,6 +7336,7 @@
         });
         els.dailyLimitSelect.value = String(appState.settings.dailyLimit);
         els.writeSpeedSelect.value = appState.settings.writeSpeedLevel || 'normal';
+        syncThrowPowerUi();
         els.autoSpeakToggle.checked = appState.settings.autoSpeak;
         els.autoOpenWriteToggle.checked = appState.settings.autoOpenWrite;
         const lv = appState.trainerLevel || 1;
@@ -7495,8 +7563,66 @@
         }
       });
 
+      function getThrowPowerValue() {
+        const raw = Number(appState.settings?.throwPower);
+        return Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 50;
+      }
+
+      function getThrowVelocityWindow(throwPower = getThrowPowerValue()) {
+        const s = Math.max(0, Math.min(100, Number(throwPower) || 0)) / 100;
+        // At 0: gentle flicks hit (minVy 0.65..3.30); at 50 (Pokemon GO std): firmer throws required (1.35..4.20); at 100: strong throws (2.05..5.10)
+        return {
+          minVy: 0.65 + s * 1.40,
+          maxVy: 3.30 + s * 1.80,
+        };
+      }
+
+      function getThrowPowerLabel(val) {
+        if (val < 30) return '약하게 · 쉬움';
+        if (val <= 65) return '포켓몬GO 표준';
+        return '세게 · 파워 투구';
+      }
+
+      function syncThrowPowerUi() {
+        const val = getThrowPowerValue();
+        if (els.throwPowerRange) els.throwPowerRange.value = String(val);
+        if (els.throwPowerInput) els.throwPowerInput.value = String(val);
+        if (els.throwPowerBadge) els.throwPowerBadge.textContent = `${val} · ${getThrowPowerLabel(val)}`;
+        document.querySelectorAll('[data-throw-power]').forEach((btn) => {
+          btn.classList.toggle('blue', Number(btn.dataset.throwPower) === val);
+        });
+      }
+
+      function applyThrowPowerSetting(rawVal, announce = false) {
+        const num = Number(rawVal);
+        const clamped = Number.isFinite(num) ? Math.max(0, Math.min(100, Math.round(num))) : 50;
+        appState.settings.throwPower = clamped;
+        if (parentDemoMode && savedRealStateBackup && savedRealStateBackup.settings) {
+          savedRealStateBackup.settings.throwPower = clamped;
+        }
+        saveState();
+        syncThrowPowerUi();
+        if (announce) {
+          showToast(`던지기 강도를 ${clamped} (${getThrowPowerLabel(clamped)})로 맞췄어요.`);
+        }
+      }
+
       els.testWriteSpeedBtn.addEventListener('click', () => {
         openWritingTestMode('카');
+      });
+
+      els.throwPowerRange.addEventListener('input', () => {
+        applyThrowPowerSetting(els.throwPowerRange.value, false);
+      });
+
+      els.throwPowerInput.addEventListener('change', () => {
+        applyThrowPowerSetting(els.throwPowerInput.value, true);
+      });
+
+      document.querySelectorAll('[data-throw-power]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyThrowPowerSetting(btn.dataset.throwPower, true);
+        });
       });
 
       els.autoSpeakToggle.addEventListener('change', () => {
@@ -9737,18 +9863,19 @@
           const arenaRect = els.catchArena.getBoundingClientRect();
           const h = Math.max(260, arenaRect.height);
           const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
+          const { minVy, maxVy } = getThrowVelocityWindow(getThrowPowerValue());
           let powerRatio;
-          if (vyScreen < 0.82) {
-            // Soft/weak flick drops short in foreground grass well below Pokemon
-            const t = Math.max(0, (vyScreen - 0.15) / (0.82 - 0.15));
+          if (vyScreen < minVy) {
+            // Soft/weak flick below configured firmness drops short in foreground grass
+            const t = Math.max(0, (vyScreen - 0.15) / Math.max(0.05, minVy - 0.15));
             powerRatio = 0.34 + t * 0.28;
-          } else if (vyScreen < 3.40) {
-            // Normal-to-hard 6yo throws smoothly arc into the Pokemon or green meadow behind it
-            const t = (vyScreen - 0.82) / (3.40 - 0.82);
+          } else if (vyScreen < maxVy) {
+            // Configured Pokémon GO firmness band arcs cleanly into the Pokemon or green meadow behind it
+            const t = (vyScreen - minVy) / Math.max(0.1, maxVy - minVy);
             powerRatio = 0.82 + t * 0.30;
           } else {
-            // Ultra-extreme full-power fling sails past the meadow into the distant mountains
-            const t = Math.min(1.0, (vyScreen - 3.40) / 1.60);
+            // Extreme full-power fling past maxVy sails past the meadow into the distant mountains
+            const t = Math.min(1.0, (vyScreen - maxVy) / 1.60);
             powerRatio = 1.12 + t * 0.28;
           }
 
