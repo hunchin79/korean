@@ -6528,7 +6528,7 @@
           dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
           writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
           throwPower: 50, // 0..100 (higher requires firmer upward flick)
-          throwPowerVersion: 2,
+          throwPowerVersion: 3,
           autoSpeak: true,
           autoOpenWrite: true,
           autoWriteVersion: 2,
@@ -6628,7 +6628,7 @@
           }
 
           const rawThrowPower = Number(parsed.settings?.throwPower);
-          const throwPower = (parsed.settings?.throwPowerVersion === 2 && Number.isFinite(rawThrowPower))
+          const throwPower = (parsed.settings?.throwPowerVersion === 3 && Number.isFinite(rawThrowPower))
             ? Math.max(0, Math.min(100, Math.round(rawThrowPower)))
             : 50;
 
@@ -6642,7 +6642,7 @@
               dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
               writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
               throwPower,
-              throwPowerVersion: 2,
+              throwPowerVersion: 3,
               autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
               autoOpenWrite: parsed.settings?.autoWriteVersion === 2 ? Boolean(parsed.settings?.autoOpenWrite) : true,
               autoWriteVersion: 2,
@@ -9167,9 +9167,9 @@
         const h = Math.max(260, arenaHeight || 560);
         const distRatio = Math.max(0, upwardDistPx) / h;
         const vyScreen = Math.max(0, (Math.max(0, recentDy) / Math.max(0.055, recentDtSec)) / h);
-        const throwScore = Math.round(Math.sqrt(distRatio * vyScreen) * 42);
-        const minScore = Math.max(10, Math.min(100, Math.round(Number(requiredPower) || 0)));
-        const maxScore = minScore + 55;
+        const throwScore = Math.round(Math.sqrt(distRatio * vyScreen) * 24);
+        const minScore = Math.max(15, Math.min(100, Math.round(Number(requiredPower) || 0)));
+        const maxScore = minScore + 38;
         let powerRatio;
         let zone;
         if (throwScore < minScore) {
@@ -9177,11 +9177,11 @@
           powerRatio = 0.34 + t * 0.34; // 0.34 .. 0.68 -> drops visibly short in foreground grass
           zone = 'short';
         } else if (throwScore < maxScore) {
-          const t = (throwScore - minScore) / 55;
+          const t = (throwScore - minScore) / 38;
           powerRatio = 0.84 + t * 0.28; // 0.84 .. 1.12 -> hits Pokemon or green meadow behind it
           zone = 'good';
         } else {
-          const t = Math.min(1.0, (throwScore - maxScore) / 35);
+          const t = Math.min(1.0, (throwScore - maxScore) / 24);
           powerRatio = 1.12 + t * 0.28; // 1.12 .. 1.40 -> sails over into distant mountains
           zone = 'over';
         }
@@ -9226,10 +9226,10 @@
         const num = Number(rawVal);
         const clamped = Number.isFinite(num) ? Math.max(0, Math.min(100, Math.round(num))) : 50;
         appState.settings.throwPower = clamped;
-        appState.settings.throwPowerVersion = 2;
+        appState.settings.throwPowerVersion = 3;
         if (parentDemoMode && savedRealStateBackup && savedRealStateBackup.settings) {
           savedRealStateBackup.settings.throwPower = clamped;
-          savedRealStateBackup.settings.throwPowerVersion = 2;
+          savedRealStateBackup.settings.throwPowerVersion = 3;
         }
         saveState();
         syncThrowPowerUi();
