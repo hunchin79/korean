@@ -1018,6 +1018,19 @@
       background: #f8fafc;
     }
 
+    .backup-textarea {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px;
+      resize: vertical;
+      background: #f8fafc;
+      color: #1e293b;
+      word-break: break-all;
+    }
+
     .char-list {
       max-height: 240px;
       overflow-y: auto;
@@ -1871,6 +1884,73 @@
       flex-shrink: 0;
       z-index: 6;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .catch-boss-bar-wrap {
+      margin-top: 6px;
+      width: min(228px, 68%);
+      background: rgba(15, 23, 42, 0.76);
+      border: 1.5px solid rgba(250, 204, 21, 0.72);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      z-index: 6;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .catch-boss-bar-wrap.boss-hit-shake {
+      animation: bossBarShake 0.34s ease;
+    }
+
+    @keyframes bossBarShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) scale(1.03); }
+      45% { transform: translateX(6px) scale(1.03); }
+      70% { transform: translateX(-4px); }
+    }
+
+    .catch-boss-icon {
+      font-size: 0.9rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .catch-boss-bar-track {
+      flex: 1;
+      height: 11px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .catch-boss-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.28s ease, background 0.28s ease;
+    }
+
+    .catch-boss-bar-fill.hp-high {
+      background: linear-gradient(90deg, #22c55e, #86efac);
+    }
+
+    .catch-boss-bar-fill.hp-mid {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+    }
+
+    .catch-boss-bar-fill.hp-low {
+      background: linear-gradient(90deg, #ef4444, #fb7185);
+    }
+
+    .catch-boss-hp-text {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #fef08a;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .catch-cp-sep {
@@ -4358,6 +4438,7 @@
           </p>
           <div class="btn-row">
             <button id="parentStartDemoBtn" type="button" class="small-btn blue" style="background:#4f46e5;border-color:#4338ca;color:#ffffff;">🧪 체험 모드 시작하기</button>
+            <button id="parentTestBossBtn" type="button" class="small-btn" style="background:#7c3aed;border-color:#5b21b6;color:#ffffff;">⚡ 전설(에너지 바) 체험</button>
             <button id="parentExitDemoBtn" type="button" class="small-btn red hidden">🛡️ 체험 종료 &amp; 아이 기록 복귀</button>
           </div>
         </div>
@@ -4499,9 +4580,27 @@
           <div id="charManagerList" class="char-list"></div>
         </div>
 
+        <!-- Data Backup & Restore -->
+        <div class="section-box" style="background:#f0fdfa;border-color:#99f6e4;">
+          <h3 class="section-title" style="color:#0f766e;">6. 💾 데이터 백업 · 다른 폰으로 옮기기</h3>
+          <p style="margin:0;font-size:0.78rem;color:#115e59;line-height:1.45;">
+            건율이가 잡은 포켓몬·사탕·레벨·즐겨찾기·설정을 <strong>백업 코드</strong>로 복사해 카톡으로 다른 폰에 보내 붙여넣거나, 파일로 저장해 불러올 수 있어요.
+          </p>
+          <div class="btn-row">
+            <button id="copyBackupCodeBtn" type="button" class="small-btn blue">📋 백업 코드 복사</button>
+            <button id="exportBackupFileBtn" type="button" class="small-btn green">💾 파일로 저장</button>
+            <button id="importBackupFileBtn" type="button" class="small-btn">📂 파일 불러오기</button>
+            <input id="importBackupFileInput" type="file" accept=".json,application/json,text/plain" class="hidden" />
+          </div>
+          <textarea id="backupCodeInput" class="backup-textarea" rows="3" placeholder="다른 폰에서 복사한 백업 코드(HG1:...)를 여기에 붙여넣으세요"></textarea>
+          <div class="btn-row">
+            <button id="importBackupCodeBtn" type="button" class="small-btn blue" style="flex:1;background:#0f766e;border-color:#115e59;color:#ffffff;">📥 백업 코드로 불러오기</button>
+          </div>
+        </div>
+
         <!-- Reset Controls -->
         <div class="section-box">
-          <h3 class="section-title">6. 초기화</h3>
+          <h3 class="section-title">7. 초기화</h3>
           <div class="btn-row">
             <button id="resetProgressBtn" type="button" class="small-btn red">학습 기록만 초기화</button>
             <button id="resetAllBtn" type="button" class="small-btn red">전체 초기화 (이미지 포함)</button>
@@ -4601,6 +4700,14 @@
           <span class="catch-cp-sep">/</span>
           <span id="catchCpText">CP 320</span>
           <span id="catchActiveBerryBadge" class="catch-active-berry-badge hidden"></span>
+        </div>
+
+        <div id="catchBossBarWrap" class="catch-boss-bar-wrap hidden" aria-label="전설 포켓몬 에너지">
+          <span class="catch-boss-icon">⚡</span>
+          <div class="catch-boss-bar-track">
+            <div id="catchBossBarFill" class="catch-boss-bar-fill hp-high" style="width:100%;"></div>
+          </div>
+          <span id="catchBossHpText" class="catch-boss-hp-text">100</span>
         </div>
 
         <canvas id="catchFxCanvas" class="catch-fx-canvas"></canvas>
@@ -5789,7 +5896,7 @@
         { name: '그우린차', series: '포켓몬', stage: 2, pokeId: 1013 },
       ];
 
-      const APP_DECK_VERSION = 10;
+      const APP_DECK_VERSION = 11;
 
       const STORAGE_KEY = 'poke_mecard_hangul_v1';
       const IMG_LS_PREFIX = 'poke_mecard_img_v1_';
@@ -6894,6 +7001,28 @@
         return false;
       }
 
+      // Authentic Pokemon GO wild spawn rules:
+      // - Wild pool: basic (unevolved) + baby-next iconic basics (피카츄, 잠만보, 루카리오 등)
+      // - Evolution-only: all other 1st & final evolutions
+      // - 1% rare boss pool: 9 Legendary/Mythical/Ultra-rare standalone Pokemon
+      const RARE_LEGENDARY_IDS = new Set([150, 151, 144, 145, 146, 489, 490, 131, 142]);
+      const BABY_POKE_IDS = new Set([172, 173, 174, 236, 238, 239, 240, 298, 360, 406, 433, 438, 439, 440, 446, 447, 458]);
+
+      function isRareLegendaryPokemon(char) {
+        return Boolean(char && char.pokeId != null && RARE_LEGENDARY_IDS.has(Number(char.pokeId)));
+      }
+
+      function isWildSpawnAllowed(char) {
+        if (!char) return false;
+        if (char.pokeId == null) return true;
+        const pid = Number(char.pokeId);
+        if (RARE_LEGENDARY_IDS.has(pid)) return false;
+        const parentId = EVO_PARENT_BY_ID[pid];
+        if (parentId === undefined) return true;
+        if (BABY_POKE_IDS.has(parentId)) return true;
+        return false;
+      }
+
       let hiddenLevelMapCacheKey = null;
       let hiddenLevelMapCache = null;
 
@@ -6939,8 +7068,9 @@
 
       function getLevelPools(excludeNames = new Set()) {
         const lvMap = getPokemonHiddenLevelMap();
-        const chars = getFilteredCharacters().filter((c) => !excludeNames.has(c.name));
-        const poolChars = chars.length > 0 ? chars : getFilteredCharacters();
+        const wildFiltered = getFilteredCharacters().filter(isWildSpawnAllowed);
+        const chars = wildFiltered.filter((c) => !excludeNames.has(c.name));
+        const poolChars = chars.length > 0 ? chars : wildFiltered;
         const trainerLv = appState.trainerLevel || 1;
 
         // Find effective target level matching trainerLv, or closest hidden level in current stage filter
@@ -6971,12 +7101,10 @@
       }
 
       function pickRareHighLevelPokemon(excludeNames = new Set()) {
-        const lvMap = getPokemonHiddenLevelMap();
-        const minRareLv = Math.min(48, Math.max((appState.trainerLevel || 1) + 10, 20));
         const all = getAllCharacters();
-        let pool = all.filter((c) => (lvMap.get(c.name) || 1) >= minRareLv && !excludeNames.has(c.name));
+        let pool = all.filter((c) => isRareLegendaryPokemon(c) && !excludeNames.has(c.name));
         if (pool.length === 0) {
-          pool = all.filter((c) => (lvMap.get(c.name) || 1) >= minRareLv);
+          pool = all.filter(isRareLegendaryPokemon);
         }
         if (pool.length === 0) return null;
         return pool[Math.floor(Math.random() * pool.length)];
@@ -7364,6 +7492,9 @@
         catchRunBtn: document.getElementById('catchRunBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
         catchDemoPowerPill: document.getElementById('catchDemoPowerPill'),
+        catchBossBarWrap: document.getElementById('catchBossBarWrap'),
+        catchBossBarFill: document.getElementById('catchBossBarFill'),
+        catchBossHpText: document.getElementById('catchBossHpText'),
         catchNameplate: document.getElementById('catchNameplate'),
         catchNameText: document.getElementById('catchNameText'),
         catchCpText: document.getElementById('catchCpText'),
@@ -7401,6 +7532,7 @@
         parentModal: document.getElementById('parentModal'),
         closeParentBtn: document.getElementById('closeParentBtn'),
         parentStartDemoBtn: document.getElementById('parentStartDemoBtn'),
+        parentTestBossBtn: document.getElementById('parentTestBossBtn'),
         parentExitDemoBtn: document.getElementById('parentExitDemoBtn'),
         stageFilterGroup: document.getElementById('stageFilterGroup'),
         dailyLimitSelect: document.getElementById('dailyLimitSelect'),
@@ -7433,6 +7565,12 @@
         totalCharCountText: document.getElementById('totalCharCountText'),
         resetProgressBtn: document.getElementById('resetProgressBtn'),
         resetAllBtn: document.getElementById('resetAllBtn'),
+        copyBackupCodeBtn: document.getElementById('copyBackupCodeBtn'),
+        exportBackupFileBtn: document.getElementById('exportBackupFileBtn'),
+        importBackupFileBtn: document.getElementById('importBackupFileBtn'),
+        importBackupFileInput: document.getElementById('importBackupFileInput'),
+        backupCodeInput: document.getElementById('backupCodeInput'),
+        importBackupCodeBtn: document.getElementById('importBackupCodeBtn'),
         celebrationModal: document.getElementById('celebrationModal'),
         celebrationTitle: document.getElementById('celebrationTitle'),
         celebrationDesc: document.getElementById('celebrationDesc'),
@@ -8788,6 +8926,214 @@
       });
 
       els.parentStartDemoBtn.addEventListener('click', enterParentDemoMode);
+      els.parentTestBossBtn.addEventListener('click', () => {
+        if (!parentDemoMode) {
+          enterParentDemoMode();
+        }
+        els.parentModal.classList.remove('open');
+        const all = getAllCharacters();
+        const preferred = ['뮤츠', '프리져', '썬더', '파이어', '뮤'];
+        let bossPool = all.filter((c) => isRareLegendaryPokemon(c) && preferred.includes(c.name));
+        if (bossPool.length === 0) bossPool = all.filter(isRareLegendaryPokemon);
+        if (bossPool.length === 0) {
+          showToast('전설 포켓몬을 찾지 못했어요.');
+          return;
+        }
+        const bossChar = bossPool[Math.floor(Math.random() * bossPool.length)];
+        openCatchModal(bossChar, 0, null);
+        showToast(`⚡ 전설 테스트: ${bossChar.name}! 에너지 바를 0으로 만들어 보세요.`);
+      });
+
+      // Backup & Restore (KakaoTalk HG1 code + JSON file)
+      function encodeBackupCode(stateObj) {
+        const payload = JSON.stringify({
+          format: 'hangul-pokemon-backup',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: stateObj,
+        });
+        const bytes = new TextEncoder().encode(payload);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return 'HG1:' + btoa(bin);
+      }
+
+      function decodeBackupPayload(rawText) {
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) throw new Error('백업 코드나 파일 내용이 비어 있어요.');
+        let jsonStr = trimmed;
+        if (trimmed.startsWith('HG1:')) {
+          const b64 = trimmed.slice(4).replace(/\s+/g, '');
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) {
+            bytes[i] = bin.charCodeAt(i);
+          }
+          jsonStr = new TextDecoder().decode(bytes);
+        }
+        const parsed = JSON.parse(jsonStr);
+        const stateCandidate = (parsed && typeof parsed === 'object' && parsed.state && typeof parsed.state === 'object')
+          ? parsed.state
+          : parsed;
+        if (
+          !stateCandidate ||
+          typeof stateCandidate !== 'object' ||
+          !(
+            'caughtCounts' in stateCandidate ||
+            'trainerLevel' in stateCandidate ||
+            'settings' in stateCandidate ||
+            'cards' in stateCandidate
+          )
+        ) {
+          throw new Error('올바른 한글 포켓몬 백업 데이터가 아니에요.');
+        }
+        return stateCandidate;
+      }
+
+      async function copyTextReliable(text) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        if (els.backupCodeInput) {
+          els.backupCodeInput.value = text;
+          els.backupCodeInput.focus();
+          els.backupCodeInput.select();
+          try {
+            return document.execCommand('copy');
+          } catch (_) {}
+        }
+        return false;
+      }
+
+      function applyRestoredBackupState(rawState) {
+        if (parentDemoMode) {
+          showToast('체험 모드를 먼저 종료한 뒤 불러와 주세요!');
+          return;
+        }
+        const speciesCount = Object.values(rawState.caughtCounts || {}).filter((v) => Number(v) > 0).length;
+        const candyTotal = Object.values(rawState.candies || {}).reduce((acc, v) => acc + Math.max(0, Number(v) || 0), 0);
+        const lv = Math.max(1, Number(rawState.trainerLevel) || 1);
+        const ok = window.confirm(
+          `이 백업으로 현재 기기 기록을 덮어쓸까요?\n\n` +
+          `• 트레이너 레벨: Lv.${lv}\n` +
+          `• 잡은 포켓몬: ${speciesCount}종\n` +
+          `• 보유 사탕 합계: ${candyTotal}개`
+        );
+        if (!ok) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(rawState));
+          appState = loadState();
+          saveState();
+          syncMapBuddyIcon();
+          syncTrainerOutfitImgs();
+          renderEnergyAndHeader();
+          renderMapScreen();
+          renderParentModal();
+          playChime(784, 0.12);
+          showToast('✅ 기록을 성공적으로 불러왔어요!');
+        } catch (err) {
+          showToast('불러오기 중 오류가 났어요: ' + (err && err.message ? err.message : '저장 실패'));
+        }
+      }
+
+      els.copyBackupCodeBtn.addEventListener('click', async () => {
+        if (parentDemoMode) {
+          showToast('체험 모드를 종료한 뒤 아이 실제 기록을 백업해 주세요!');
+          return;
+        }
+        const code = encodeBackupCode(appState);
+        els.backupCodeInput.value = code;
+        const copied = await copyTextReliable(code);
+        playChime(659.25, 0.09);
+        showToast(copied
+          ? '📋 백업 코드를 복사했어요! 카톡으로 다른 폰에 보내 붙여넣으세요.'
+          : '아래 칸에 백업 코드를 만들었어요! 길게 눌러 복사해 주세요.');
+      });
+
+      els.exportBackupFileBtn.addEventListener('click', async () => {
+        if (parentDemoMode) {
+          showToast('체험 모드를 종료한 뒤 아이 실제 기록을 백업해 주세요!');
+          return;
+        }
+        const fileName = `hangul-pokemon-backup-${getTodayStr()}.json`;
+        const jsonPayload = JSON.stringify({
+          format: 'hangul-pokemon-backup',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          state: appState,
+        }, null, 2);
+        els.backupCodeInput.value = encodeBackupCode(appState);
+
+        try {
+          const file = new File([jsonPayload], fileName, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && typeof navigator.share === 'function') {
+            await navigator.share({ title: '한글 포켓몬 백업', files: [file] });
+            showToast('💾 백업 파일을 공유했어요!');
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+
+        try {
+          const blob = new Blob([jsonPayload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          await copyTextReliable(els.backupCodeInput.value);
+          showToast('💾 백업 파일을 저장했어요! (코드도 함께 복사됨)');
+        } catch (_) {
+          await copyTextReliable(els.backupCodeInput.value);
+          showToast('파일 저장이 막혀 백업 코드를 대신 복사했어요!');
+        }
+      });
+
+      els.importBackupFileBtn.addEventListener('click', () => {
+        if (parentDemoMode) {
+          showToast('체험 모드를 먼저 종료한 뒤 불러와 주세요!');
+          return;
+        }
+        els.importBackupFileInput.value = '';
+        els.importBackupFileInput.click();
+      });
+
+      els.importBackupFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const restored = decodeBackupPayload(reader.result);
+            applyRestoredBackupState(restored);
+          } catch (err) {
+            showToast('⚠️ 백업 파일을 읽지 못했어요: ' + (err && err.message ? err.message : '형식 오류'));
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      els.importBackupCodeBtn.addEventListener('click', () => {
+        if (parentDemoMode) {
+          showToast('체험 모드를 먼저 종료한 뒤 불러와 주세요!');
+          return;
+        }
+        try {
+          const restored = decodeBackupPayload(els.backupCodeInput.value);
+          applyRestoredBackupState(restored);
+        } catch (err) {
+          showToast('⚠️ 백업 코드가 올바르지 않아요: ' + (err && err.message ? err.message : '형식 오류'));
+        }
+      });
       els.parentExitDemoBtn.addEventListener('click', exitParentDemoMode);
       els.exitDemoModeBtn.addEventListener('click', exitParentDemoMode);
 
@@ -9605,6 +9951,9 @@
         calmed: false,
         cp: 320,
         pendingHangulReward: null,
+        isBoss: false,
+        bossMaxHp: 0,
+        bossHp: 0,
         openTray: null,
         activeBallType: 'poke',
         heldItem: { kind: 'ball', id: 'poke' },
@@ -10048,6 +10397,29 @@
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
 
+      function renderCatchBossEnergyBar(dmgDelta = 0) {
+        if (!els.catchBossBarWrap || !els.catchBossBarFill || !els.catchBossHpText) return;
+        if (!catchState.isBoss) {
+          els.catchBossBarWrap.classList.add('hidden');
+          return;
+        }
+        const maxHp = Math.max(1, catchState.bossMaxHp || 100);
+        const curHp = Math.max(0, Math.min(maxHp, catchState.bossHp || 0));
+        const pct = Math.round((curHp / maxHp) * 100);
+        els.catchBossBarWrap.classList.remove('hidden');
+        els.catchBossBarFill.style.width = `${pct}%`;
+        els.catchBossBarFill.classList.remove('hp-high', 'hp-mid', 'hp-low');
+        if (pct > 55) els.catchBossBarFill.classList.add('hp-high');
+        else if (pct > 25) els.catchBossBarFill.classList.add('hp-mid');
+        else els.catchBossBarFill.classList.add('hp-low');
+        els.catchBossHpText.textContent = dmgDelta > 0 ? `${curHp} (-${dmgDelta})` : `${curHp}`;
+        if (dmgDelta > 0) {
+          els.catchBossBarWrap.classList.remove('boss-hit-shake');
+          void els.catchBossBarWrap.offsetWidth;
+          els.catchBossBarWrap.classList.add('boss-hit-shake');
+        }
+      }
+
       function openCatchModal(char, gainedMinutes, pendingHangulReward = null) {
         cancelAnimationFrame(catchState.animId);
         clearCatchTimers();
@@ -10087,12 +10459,24 @@
           catchState.fleeChance = 0.28;
         }
 
+        catchState.isBoss = isRareLegendaryPokemon(char);
+        catchState.bossMaxHp = catchState.isBoss ? 100 : 0;
+        catchState.bossHp = catchState.bossMaxHp;
+        if (catchState.isBoss) {
+          catchState.fleeChance = 0.20;
+        }
+
+        // Always start every new encounter with red Pokeball selected by default
+        appState.selectedBall = 'poke';
         const initBall = ensureUsableBallSelected();
         catchState.heldItem = { kind: 'ball', id: initBall };
 
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
-        els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
+        els.catchRewardBadge.textContent = catchState.isBoss
+          ? '✨ 전설 출현!'
+          : (freePracticeMode ? '자유 탐험' : '⚡ 야생');
+        renderCatchBossEnergyBar(0);
         updateCatchDemoPowerPill(null);
         els.catchStatusPill.textContent = '';
         els.catchStatusPill.classList.add('wobble-quiet');
@@ -10502,7 +10886,22 @@
         catchState.phase = 'wiggling';
         const ballInfo = BALL_TYPES[ballType] || BALL_TYPES.poke;
         const catchChance = computeCatchChance(ballType, catchState.activeBerry, wasCurve, grade);
-        const willCatch = ballInfo.guaranteed || (Math.random() < catchChance);
+        let willCatch;
+        let bossDmg = 0;
+        if (catchState.isBoss) {
+          const baseDmgMap = { poke: 12, great: 20, ultra: 28, master: 34 };
+          const baseDmg = baseDmgMap[ballType] || 12;
+          const berryMult = catchState.activeBerry === 'golden' ? 1.35 : (catchState.activeBerry === 'razz' ? 1.2 : 1.0);
+          const skillMult = (wasCurve ? 1.12 : 1.0) * (grade === '엑설런트!!' ? 1.15 : (grade === '그레이트!' ? 1.06 : 1.0));
+          bossDmg = ballType === 'master'
+            ? Math.max(34, Math.round(34 * berryMult))
+            : Math.round(baseDmg * berryMult * skillMult);
+          catchState.bossHp = Math.max(0, catchState.bossHp - bossDmg);
+          renderCatchBossEnergyBar(bossDmg);
+          willCatch = catchState.bossHp <= 0;
+        } else {
+          willCatch = ballInfo.guaranteed || (Math.random() < catchChance);
+        }
         catchState.attempts += 1;
 
         vibrateDevice(35);
@@ -10510,7 +10909,9 @@
         els.catchBallWrap.classList.remove('flying', 'curve-charged', 'curve-ccw', 'wiggle', 'wobble-left', 'wobble-right', 'caught-lock');
         els.catchStatusPill.classList.remove('wobble-quiet');
         if (ballInfo.guaranteed) {
-          els.catchStatusPill.textContent = '🟣✨ 마스터볼!!';
+          els.catchStatusPill.textContent = (catchState.isBoss && !willCatch)
+            ? `🟣✨ -${bossDmg}!`
+            : '🟣✨ 마스터볼!!';
         } else if (wasCurve) {
           els.catchStatusPill.textContent = grade === '엑설런트!!'
             ? `🌀✨ 엑설런트!`
@@ -11372,7 +11773,10 @@
         const evos = getNextEvolutions(ch);
         els.detailEvoList.innerHTML = '';
         if (evos.length === 0) {
-          els.detailEvoList.innerHTML = '<div class="evo-final-badge">👑 최종 단계 포켓몬이에요!</div>';
+          const hasPreEvo = ch.pokeId != null && EVO_PARENT_BY_ID[Number(ch.pokeId)] !== undefined;
+          els.detailEvoList.innerHTML = hasPreEvo
+            ? '<div class="evo-final-badge">👑 최종 진화 단계 포켓몬이에요!</div>'
+            : '<div class="evo-final-badge">✨ 진화하지 않는 특별한 포켓몬이에요!</div>';
         } else {
           evos.forEach(({ targetChar, cost }) => {
             const isTargetCaught = (appState.caughtCounts[targetChar.name] || 0) > 0;
