@@ -1366,6 +1366,32 @@
       pointer-events: auto;
     }
 
+    .catch-demo-power-pill {
+      pointer-events: none;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+    }
+    .catch-demo-power-pill.short {
+      background: rgba(217, 119, 6, 0.9);
+      border-color: rgba(254, 243, 199, 0.75);
+    }
+    .catch-demo-power-pill.good {
+      background: rgba(5, 150, 105, 0.9);
+      border-color: rgba(209, 250, 229, 0.75);
+    }
+    .catch-demo-power-pill.over {
+      background: rgba(225, 29, 72, 0.9);
+      border-color: rgba(255, 228, 230, 0.75);
+    }
+
     .catch-run-btn {
       width: 40px;
       height: 40px;
@@ -3729,7 +3755,7 @@
               <input id="throwPowerInput" class="throw-power-num" type="number" min="0" max="100" step="1" value="50" />
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <span style="font-size:0.72rem;color:#64748b;">클수록 더 세게 던져야 포켓몬에게 맞아요.</span>
+              <span style="font-size:0.72rem;color:#64748b;">클수록 길고 세게 던져야 맞아요. 체험 모드에서 방금 투구 점수를 보며 맞출 수 있어요.</span>
               <div style="display:flex;gap:4px;">
                 <button type="button" class="small-btn" data-throw-power="20" style="padding:4px 7px;font-size:0.72rem;">약하게 20</button>
                 <button type="button" class="small-btn blue" data-throw-power="50" style="padding:4px 7px;font-size:0.72rem;">표준 50</button>
@@ -3909,6 +3935,9 @@
             </svg>
           </button>
           <span id="catchRewardBadge" class="badge badge-stage" style="box-shadow:0 2px 8px rgba(0,0,0,0.2);">⚡ 야생</span>
+        </div>
+        <div class="catch-hud-right">
+          <span id="catchDemoPowerPill" class="catch-demo-power-pill hidden"></span>
         </div>
       </div>
 
@@ -5477,6 +5506,7 @@
           dailyLimit: 10,     // 5 | 10 | 15 | 20 | 0(all)
           writeSpeedLevel: 'normal', // 'easy' | 'normal' | 'fast'
           throwPower: 50, // 0..100 (higher requires firmer upward flick)
+          throwPowerVersion: 2,
           autoSpeak: true,
           autoOpenWrite: true,
           autoWriteVersion: 2,
@@ -5576,7 +5606,7 @@
           }
 
           const rawThrowPower = Number(parsed.settings?.throwPower);
-          const throwPower = Number.isFinite(rawThrowPower)
+          const throwPower = (parsed.settings?.throwPowerVersion === 2 && Number.isFinite(rawThrowPower))
             ? Math.max(0, Math.min(100, Math.round(rawThrowPower)))
             : 50;
 
@@ -5590,6 +5620,7 @@
               dailyLimit: [0, 5, 10, 15, 20].includes(rawLimit) ? rawLimit : 10,
               writeSpeedLevel: ['easy', 'normal', 'fast'].includes(parsed.settings?.writeSpeedLevel) ? parsed.settings.writeSpeedLevel : 'normal',
               throwPower,
+              throwPowerVersion: 2,
               autoSpeak: parsed.settings?.autoSpeak !== undefined ? Boolean(parsed.settings.autoSpeak) : true,
               autoOpenWrite: parsed.settings?.autoWriteVersion === 2 ? Boolean(parsed.settings?.autoOpenWrite) : true,
               autoWriteVersion: 2,
@@ -6398,6 +6429,7 @@
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
         catchRewardBadge: document.getElementById('catchRewardBadge'),
+        catchDemoPowerPill: document.getElementById('catchDemoPowerPill'),
         catchNameplate: document.getElementById('catchNameplate'),
         catchNameText: document.getElementById('catchNameText'),
         catchCpText: document.getElementById('catchCpText'),
@@ -7568,13 +7600,47 @@
         return Number.isFinite(raw) ? Math.max(0, Math.min(100, Math.round(raw))) : 50;
       }
 
-      function getThrowVelocityWindow(throwPower = getThrowPowerValue()) {
-        const s = Math.max(0, Math.min(100, Number(throwPower) || 0)) / 100;
-        // At 0: gentle flicks hit (minVy 0.65..3.30); at 50 (Pokemon GO std): firmer throws required (1.35..4.20); at 100: strong throws (2.05..5.10)
-        return {
-          minVy: 0.65 + s * 1.40,
-          maxVy: 3.30 + s * 1.80,
-        };
+      function computeThrowScoreAndPower(upwardDistPx, recentDy, recentDtSec, arenaHeight, requiredPower = getThrowPowerValue()) {
+        const h = Math.max(260, arenaHeight || 560);
+        const distRatio = Math.max(0, upwardDistPx) / h;
+        const vyScreen = Math.max(0, (Math.max(0, recentDy) / Math.max(0.055, recentDtSec)) / h);
+        const throwScore = Math.round(Math.sqrt(distRatio * vyScreen) * 42);
+        const minScore = Math.max(10, Math.min(100, Math.round(Number(requiredPower) || 0)));
+        const maxScore = minScore + 55;
+        let powerRatio;
+        let zone;
+        if (throwScore < minScore) {
+          const t = Math.max(0, Math.min(1, throwScore / Math.max(1, minScore)));
+          powerRatio = 0.34 + t * 0.34; // 0.34 .. 0.68 -> drops visibly short in foreground grass
+          zone = 'short';
+        } else if (throwScore < maxScore) {
+          const t = (throwScore - minScore) / 55;
+          powerRatio = 0.84 + t * 0.28; // 0.84 .. 1.12 -> hits Pokemon or green meadow behind it
+          zone = 'good';
+        } else {
+          const t = Math.min(1.0, (throwScore - maxScore) / 35);
+          powerRatio = 1.12 + t * 0.28; // 1.12 .. 1.40 -> sails over into distant mountains
+          zone = 'over';
+        }
+        return { throwScore, minScore, maxScore, powerRatio, zone };
+      }
+
+      function updateCatchDemoPowerPill(lastScore = null, targetScore = getThrowPowerValue(), zone = null) {
+        if (!els.catchDemoPowerPill) return;
+        if (!parentDemoMode) {
+          els.catchDemoPowerPill.classList.add('hidden');
+          els.catchDemoPowerPill.classList.remove('short', 'good', 'over');
+          els.catchDemoPowerPill.textContent = '';
+          return;
+        }
+        els.catchDemoPowerPill.classList.remove('hidden', 'short', 'good', 'over');
+        if (lastScore === null) {
+          els.catchDemoPowerPill.textContent = `🧪 기준 ${targetScore}`;
+          return;
+        }
+        const tag = zone === 'short' ? '약함' : (zone === 'over' ? '넘어감' : '명중');
+        if (zone) els.catchDemoPowerPill.classList.add(zone);
+        els.catchDemoPowerPill.textContent = `🧪 방금 ${lastScore} (${tag} · 기준 ${targetScore})`;
       }
 
       function getThrowPowerLabel(val) {
@@ -7597,11 +7663,14 @@
         const num = Number(rawVal);
         const clamped = Number.isFinite(num) ? Math.max(0, Math.min(100, Math.round(num))) : 50;
         appState.settings.throwPower = clamped;
+        appState.settings.throwPowerVersion = 2;
         if (parentDemoMode && savedRealStateBackup && savedRealStateBackup.settings) {
           savedRealStateBackup.settings.throwPower = clamped;
+          savedRealStateBackup.settings.throwPowerVersion = 2;
         }
         saveState();
         syncThrowPowerUi();
+        updateCatchDemoPowerPill(null, clamped);
         if (announce) {
           showToast(`던지기 강도를 ${clamped} (${getThrowPowerLabel(clamped)})로 맞췄어요.`);
         }
@@ -9086,6 +9155,7 @@
         els.catchNameText.textContent = char.name;
         els.catchCpText.textContent = `CP ${catchState.cp}`;
         els.catchRewardBadge.textContent = freePracticeMode ? '자유 탐험' : '⚡ 야생';
+        updateCatchDemoPowerPill(null);
         els.catchStatusPill.textContent = '';
         els.catchStatusPill.classList.add('wobble-quiet');
         els.catchNextBtn.textContent = '🗺️ 주변 포켓몬 찾으러 가기!';
@@ -9810,8 +9880,8 @@
 
         const now = performance.now();
         catchState.trail.push({ x: e.clientX, y: e.clientY, t: now });
-        // Keep last 100ms of drag samples so release flick speed isn't diluted by slow setup
-        while (catchState.trail.length > 2 && now - catchState.trail[0].t > 100) {
+        // Keep last 320ms of drag samples so we can measure both full upward stroke distance and final 110ms flick speed
+        while (catchState.trail.length > 2 && now - catchState.trail[0].t > 320) {
           catchState.trail.shift();
         }
 
@@ -9851,35 +9921,42 @@
         catchState.pointerId = null;
 
         const now = performance.now();
-        const first = catchState.trail[0] || { x: catchState.startX, y: catchState.startY, t: now - 140 };
-        const dtSec = Math.max(0.035, (now - first.t) / 1000);
-        const flickDx = e.clientX - first.x;
-        const flickDy = e.clientY - first.y;
         const releaseDx = Math.max(-95, Math.min(95, e.clientX - catchState.startX));
         const releaseDy = Math.max(-150, Math.min(45, e.clientY - catchState.startY));
 
+        let recentFirst = null;
+        for (const pt of catchState.trail) {
+          if (now - pt.t <= 110) {
+            recentFirst = pt;
+            break;
+          }
+        }
+        if (!recentFirst) {
+          recentFirst = catchState.trail[0] || { x: catchState.startX, y: catchState.startY, t: now - 140 };
+        }
+        const recentDtSec = Math.max(0.055, (now - recentFirst.t) / 1000);
+        const flickDx = e.clientX - recentFirst.x;
+        const recentDy = recentFirst.y - e.clientY;
+
+        let strokeBottomY = catchState.startY;
+        for (const pt of catchState.trail) {
+          if (pt.y > strokeBottomY) strokeBottomY = pt.y;
+        }
+        const upwardDistPx = Math.max(0, strokeBottomY - e.clientY);
+
         // Real upward throw required (no auto-hit tap cheat!)
-        if (flickDy < -18 || releaseDy < -30) {
+        if (recentDy > 18 || upwardDistPx > 32) {
           const arenaRect = els.catchArena.getBoundingClientRect();
           const h = Math.max(260, arenaRect.height);
-          const vyScreen = Math.max(0.15, (-flickDy / dtSec) / h);
-          const { minVy, maxVy } = getThrowVelocityWindow(getThrowPowerValue());
-          let powerRatio;
-          if (vyScreen < minVy) {
-            // Soft/weak flick below configured firmness drops short in foreground grass
-            const t = Math.max(0, (vyScreen - 0.15) / Math.max(0.05, minVy - 0.15));
-            powerRatio = 0.34 + t * 0.28;
-          } else if (vyScreen < maxVy) {
-            // Configured Pokémon GO firmness band arcs cleanly into the Pokemon or green meadow behind it
-            const t = (vyScreen - minVy) / Math.max(0.1, maxVy - minVy);
-            powerRatio = 0.82 + t * 0.30;
-          } else {
-            // Extreme full-power fling past maxVy sails past the meadow into the distant mountains
-            const t = Math.min(1.0, (vyScreen - maxVy) / 1.60);
-            powerRatio = 1.12 + t * 0.28;
-          }
-
-          launchPokeballThrow(flickDx, flickDy, powerRatio, releaseDx, releaseDy, dtSec);
+          const { throwScore, minScore, powerRatio, zone } = computeThrowScoreAndPower(
+            upwardDistPx,
+            recentDy,
+            recentDtSec,
+            h,
+            getThrowPowerValue()
+          );
+          updateCatchDemoPowerPill(throwScore, minScore, zone);
+          launchPokeballThrow(flickDx, -Math.max(18, recentDy), powerRatio, releaseDx, releaseDy, recentDtSec);
         } else {
           // Finished spinning or tiny tap -> snap projectile back ready cleanly
           if (els.catchBallDock) els.catchBallDock.classList.remove('throwing');
