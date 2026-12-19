@@ -2942,6 +2942,654 @@
       z-index: 200;
     }
 
+    #pokeDetailModal {
+      z-index: 190;
+    }
+
+    #evoExamModal {
+      z-index: 210;
+    }
+
+    #evoCinemaModal {
+      z-index: 225;
+      padding: 0;
+    }
+
+    .parent-btn.has-evo::after {
+      content: '✨';
+      position: absolute;
+      top: -6px;
+      right: -5px;
+      font-size: 0.72rem;
+      line-height: 1;
+      background: linear-gradient(135deg, #fde047, #a855f7);
+      border-radius: 999px;
+      padding: 2px 3px;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.45);
+      animation: evoBadgePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes evoBadgePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.16); opacity: 0.88; }
+    }
+
+    .pokedex-evo-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fef08a, #c084fc);
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
+      font-size: 0.72rem;
+      pointer-events: none;
+      animation: evoBadgePulse 1.45s ease-in-out infinite;
+    }
+
+    .poke-detail-panel {
+      width: 100%;
+      max-width: 420px;
+      max-height: 88vh;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 34%, #ffffff 100%);
+      border-radius: 26px;
+      box-shadow: 0 24px 52px rgba(15, 23, 42, 0.38);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.2s ease;
+    }
+
+    .poke-detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 4px;
+      gap: 8px;
+    }
+
+    .poke-detail-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid #e2e8f0;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 1.15rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #334155;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .poke-detail-icon-btn.fav-active {
+      color: #f59e0b;
+      border-color: #fde047;
+      background: #fefce8;
+    }
+
+    .poke-detail-body {
+      padding: 2px 16px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .poke-detail-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .poke-detail-art {
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+    }
+
+    .poke-detail-art img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .poke-detail-cp {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 3px 12px;
+      border-radius: 999px;
+    }
+
+    .poke-detail-name {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .poke-detail-meta {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .detail-candy-box {
+      background: #f5f3ff;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #5b21b6;
+      flex-wrap: wrap;
+    }
+
+    .detail-admin-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .detail-evo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .evo-final-badge {
+      background: #fefce8;
+      border: 1.5px dashed #facc15;
+      color: #854d0e;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .evo-option-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .evo-option-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .evo-target-thumb {
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .evo-target-thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .evo-target-thumb.silhouette img,
+    .evo-target-thumb.silhouette > div {
+      filter: brightness(0) opacity(0.32);
+    }
+
+    .evo-option-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .evo-target-name {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #1e293b;
+    }
+
+    .evo-candy-bar {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .evo-candy-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #ec4899);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .evo-candy-fill.ready {
+      background: linear-gradient(90deg, #f59e0b, #22c55e);
+    }
+
+    .evo-candy-text {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .evo-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .evo-go-btn {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      box-shadow: 0 5px 14px rgba(124, 58, 237, 0.3);
+      cursor: pointer;
+    }
+
+    .evo-go-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .evo-preview-btn {
+      border: 1.5px solid #a78bfa;
+      border-radius: 14px;
+      padding: 10px 10px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #5b21b6;
+      background: #f5f3ff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .detail-footer-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    /* Evolution Full-Name Exam Modal */
+    .evo-exam-panel {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, #1e1b4b 0%, #312e81 48%, #f8fafc 48%, #ffffff 100%);
+      border-radius: 26px;
+      padding: 14px 14px 18px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: modalPop 0.2s ease;
+    }
+
+    .evo-exam-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+
+    .evo-exam-silhouette {
+      width: 122px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .evo-exam-silhouette img,
+    .evo-exam-silhouette > div {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: brightness(0) drop-shadow(0 0 14px rgba(196, 181, 253, 0.95));
+      animation: evoSilFloat 2s ease-in-out infinite;
+    }
+
+    @keyframes evoSilFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+
+    .evo-exam-speak-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 18px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #451a03;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 900;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+    }
+
+    .evo-exam-slots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      min-height: 54px;
+    }
+
+    .evo-exam-slots.wrong-shake {
+      animation: evoWrongShake 0.38s ease;
+    }
+
+    @keyframes evoWrongShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .evo-slot {
+      min-width: 46px;
+      height: 50px;
+      padding: 0 6px;
+      border-radius: 12px;
+      border: 2.5px dashed #94a3b8;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .evo-slot.active {
+      border-style: solid;
+      border-color: #7c3aed;
+      background: #f5f3ff;
+      color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+    }
+
+    .evo-slot.filled {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .evo-slot.static {
+      min-width: 34px;
+      border-style: solid;
+      border-color: #cbd5e1;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 1.15rem;
+    }
+
+    .evo-exam-hint {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #475569;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .evo-exam-choices {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .evo-choice-btn {
+      min-height: 56px;
+      border-radius: 16px;
+      border: 2px solid #c7d2fe;
+      background: #eef2ff;
+      color: #312e81;
+      font-family: inherit;
+      font-size: 1.45rem;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #a5b4fc;
+      cursor: pointer;
+    }
+
+    .evo-choice-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #a5b4fc;
+    }
+
+    /* Full-Screen Evolution Cinema Overlay */
+    .evo-cinema-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #4c1d95 0%, #312e81 42%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .evo-rays {
+      position: absolute;
+      width: 190vmax;
+      height: 190vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.16) 0deg 10deg,
+        rgba(255, 255, 255, 0) 10deg 26deg
+      );
+      animation: evoRaysSpin 16s linear infinite;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+
+    @keyframes evoRaysSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .evo-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .evo-particle {
+      position: absolute;
+      bottom: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(196, 181, 253, 0.4) 65%, transparent 100%);
+      animation: evoFloatUp linear infinite;
+    }
+
+    @keyframes evoFloatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      18% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(-108vh) scale(1.25); opacity: 0; }
+    }
+
+    .evo-cinema-title {
+      position: relative;
+      z-index: 3;
+      color: #ffffff;
+      font-size: 1.3rem;
+      font-weight: 900;
+      text-align: center;
+      text-shadow: 0 3px 14px rgba(15, 23, 42, 0.65);
+      min-height: 36px;
+    }
+
+    .evo-sprite-stage {
+      position: relative;
+      z-index: 3;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .evo-sprite-img {
+      position: absolute;
+      max-width: 196px;
+      max-height: 196px;
+      object-fit: contain;
+      transition: transform 0.16s ease, opacity 0.1s ease, filter 0.25s ease;
+    }
+
+    .evo-sprite-svg {
+      position: absolute;
+      width: 168px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, opacity 0.1s ease, filter 0.25s ease;
+    }
+
+    .evo-sprite-img.evo-silhouette,
+    .evo-sprite-svg.evo-silhouette {
+      filter: brightness(0) invert(1) drop-shadow(0 0 24px rgba(255, 255, 255, 0.98)) drop-shadow(0 0 46px rgba(167, 139, 250, 0.9));
+    }
+
+    .evo-sprite-img.evo-reveal-pop,
+    .evo-sprite-svg.evo-reveal-pop {
+      animation: evoRevealPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) forwards;
+    }
+
+    @keyframes evoRevealPop {
+      0% { transform: scale(0.45); opacity: 0.2; }
+      65% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .evo-shockwave {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 6px solid #ffffff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .evo-shockwave.boom {
+      animation: evoShockwaveBoom 0.65s ease-out forwards;
+    }
+
+    @keyframes evoShockwaveBoom {
+      0% { transform: scale(0.6); opacity: 0.95; }
+      100% { transform: scale(6.2); opacity: 0; }
+    }
+
+    .evo-flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.22s ease;
+    }
+
+    .evo-flash-overlay.flash {
+      opacity: 1;
+    }
+
+    .evo-result-card {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 22px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: modalPop 0.28s ease;
+    }
+
+    .evo-result-name {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .evo-result-cp {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #0f766e;
+      background: #ccfbf1;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .evo-result-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .transfer-modal-panel {
       max-width: 360px;
       width: 100%;
@@ -4033,7 +4681,7 @@
       <div class="pokedex-go-search-wrap">
         <input id="pokedexSearchInput" type="search" class="pokedex-go-search" placeholder="🔍 검색 (이름)" autocomplete="off" />
       </div>
-      <div id="pokedexAdminBar" class="pokedex-admin-bar hidden">🧑‍🔬 관리자 모드 · 잡은 포켓몬을 눌러 박사에게 보내기</div>
+      <div id="pokedexAdminBar" class="pokedex-admin-bar hidden">🧑‍🔬 관리자 모드 · 포켓몬을 눌러 사탕 없이 진화하거나 박사에게 보내기</div>
       <div class="pokedex-go-body">
         <div id="pokedexGrid" class="pokedex-grid"></div>
       </div>
@@ -4071,6 +4719,80 @@
         <button id="cancelTransferBtn" type="button" class="small-btn" style="flex:1;padding:11px;background:#e2e8f0;color:#334155;">취소</button>
         <button id="confirmTransferBtn" type="button" class="small-btn blue" style="flex:1.6;padding:11px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#ffffff;">🧑‍🔬 박사에게 보내기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Pokemon Detail & Evolution Modal -->
+  <div id="pokeDetailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="poke-detail-panel">
+      <div class="poke-detail-topbar">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="detailFavBtn" type="button" class="poke-detail-icon-btn" aria-label="즐겨찾기">☆</button>
+          <button id="detailSpeakBtn" type="button" class="poke-detail-icon-btn" aria-label="이름 듣기">🔊</button>
+        </div>
+        <button id="closePokeDetailBtn" type="button" class="poke-detail-icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="poke-detail-body">
+        <div class="poke-detail-hero">
+          <div class="poke-detail-art">
+            <img id="detailPokeImg" class="hidden" alt="포켓몬" />
+            <div id="detailPokeSvg" class="hidden" style="width:116px;height:116px;"></div>
+          </div>
+          <div id="detailPokeCp" class="poke-detail-cp">CP 320</div>
+          <div id="detailPokeName" class="poke-detail-name">피카츄</div>
+          <div id="detailPokeCount" class="poke-detail-meta">보유 1마리</div>
+        </div>
+        <div id="detailCandySummary" class="detail-candy-box"></div>
+        <div id="detailEvoList" class="detail-evo-list"></div>
+        <div class="detail-footer-actions">
+          <button id="detailPartnerBtn" type="button" class="small-btn blue" style="flex:1;padding:11px;">🤝 파트너로 데려가기</button>
+          <button id="detailTransferBtn" type="button" class="small-btn red hidden" style="flex:1;padding:11px;background:#7c3aed;border-color:#5b21b6;color:#ffffff;">🧑‍🔬 박사에게 보내기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evolution Full-Name Hangul Exam Modal -->
+  <div id="evoExamModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="evo-exam-panel">
+      <div class="evo-exam-top">
+        <span id="evoExamSubtitle" style="font-size:0.95rem;font-weight:900;">✨ 진화 시험!</span>
+        <button id="closeEvoExamBtn" type="button" class="close-btn" style="background:rgba(255,255,255,0.2);color:#ffffff;">✕</button>
+      </div>
+      <div class="evo-exam-silhouette">
+        <img id="evoExamSilhouetteImg" class="hidden" alt="진화할 포켓몬 실루엣" />
+        <div id="evoExamSilhouetteSvg" class="hidden" style="width:108px;height:108px;"></div>
+      </div>
+      <button id="evoExamSpeakBtn" type="button" class="evo-exam-speak-btn">🔊 이름 듣기</button>
+      <div id="evoExamSlots" class="evo-exam-slots"></div>
+      <div id="evoExamHint" class="evo-exam-hint">소리를 듣고 글자를 순서대로 눌러 보세요!</div>
+      <div id="evoExamChoices" class="evo-exam-choices"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Evolution Cinema Modal -->
+  <div id="evoCinemaModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="evo-cinema-stage">
+      <div class="evo-rays" aria-hidden="true"></div>
+      <div id="evoParticles" class="evo-particles" aria-hidden="true"></div>
+      <div id="evoCinemaTitle" class="evo-cinema-title">어? 빛나기 시작했어요!</div>
+      <div id="evoSpriteStage" class="evo-sprite-stage">
+        <div id="evoShockwave" class="evo-shockwave"></div>
+        <img id="evoCinemaOldImg" class="evo-sprite-img hidden" alt="진화 전 포켓몬" />
+        <div id="evoCinemaOldSvg" class="evo-sprite-svg hidden"></div>
+        <img id="evoCinemaNewImg" class="evo-sprite-img hidden" alt="진화 후 포켓몬" />
+        <div id="evoCinemaNewSvg" class="evo-sprite-svg hidden"></div>
+      </div>
+      <div id="evoResultCard" class="evo-result-card hidden">
+        <div style="font-size:0.86rem;font-weight:900;color:#7c3aed;">✨ 진화 성공!</div>
+        <div id="evoResultName" class="evo-result-name">라이츄</div>
+        <div id="evoResultCp" class="evo-result-cp">CP 320 → CP 580</div>
+        <div class="evo-result-actions">
+          <button id="evoSetPartnerBtn" type="button" class="small-btn blue" style="flex:1;padding:11px;">🤝 파트너로 데려가기</button>
+          <button id="evoDoneBtn" type="button" class="small-btn green" style="flex:1;padding:11px;">📖 도감으로</button>
+        </div>
+      </div>
+      <div id="evoFlashOverlay" class="evo-flash-overlay"></div>
     </div>
   </div>
 
@@ -5997,6 +6719,181 @@
         return char && char.stage === 2 ? 1 : 0;
       }
 
+      // Complete Gen 1~9 Evolution Graph (authentic Pokemon GO family candy pooling & costs)
+      const EVO_EDGES_BY_ID = {
+        // Gen 1 + cross-gen
+        1:[2], 2:[3], 4:[5], 5:[6], 7:[8], 8:[9], 10:[11], 11:[12], 13:[14], 14:[15], 16:[17], 17:[18], 19:[20], 21:[22], 23:[24],
+        172:[25], 25:[26], 27:[28], 29:[30], 30:[31], 32:[33], 33:[34], 173:[35], 35:[36], 37:[38], 174:[39], 39:[40], 41:[42], 42:[169],
+        43:[44], 44:[45,182], 46:[47], 48:[49], 50:[51], 52:[53,863], 54:[55], 56:[57], 57:[979], 58:[59], 60:[61], 61:[62,186], 63:[64], 64:[65],
+        66:[67], 67:[68], 69:[70], 70:[71], 72:[73], 74:[75], 75:[76], 77:[78], 79:[80,199], 81:[82], 82:[462], 83:[865], 84:[85], 86:[87],
+        88:[89], 90:[91], 92:[93], 93:[94], 95:[208], 96:[97], 98:[99], 100:[101], 102:[103], 104:[105], 236:[106,107,237], 108:[463], 109:[110],
+        111:[112], 112:[464], 440:[113], 113:[242], 114:[465], 116:[117], 117:[230], 118:[119], 120:[121], 439:[122], 122:[866], 123:[212,900],
+        238:[124], 239:[125], 125:[466], 240:[126], 126:[467], 129:[130], 133:[134,135,136,196,197,470,471,700], 137:[233], 233:[474],
+        138:[139], 140:[141], 446:[143], 147:[148], 148:[149],
+        // Gen 2
+        152:[153], 153:[154], 155:[156], 156:[157], 158:[159], 159:[160], 161:[162], 163:[164], 165:[166], 167:[168], 170:[171], 175:[176], 176:[468],
+        177:[178], 179:[180], 180:[181], 298:[183], 183:[184], 438:[185], 187:[188], 188:[189], 190:[424], 191:[192], 193:[469], 194:[195,980],
+        198:[430], 200:[429], 360:[202], 203:[981], 204:[205], 206:[982], 207:[472], 209:[210], 211:[904], 215:[461,903], 216:[217], 217:[901],
+        218:[219], 220:[221], 221:[473], 222:[864], 223:[224], 458:[226], 228:[229], 231:[232], 234:[899], 246:[247], 247:[248],
+        // Gen 3
+        252:[253], 253:[254], 255:[256], 256:[257], 258:[259], 259:[260], 261:[262], 263:[264], 264:[862], 265:[266,268], 266:[267], 268:[269],
+        270:[271], 271:[272], 273:[274], 274:[275], 276:[277], 278:[279], 280:[281], 281:[282,475], 283:[284], 285:[286], 287:[288], 288:[289],
+        290:[291,292], 293:[294], 294:[295], 296:[297], 299:[476], 300:[301], 304:[305], 305:[306], 307:[308], 309:[310], 406:[315], 315:[407],
+        316:[317], 318:[319], 320:[321], 322:[323], 325:[326], 328:[329], 329:[330], 331:[332], 333:[334], 339:[340], 341:[342], 343:[344],
+        345:[346], 347:[348], 349:[350], 353:[354], 355:[356], 356:[477], 433:[358], 361:[362,478], 363:[364], 364:[365], 366:[367,368],
+        371:[372], 372:[373], 374:[375], 375:[376],
+        // Gen 4
+        387:[388], 388:[389], 390:[391], 391:[392], 393:[394], 394:[395], 396:[397], 397:[398], 399:[400], 401:[402], 403:[404], 404:[405],
+        408:[409], 410:[411], 412:[413,414], 415:[416], 418:[419], 420:[421], 422:[423], 425:[426], 427:[428], 431:[432], 434:[435], 436:[437],
+        443:[444], 444:[445], 447:[448], 449:[450], 451:[452], 453:[454], 456:[457], 459:[460],
+        // Gen 5
+        495:[496], 496:[497], 498:[499], 499:[500], 501:[502], 502:[503], 504:[505], 506:[507], 507:[508], 509:[510], 511:[512], 513:[514],
+        515:[516], 517:[518], 519:[520], 520:[521], 522:[523], 524:[525], 525:[526], 527:[528], 529:[530], 532:[533], 533:[534], 535:[536],
+        536:[537], 540:[541], 541:[542], 543:[544], 544:[545], 546:[547], 548:[549], 550:[902], 551:[552], 552:[553], 554:[555], 557:[558],
+        559:[560], 562:[563,867], 564:[565], 566:[567], 568:[569], 570:[571], 572:[573], 574:[575], 575:[576], 577:[578], 578:[579], 580:[581],
+        582:[583], 583:[584], 585:[586], 588:[589], 590:[591], 592:[593], 595:[596], 597:[598], 599:[600], 600:[601], 602:[603], 603:[604],
+        605:[606], 607:[608], 608:[609], 610:[611], 611:[612], 613:[614], 616:[617], 619:[620], 622:[623], 624:[625], 625:[983], 627:[628],
+        629:[630], 633:[634], 634:[635], 636:[637],
+        // Gen 6
+        650:[651], 651:[652], 653:[654], 654:[655], 656:[657], 657:[658], 659:[660], 661:[662], 662:[663], 664:[665], 665:[666], 667:[668],
+        669:[670], 670:[671], 672:[673], 674:[675], 677:[678], 679:[680], 680:[681], 682:[683], 684:[685], 686:[687], 688:[689], 690:[691],
+        692:[693], 694:[695], 696:[697], 698:[699], 704:[705], 705:[706], 708:[709], 710:[711], 712:[713], 714:[715],
+        // Gen 7
+        722:[723], 723:[724], 725:[726], 726:[727], 728:[729], 729:[730], 731:[732], 732:[733], 734:[735], 736:[737], 737:[738], 739:[740],
+        742:[743], 744:[745], 747:[748], 749:[750], 751:[752], 753:[754], 755:[756], 757:[758], 759:[760], 761:[762], 762:[763], 767:[768],
+        769:[770], 772:[773], 782:[783], 783:[784], 789:[790], 790:[791,792], 803:[804], 808:[809],
+        // Gen 8
+        810:[811], 811:[812], 813:[814], 814:[815], 816:[817], 817:[818], 819:[820], 821:[822], 822:[823], 824:[825], 825:[826], 827:[828],
+        829:[830], 831:[832], 833:[834], 835:[836], 837:[838], 838:[839], 840:[841,842,1011], 1011:[1019], 843:[844], 846:[847], 848:[849],
+        850:[851], 852:[853], 854:[855], 856:[857], 857:[858], 859:[860], 860:[861], 868:[869], 872:[873], 878:[879], 884:[1018], 885:[886],
+        886:[887], 891:[892],
+        // Gen 9
+        906:[907], 907:[908], 909:[910], 910:[911], 912:[913], 913:[914], 915:[916], 917:[918], 919:[920], 921:[922], 922:[923], 924:[925],
+        926:[927], 928:[929], 929:[930], 932:[933], 933:[934], 935:[936,937], 938:[939], 940:[941], 942:[943], 944:[945], 946:[947], 948:[949],
+        951:[952], 953:[954], 955:[956], 957:[958], 958:[959], 960:[961], 963:[964], 965:[966], 969:[970], 971:[972], 974:[975], 996:[997],
+        997:[998], 999:[1000], 1012:[1013],
+      };
+
+      const EVO_PARENT_BY_ID = {};
+      for (const [fromStr, toArr] of Object.entries(EVO_EDGES_BY_ID)) {
+        const fromId = Number(fromStr);
+        for (const toId of toArr) {
+          EVO_PARENT_BY_ID[toId] = fromId;
+        }
+      }
+
+      const EVO_400_CANDY_IDS = new Set([129, 320, 333, 714, 759, 767, 808, 848, 999]);
+      const EVO_12_CANDY_IDS = new Set([10, 13, 16, 265]);
+      const EVO_50_MID_IDS = new Set([11, 14, 17, 266, 268]);
+      const EVO_50_BABY_LINE_PAIRS = new Set(['25->26', '35->36', '39->40', '183->184', '113->242', '122->866']);
+
+      function getEvoFamilyRootId(pokeId) {
+        let cur = Number(pokeId);
+        if (!cur) return null;
+        const visited = new Set();
+        while (EVO_PARENT_BY_ID[cur] && !visited.has(cur)) {
+          visited.add(cur);
+          cur = EVO_PARENT_BY_ID[cur];
+        }
+        return cur;
+      }
+
+      function getEvoFamilyMembers(char) {
+        if (!char) return [];
+        const all = getAllCharacters();
+        if (char.pokeId == null) return [char];
+        const rootId = getEvoFamilyRootId(char.pokeId);
+        if (!rootId) return [char];
+        const members = all.filter((c) => c.pokeId != null && getEvoFamilyRootId(c.pokeId) === rootId);
+        return members.length > 0 ? members : [char];
+      }
+
+      function getFamilyCandyCount(char) {
+        if (!char || !appState.candies) return 0;
+        let sum = 0;
+        for (const m of getEvoFamilyMembers(char)) {
+          sum += Math.max(0, Number(appState.candies[m.name]) || 0);
+        }
+        return sum;
+      }
+
+      function getFamilyCandyLabel(char) {
+        const members = getEvoFamilyMembers(char);
+        if (members.length === 0) return `${char ? char.name : ''} 사탕`;
+        const rootId = char && char.pokeId != null ? getEvoFamilyRootId(char.pokeId) : null;
+        const rootChar = rootId != null ? members.find((m) => Number(m.pokeId) === rootId) : members[0];
+        return `${(rootChar || char).name} 사탕`;
+      }
+
+      function spendFamilyCandies(char, amount) {
+        let remain = Math.max(0, Math.round(Number(amount) || 0));
+        if (!char || remain <= 0) return;
+        if (!appState.candies || typeof appState.candies !== 'object') appState.candies = {};
+        const members = getEvoFamilyMembers(char);
+        const ordered = [char, ...members.filter((m) => m.name !== char.name)];
+        for (const m of ordered) {
+          if (remain <= 0) break;
+          const have = Math.max(0, Number(appState.candies[m.name]) || 0);
+          if (have <= 0) continue;
+          const take = Math.min(have, remain);
+          appState.candies[m.name] = have - take;
+          remain -= take;
+        }
+      }
+
+      function getEvoCandyCost(fromId, toId) {
+        const f = Number(fromId);
+        const t = Number(toId);
+        if (EVO_400_CANDY_IDS.has(f)) return 400;
+        if (EVO_12_CANDY_IDS.has(f)) return 12;
+        if (EVO_50_MID_IDS.has(f)) return 50;
+        if (f === 133) return 25;
+        if (EVO_50_BABY_LINE_PAIRS.has(`${f}->${t}`)) return 50;
+        if (EVO_PARENT_BY_ID[f] !== undefined) return 100;
+        if (EVO_EDGES_BY_ID[t] && EVO_EDGES_BY_ID[t].length > 0) return 25;
+        return 50;
+      }
+
+      function getNextEvolutions(char) {
+        if (!char || char.pokeId == null) return [];
+        const targets = EVO_EDGES_BY_ID[Number(char.pokeId)];
+        if (!targets || targets.length === 0) return [];
+        const byId = new Map();
+        for (const c of getAllCharacters()) {
+          if (c.pokeId != null && !byId.has(Number(c.pokeId))) {
+            byId.set(Number(c.pokeId), c);
+          }
+        }
+        const out = [];
+        for (const toId of targets) {
+          const targetChar = byId.get(Number(toId));
+          if (targetChar) {
+            out.push({
+              targetChar,
+              cost: getEvoCandyCost(char.pokeId, toId),
+            });
+          }
+        }
+        return out;
+      }
+
+      function canPokemonEvolveNow(char, allowAdminFree = false) {
+        const evos = getNextEvolutions(char);
+        if (evos.length === 0) return false;
+        if (allowAdminFree) return true;
+        const have = getFamilyCandyCount(char);
+        return evos.some((e) => have >= e.cost);
+      }
+
+      function hasAnyCaughtPokemonReadyToEvolve() {
+        for (const ch of getAllCharacters()) {
+          if ((appState.caughtCounts[ch.name] || 0) > 0 && canPokemonEvolveNow(ch, false)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
       let hiddenLevelMapCacheKey = null;
       let hiddenLevelMapCache = null;
 
@@ -6425,6 +7322,43 @@
         transferItemChoices: document.getElementById('transferItemChoices'),
         cancelTransferBtn: document.getElementById('cancelTransferBtn'),
         confirmTransferBtn: document.getElementById('confirmTransferBtn'),
+        pokeDetailModal: document.getElementById('pokeDetailModal'),
+        detailFavBtn: document.getElementById('detailFavBtn'),
+        detailSpeakBtn: document.getElementById('detailSpeakBtn'),
+        closePokeDetailBtn: document.getElementById('closePokeDetailBtn'),
+        detailPokeImg: document.getElementById('detailPokeImg'),
+        detailPokeSvg: document.getElementById('detailPokeSvg'),
+        detailPokeCp: document.getElementById('detailPokeCp'),
+        detailPokeName: document.getElementById('detailPokeName'),
+        detailPokeCount: document.getElementById('detailPokeCount'),
+        detailCandySummary: document.getElementById('detailCandySummary'),
+        detailEvoList: document.getElementById('detailEvoList'),
+        detailPartnerBtn: document.getElementById('detailPartnerBtn'),
+        detailTransferBtn: document.getElementById('detailTransferBtn'),
+        evoExamModal: document.getElementById('evoExamModal'),
+        evoExamSubtitle: document.getElementById('evoExamSubtitle'),
+        closeEvoExamBtn: document.getElementById('closeEvoExamBtn'),
+        evoExamSilhouetteImg: document.getElementById('evoExamSilhouetteImg'),
+        evoExamSilhouetteSvg: document.getElementById('evoExamSilhouetteSvg'),
+        evoExamSpeakBtn: document.getElementById('evoExamSpeakBtn'),
+        evoExamSlots: document.getElementById('evoExamSlots'),
+        evoExamHint: document.getElementById('evoExamHint'),
+        evoExamChoices: document.getElementById('evoExamChoices'),
+        evoCinemaModal: document.getElementById('evoCinemaModal'),
+        evoParticles: document.getElementById('evoParticles'),
+        evoCinemaTitle: document.getElementById('evoCinemaTitle'),
+        evoSpriteStage: document.getElementById('evoSpriteStage'),
+        evoShockwave: document.getElementById('evoShockwave'),
+        evoCinemaOldImg: document.getElementById('evoCinemaOldImg'),
+        evoCinemaOldSvg: document.getElementById('evoCinemaOldSvg'),
+        evoCinemaNewImg: document.getElementById('evoCinemaNewImg'),
+        evoCinemaNewSvg: document.getElementById('evoCinemaNewSvg'),
+        evoResultCard: document.getElementById('evoResultCard'),
+        evoResultName: document.getElementById('evoResultName'),
+        evoResultCp: document.getElementById('evoResultCp'),
+        evoSetPartnerBtn: document.getElementById('evoSetPartnerBtn'),
+        evoDoneBtn: document.getElementById('evoDoneBtn'),
+        evoFlashOverlay: document.getElementById('evoFlashOverlay'),
         catchModal: document.getElementById('catchModal'),
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
@@ -6582,6 +7516,7 @@
         const allChars = getAllCharacters();
         const caughtSpecies = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0).length;
         els.pokedexCountBadge.textContent = `${caughtSpecies}/${allChars.length}`;
+        els.pokedexBtn.classList.toggle('has-evo', hasAnyCaughtPokemonReadyToEvolve());
         if (els.mapTrainerLevel) {
           els.mapTrainerLevel.textContent = String(lv);
         }
@@ -7320,6 +8255,8 @@
           balls: { poke: 999, great: 99, ultra: 49, master: 5 },
           berries: { razz: 30, nanab: 20, pinap: 10, golden: 5 },
         };
+        demoState.caughtCounts = { '피카츄': 1, '파이리': 1, '꼬부기': 1, '이브이': 1 };
+        demoState.candies = { '피카츄': 50, '파이리': 25, '꼬부기': 25, '이브이': 25 };
         demoState.dailyQueue = null;
         appState = demoState;
 
@@ -7338,8 +8275,9 @@
         clearTimeout(feedbackSpeakTimer);
         cancelAnimationFrame(catchState.animId);
         stopWritingTimer(true);
+        clearEvoCinemaTimers();
 
-        ['catchModal', 'writingModal', 'pokedexModal', 'pokedexTransferModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
+        ['catchModal', 'writingModal', 'pokedexModal', 'pokedexTransferModal', 'pokeDetailModal', 'evoExamModal', 'evoCinemaModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
           if (els[k]) els[k].classList.remove('open');
         });
         pokedexState.adminMode = false;
@@ -10152,6 +11090,13 @@
         card.appendChild(cpRow);
 
         if (isCaught) {
+          if (canPokemonEvolveNow(ch, pokedexState.adminMode)) {
+            const evoBadge = document.createElement('span');
+            evoBadge.className = 'pokedex-evo-badge';
+            evoBadge.title = '진화 가능';
+            evoBadge.textContent = '✨';
+            card.appendChild(evoBadge);
+          }
           const starBtn = document.createElement('button');
           starBtn.type = 'button';
           starBtn.className = 'pokedex-star-btn' + (isFav ? ' active' : '');
@@ -10223,11 +11168,7 @@
         const card = e.target.closest('.pokedex-card');
         if (!card) return;
         if (card.dataset.caught === '1' && card.dataset.name) {
-          if (pokedexState.adminMode) {
-            openPokedexTransferModal(card.dataset.name);
-          } else {
-            speakKo(`${card.dataset.name}!`, 0.92);
-          }
+          openPokeDetailModal(card.dataset.name);
         } else {
           speakKo('아직 못 잡은 포켓몬이에요!', 0.92);
         }
@@ -10368,6 +11309,471 @@
         els.pokedexModal.classList.add('open');
       }
 
+      // =========================================================
+      // Pokemon Detail, Evolution Full-Name Exam & Evolution Cinema
+      // =========================================================
+      const evoState = {
+        detailName: null,
+        exam: null, // { fromChar, toChar, cost, adminFree, slots, cursor, locked }
+        cinemaTimers: [],
+        lastEvolvedName: null,
+      };
+
+      function clearEvoCinemaTimers() {
+        while (evoState.cinemaTimers.length > 0) {
+          clearTimeout(evoState.cinemaTimers.pop());
+        }
+      }
+
+      function applySpriteToPair(char, imgEl, svgEl, widthPx = null) {
+        const src = getPokemonArtworkSrc(char);
+        if (src) {
+          imgEl.src = src;
+          imgEl.alt = char.name;
+          imgEl.classList.remove('hidden');
+          svgEl.classList.add('hidden');
+        } else {
+          imgEl.classList.add('hidden');
+          svgEl.classList.remove('hidden');
+          svgEl.innerHTML = renderFallbackIllustration(char);
+          if (widthPx) {
+            svgEl.style.width = `${widthPx}px`;
+            svgEl.style.height = `${widthPx}px`;
+          }
+        }
+      }
+
+      function openPokeDetailModal(name) {
+        const all = getAllCharacters();
+        const ch = all.find((c) => c.name === name);
+        const cnt = appState.caughtCounts[name] || 0;
+        if (!ch || cnt <= 0) return;
+
+        evoState.detailName = name;
+        const favMap = appState.favorites && typeof appState.favorites === 'object' ? appState.favorites : {};
+        const isFav = Boolean(favMap[name]);
+        const cp = getDisplayCpForPokemon(ch);
+        const isAdmin = Boolean(pokedexState.adminMode);
+
+        applySpriteToPair(ch, els.detailPokeImg, els.detailPokeSvg, 116);
+        els.detailPokeCp.textContent = `CP ${cp}`;
+        els.detailPokeName.textContent = ch.name;
+        els.detailPokeCount.textContent = `보유 ${cnt}마리`;
+        els.detailFavBtn.textContent = isFav ? '★' : '☆';
+        els.detailFavBtn.classList.toggle('fav-active', isFav);
+
+        const haveCandy = getFamilyCandyCount(ch);
+        const candyLabel = getFamilyCandyLabel(ch);
+        els.detailCandySummary.innerHTML = `
+          <span>🍬 ${candyLabel}: <strong>${haveCandy}</strong>개</span>
+          ${isAdmin ? '<span class="detail-admin-pill">🔓 사탕 없이 진화 ON</span>' : ''}
+        `;
+
+        const evos = getNextEvolutions(ch);
+        els.detailEvoList.innerHTML = '';
+        if (evos.length === 0) {
+          els.detailEvoList.innerHTML = '<div class="evo-final-badge">👑 최종 단계 포켓몬이에요!</div>';
+        } else {
+          evos.forEach(({ targetChar, cost }) => {
+            const isTargetCaught = (appState.caughtCounts[targetChar.name] || 0) > 0;
+            const canPay = haveCandy >= cost;
+            const canClick = canPay || isAdmin;
+            const adminFree = isAdmin && !canPay;
+            const pct = Math.min(100, Math.round((haveCandy / Math.max(1, cost)) * 100));
+            const targetSrc = getPokemonArtworkSrc(targetChar);
+            const thumbInner = targetSrc
+              ? `<img src="${targetSrc}" alt="${isTargetCaught ? targetChar.name : '미발견'}" loading="lazy" decoding="async" />`
+              : `<div style="width:46px;height:46px;">${renderFallbackIllustration(targetChar)}</div>`;
+
+            const card = document.createElement('div');
+            card.className = 'evo-option-card';
+            card.innerHTML = `
+              <div class="evo-option-top">
+                <div class="evo-target-thumb${isTargetCaught ? '' : ' silhouette'}">${thumbInner}</div>
+                <div class="evo-option-info">
+                  <div class="evo-target-name">→ ${isTargetCaught ? targetChar.name : '???'}</div>
+                  <div class="evo-candy-bar"><div class="evo-candy-fill${canPay ? ' ready' : ''}" style="width:${pct}%"></div></div>
+                  <div class="evo-candy-text">
+                    <span>필요 사탕 ${cost}개</span>
+                    <span>${haveCandy} / ${cost}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="evo-btn-row">
+                <button type="button" class="evo-go-btn" ${canClick ? '' : 'disabled'}>
+                  ${adminFree ? '✨ 진화하기 (🔓 무료)' : '✨ 진화하기'}
+                </button>
+                ${isAdmin ? '<button type="button" class="evo-preview-btn">🎬 바로 진화</button>' : ''}
+              </div>
+            `;
+
+            const goBtn = card.querySelector('.evo-go-btn');
+            if (goBtn && canClick) {
+              goBtn.addEventListener('click', () => {
+                openEvoExamModal(ch, targetChar, cost, adminFree);
+              });
+            }
+            const previewBtn = card.querySelector('.evo-preview-btn');
+            if (previewBtn && isAdmin) {
+              previewBtn.addEventListener('click', () => {
+                els.pokeDetailModal.classList.remove('open');
+                startEvolutionCinema(ch, targetChar, cost, true);
+              });
+            }
+            els.detailEvoList.appendChild(card);
+          });
+        }
+
+        els.detailTransferBtn.classList.toggle('hidden', !isAdmin);
+        els.pokeDetailModal.classList.add('open');
+        playChime(587.33, 0.08);
+      }
+
+      els.closePokeDetailBtn.addEventListener('click', () => {
+        evoState.detailName = null;
+        els.pokeDetailModal.classList.remove('open');
+      });
+
+      els.detailSpeakBtn.addEventListener('click', () => {
+        if (!evoState.detailName) return;
+        speakKo(`${evoState.detailName}!`, 0.92);
+      });
+
+      els.detailFavBtn.addEventListener('click', () => {
+        const name = evoState.detailName;
+        if (!name) return;
+        if (!appState.favorites || typeof appState.favorites !== 'object') appState.favorites = {};
+        if (appState.favorites[name]) {
+          delete appState.favorites[name];
+          playChime(440, 0.08);
+        } else {
+          appState.favorites[name] = true;
+          playChime(880, 0.1);
+          vibrateDevice(25);
+        }
+        saveState();
+        renderPokedexGrid();
+        openPokeDetailModal(name);
+      });
+
+      els.detailPartnerBtn.addEventListener('click', () => {
+        const name = evoState.detailName;
+        if (!name) return;
+        appState.partnerName = name;
+        saveState();
+        syncMapBuddyIcon();
+        playChime(784, 0.1);
+        vibrateDevice(30);
+        showToast(`🤝 ${name}(을)를 파트너로 데려가요!`);
+        speakKo(`${name}, 같이 가자!`, 0.94);
+      });
+
+      els.detailTransferBtn.addEventListener('click', () => {
+        const name = evoState.detailName;
+        if (!name) return;
+        els.pokeDetailModal.classList.remove('open');
+        openPokedexTransferModal(name);
+      });
+
+      function buildEvoExamChoices(targetName) {
+        const uniqueTarget = [];
+        for (const ch of [...targetName]) {
+          if (/^[가-힣]$/.test(ch) && !uniqueTarget.includes(ch)) {
+            uniqueTarget.push(ch);
+          }
+        }
+        const desiredCount = Math.min(8, Math.max(6, uniqueTarget.length + 3));
+        const set = new Set(uniqueTarget);
+
+        const candidates = [];
+        for (const targetChar of uniqueTarget) {
+          const parts = decomposeSyllable(targetChar);
+          if (parts) {
+            for (const c of COMMON_CHO) {
+              const s = composeSyllable(c, parts.jung, parts.jong);
+              if (s && s !== targetChar) candidates.push(s);
+            }
+            for (const j of VOWEL_LEVEL_ORDER) {
+              const s = composeSyllable(parts.cho, j, parts.jong);
+              if (s && s !== targetChar) candidates.push(s);
+            }
+          }
+        }
+        shuffleArray(candidates);
+        for (const s of candidates) {
+          if (set.size >= desiredCount) break;
+          set.add(s);
+        }
+
+        const fallback = ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하', '리', '몽', '츄', '피', '꼬', '부'];
+        shuffleArray(fallback);
+        for (const s of fallback) {
+          if (set.size >= desiredCount) break;
+          set.add(s);
+        }
+        return shuffleArray([...set]);
+      }
+
+      function renderEvoExamSlots() {
+        const ex = evoState.exam;
+        if (!ex) return;
+        els.evoExamSlots.innerHTML = ex.slots.map((slot, idx) => {
+          if (!slot.isHangul) {
+            return `<span class="evo-slot static">${slot.ch}</span>`;
+          }
+          if (slot.filled) {
+            return `<span class="evo-slot filled">${slot.ch}</span>`;
+          }
+          if (idx === ex.cursor) {
+            return `<span class="evo-slot active">?</span>`;
+          }
+          return `<span class="evo-slot">?</span>`;
+        }).join('');
+      }
+
+      function openEvoExamModal(fromChar, toChar, cost, adminFree) {
+        const slots = [...toChar.name].map((ch) => {
+          const isHangul = /^[가-힣]$/.test(ch);
+          return { ch, isHangul, filled: !isHangul };
+        });
+        const firstCursor = slots.findIndex((s) => s.isHangul && !s.filled);
+        if (firstCursor < 0) {
+          els.pokeDetailModal.classList.remove('open');
+          startEvolutionCinema(fromChar, toChar, cost, adminFree);
+          return;
+        }
+
+        evoState.exam = {
+          fromChar,
+          toChar,
+          cost,
+          adminFree: Boolean(adminFree),
+          slots,
+          cursor: firstCursor,
+          locked: false,
+        };
+
+        els.evoExamSubtitle.textContent = adminFree
+          ? `🔓 무료 진화 시험 (${fromChar.name} → ?)`
+          : `✨ 진화 시험 (${fromChar.name} → ?)`;
+        applySpriteToPair(toChar, els.evoExamSilhouetteImg, els.evoExamSilhouetteSvg, 108);
+        els.evoExamHint.textContent = '소리를 듣고 이름 전체를 순서대로 눌러 보세요!';
+        renderEvoExamSlots();
+
+        const choices = buildEvoExamChoices(toChar.name);
+        els.evoExamChoices.innerHTML = choices.map((syl) => (
+          `<button type="button" class="evo-choice-btn" data-syl="${syl}">${syl}</button>`
+        )).join('');
+
+        els.evoExamModal.classList.add('open');
+        playChime(659.25, 0.09);
+        speakKo(`${toChar.name}! 진화할 포켓몬 이름을 순서대로 눌러 보세요!`, 0.9);
+      }
+
+      els.closeEvoExamBtn.addEventListener('click', () => {
+        evoState.exam = null;
+        els.evoExamModal.classList.remove('open');
+      });
+
+      els.evoExamSpeakBtn.addEventListener('click', () => {
+        if (!evoState.exam) return;
+        speakKo(`${evoState.exam.toChar.name}!`, 0.88);
+      });
+
+      els.evoExamChoices.addEventListener('click', (e) => {
+        const btn = e.target.closest('.evo-choice-btn');
+        const ex = evoState.exam;
+        if (!btn || !ex || ex.locked) return;
+
+        const syl = btn.getAttribute('data-syl') || '';
+        speakKo(syl, 0.95);
+
+        const targetSlot = ex.slots[ex.cursor];
+        if (targetSlot && syl === targetSlot.ch) {
+          targetSlot.filled = true;
+          const filledCount = ex.slots.filter((s) => s.isHangul && s.filled).length;
+          playChime(520 + filledCount * 85, 0.1);
+          vibrateDevice(25);
+
+          const nextCursor = ex.slots.findIndex((s) => s.isHangul && !s.filled);
+          if (nextCursor < 0) {
+            ex.locked = true;
+            ex.cursor = -1;
+            renderEvoExamSlots();
+            els.evoExamHint.textContent = `🎉 정답! ${ex.toChar.name}(으)로 진화해요!`;
+            playChime(783.99, 0.1);
+            setTimeout(() => playChime(1046.5, 0.2), 110);
+            const { fromChar, toChar, cost, adminFree } = ex;
+            setTimeout(() => {
+              evoState.exam = null;
+              els.evoExamModal.classList.remove('open');
+              els.pokeDetailModal.classList.remove('open');
+              startEvolutionCinema(fromChar, toChar, cost, adminFree);
+            }, 420);
+          } else {
+            ex.cursor = nextCursor;
+            renderEvoExamSlots();
+            els.evoExamHint.textContent = '좋아요! 다음 글자는 무엇일까요?';
+          }
+        } else {
+          playChime(190, 0.16);
+          vibrateDevice([40, 30, 40]);
+          els.evoExamSlots.classList.remove('wrong-shake');
+          void els.evoExamSlots.offsetWidth;
+          els.evoExamSlots.classList.add('wrong-shake');
+          ex.slots.forEach((s) => {
+            if (s.isHangul) s.filled = false;
+          });
+          ex.cursor = ex.slots.findIndex((s) => s.isHangul);
+          renderEvoExamSlots();
+          els.evoExamHint.textContent = '아쉬워요! 처음부터 순서대로 다시 눌러 볼까요?';
+          speakKo('다시 처음부터 해 볼까요?', 0.92);
+        }
+      });
+
+      function populateEvoParticles() {
+        if (!els.evoParticles) return;
+        let html = '';
+        for (let i = 0; i < 18; i++) {
+          const size = 6 + ((i * 5) % 14);
+          const left = (i * 5.7 + 2) % 98;
+          const dur = (2.4 + (i % 5) * 0.45).toFixed(2);
+          const delay = ((i * 0.23) % 2.1).toFixed(2);
+          html += `<span class="evo-particle" style="width:${size}px;height:${size}px;left:${left}%;animation-duration:${dur}s;animation-delay:${delay}s;"></span>`;
+        }
+        els.evoParticles.innerHTML = html;
+      }
+
+      function startEvolutionCinema(fromChar, toChar, cost, adminFree = false) {
+        clearEvoCinemaTimers();
+        evoState.lastEvolvedName = toChar.name;
+
+        const oldCp = getDisplayCpForPokemon(fromChar);
+        const baseNewCp = getDisplayCpForPokemon(toChar);
+        const newCp = Math.max(baseNewCp, oldCp + 180 + Math.floor(Math.random() * 140));
+
+        populateEvoParticles();
+        els.evoCinemaTitle.textContent = `어? ${fromChar.name}(이)가 빛나고 있어요!`;
+        els.evoResultCard.classList.add('hidden');
+        els.evoFlashOverlay.classList.remove('flash');
+        els.evoShockwave.classList.remove('boom');
+
+        applySpriteToPair(fromChar, els.evoCinemaOldImg, els.evoCinemaOldSvg, 168);
+        applySpriteToPair(toChar, els.evoCinemaNewImg, els.evoCinemaNewSvg, 168);
+
+        const oldVisible = () => (!els.evoCinemaOldImg.classList.contains('hidden') ? els.evoCinemaOldImg : els.evoCinemaOldSvg);
+        const newVisible = () => (!els.evoCinemaNewImg.classList.contains('hidden') ? els.evoCinemaNewImg : els.evoCinemaNewSvg);
+        const oldEl = oldVisible();
+        const newEl = newVisible();
+
+        [oldEl, newEl].forEach((el) => {
+          el.classList.remove('evo-silhouette', 'evo-reveal-pop');
+          el.style.transform = 'scale(1)';
+          el.style.opacity = '0';
+        });
+        oldEl.style.opacity = '1';
+
+        els.evoCinemaModal.classList.add('open');
+        playChime(392, 0.14);
+        vibrateDevice(40);
+        speakKo(`어? ${fromChar.name}(이)가 빛나기 시작했어요!`, 0.92);
+
+        const queue = (fn, ms) => {
+          const id = setTimeout(fn, ms);
+          evoState.cinemaTimers.push(id);
+        };
+
+        // 0.6s: Turn into glowing white silhouette and begin accelerating swaps
+        queue(() => {
+          oldEl.classList.add('evo-silhouette');
+          newEl.classList.add('evo-silhouette');
+          playChime(466.16, 0.12);
+        }, 550);
+
+        const intervals = [380, 310, 250, 200, 155, 120, 95, 75, 65, 60];
+        let elapsed = 700;
+        let showNew = true;
+        intervals.forEach((stepMs, idx) => {
+          const t = elapsed;
+          const isNewFrame = showNew;
+          const scalePulse = isNewFrame ? (0.94 + idx * 0.025) : (1.02 - idx * 0.012);
+          queue(() => {
+            oldEl.style.opacity = isNewFrame ? '0' : '1';
+            newEl.style.opacity = isNewFrame ? '1' : '0';
+            oldEl.style.transform = `scale(${scalePulse.toFixed(2)})`;
+            newEl.style.transform = `scale(${scalePulse.toFixed(2)})`;
+            playChime(440 + idx * 52, 0.06);
+            if (idx % 2 === 0) vibrateDevice(22);
+          }, t);
+          elapsed += stepMs;
+          showNew = !showNew;
+        });
+
+        const flashAt = Math.max(3050, elapsed + 60);
+        queue(() => {
+          // Commit evolution state atomically at climax flash
+          if (!adminFree && cost > 0) {
+            spendFamilyCandies(fromChar, cost);
+          }
+          appState.caughtCounts[toChar.name] = (appState.caughtCounts[toChar.name] || 0) + 1;
+          if (!appState.bestCps || typeof appState.bestCps !== 'object') appState.bestCps = {};
+          appState.bestCps[toChar.name] = Math.max(appState.bestCps[toChar.name] || 0, newCp);
+          addTrainerXp(1);
+          saveState();
+          renderEnergyAndHeader();
+          renderPokedexGrid();
+
+          els.evoFlashOverlay.classList.add('flash');
+          els.evoShockwave.classList.remove('boom');
+          void els.evoShockwave.offsetWidth;
+          els.evoShockwave.classList.add('boom');
+          launchConfetti();
+        }, flashAt);
+
+        queue(() => {
+          els.evoFlashOverlay.classList.remove('flash');
+          oldEl.style.opacity = '0';
+          newEl.classList.remove('evo-silhouette');
+          newEl.style.opacity = '1';
+          newEl.style.transform = 'scale(1)';
+          newEl.classList.add('evo-reveal-pop');
+
+          els.evoCinemaTitle.textContent = `🎉 축하해요! ${toChar.name}(으)로 진화했어요!`;
+          els.evoResultName.textContent = toChar.name;
+          els.evoResultCp.textContent = `CP ${oldCp} → CP ${newCp}`;
+          els.evoResultCard.classList.remove('hidden');
+
+          playChime(523.25, 0.11);
+          setTimeout(() => playChime(659.25, 0.11), 110);
+          setTimeout(() => playChime(783.99, 0.12), 220);
+          setTimeout(() => playChime(1046.5, 0.28), 340);
+          vibrateDevice([60, 45, 130]);
+          speakKo(`우와! ${fromChar.name}(이)가 ${toChar.name}(으)로 진화했어요!`, 0.92);
+        }, flashAt + 240);
+      }
+
+      function closeEvoCinemaModal() {
+        clearEvoCinemaTimers();
+        els.evoCinemaModal.classList.remove('open');
+        if (pendingLevelUp) {
+          const newLv = pendingLevelUp;
+          pendingLevelUp = null;
+          setTimeout(() => triggerLevelUpCelebration(newLv), 260);
+        }
+      }
+
+      els.evoDoneBtn.addEventListener('click', closeEvoCinemaModal);
+
+      els.evoSetPartnerBtn.addEventListener('click', () => {
+        if (evoState.lastEvolvedName) {
+          appState.partnerName = evoState.lastEvolvedName;
+          saveState();
+          syncMapBuddyIcon();
+          showToast(`🤝 ${evoState.lastEvolvedName}(을)를 파트너로 데려가요!`);
+        }
+        closeEvoCinemaModal();
+      });
+
       els.pokedexAdminBtn.addEventListener('click', () => {
         if (pokedexState.adminMode) {
           pokedexState.adminMode = false;
@@ -10379,7 +11785,7 @@
           pokedexState.adminMode = true;
           syncPokedexAdminUI();
           playChime(784, 0.09);
-          showToast('🧑‍🔬 관리자 모드 ON! 잡은 포켓몬을 눌러 박사에게 보낼 수 있어요.');
+          showToast('🧑‍🔬 관리자 모드 ON! 포켓몬을 눌러 사탕 없이 진화하거나 박사에게 보낼 수 있어요.');
         }, '🔒 관리자 · 박사 보내기');
       });
 
@@ -10578,7 +11984,11 @@
         pokedexState.renderToken += 1;
         pokedexState.adminMode = false;
         pokedexState.transferTargetName = null;
+        clearEvoCinemaTimers();
         if (els.pokedexTransferModal) els.pokedexTransferModal.classList.remove('open');
+        if (els.pokeDetailModal) els.pokeDetailModal.classList.remove('open');
+        if (els.evoExamModal) els.evoExamModal.classList.remove('open');
+        if (els.evoCinemaModal) els.evoCinemaModal.classList.remove('open');
         if (els.pokedexLoading) els.pokedexLoading.classList.add('hidden');
         els.pokedexModal.classList.remove('open');
       });
