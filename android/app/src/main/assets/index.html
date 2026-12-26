@@ -12606,15 +12606,15 @@
         let vz = vzIdeal * powerRatio;
         let ax = wasCurve ? -spinDir * WORLD_CURVE_ACCEL : 0;
 
-        // Master Ball uses an authentic homing 3D curve right to the Pokemon!
-        if (!isThrowingBerry && ballType === 'master') {
+        // Master Ball & Berries use an authentic homing 3D arc straight to the Pokemon!
+        if (isThrowingBerry || (!isThrowingBerry && ballType === 'master')) {
           x = 0;
           y = m.yStart;
           const targetRectNow = els.catchPokemonZone.getBoundingClientRect();
           const arenaRectNow = els.catchArena.getBoundingClientRect();
           const liveCx = (targetRectNow.left + targetRectNow.width / 2) - arenaRectNow.left;
           const liveX = ((liveCx - m.w * 0.5) / m.focal) * WORLD_Z_POKE;
-          ax = -spinDir * 2.4;
+          ax = isThrowingBerry ? 0 : -spinDir * 2.4;
           vx = (liveX - 0.5 * ax * T * T) / T;
           vy = vyIdeal;
           vz = vzIdeal;
@@ -12649,7 +12649,7 @@
 
           // Ground bounce on pitched grass plane
           const groundY = getGroundYAtZ(z, m);
-          if (y <= groundY && (isThrowingBerry || ballType !== 'master')) {
+          if (y <= groundY && !isThrowingBerry && ballType !== 'master') {
             y = groundY;
             bounces += 1;
             firstBounceZ = Math.min(firstBounceZ, z);
@@ -12706,7 +12706,12 @@
           const hitMeadowBehind = !isThrowingBerry && bounces === 0 && vy < 0 && z >= WORLD_Z_POKE && z <= 6.25 &&
             Math.abs(hitSx - artCx) <= hitRx * 1.15 && hitSy > mountainCutoffY && hitSy <= artBottomRel + 20;
 
-          // 1) Visual hit: direct contact OR descending into green meadow right behind Pokemon (not over mountains)
+          // 1) Visual hit: berries & Master Ball always connect cleanly (authentic Pokemon GO)
+          if (isThrowingBerry && z >= WORLD_Z_POKE - 0.18) {
+            clearCatchFxCanvas();
+            onBerryThrowHit(berryId);
+            return;
+          }
           if (!isThrowingBerry && ballType === 'master' && z >= WORLD_Z_POKE - 0.15) {
             clearCatchFxCanvas();
             onPokeballHit(artCx - m.dockCx, artCy - m.dockCy, wasCurve, '마스터 캐치!!', ballType);
@@ -13343,6 +13348,13 @@
           if (pt.y > strokeBottomY) strokeBottomY = pt.y;
         }
         const upwardDistPx = Math.max(0, strokeBottomY - e.clientY);
+
+        const isHoldingBerry = Boolean(catchState.heldItem && catchState.heldItem.kind === 'berry');
+        if (isHoldingBerry) {
+          // Authentic Pokemon GO: berries don't require aim or power — tap or gentle flick feeds straight to Pokemon!
+          launchPokeballThrow(0, -180, 1.0, 0, 0, 0.14);
+          return;
+        }
 
         // Real upward throw required (no auto-hit tap cheat!)
         if (recentDy > 18 || upwardDistPx > 32) {
