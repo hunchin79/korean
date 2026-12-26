@@ -34,6 +34,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -54,6 +55,8 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private ValueCallback<Uri[]> pendingFilePathCallback;
     private ActivityResultLauncher<Intent> fileChooserLauncher;
+    private ActivityResultLauncher<Intent> createBackupFileLauncher;
+    private String pendingBackupContent = null;
     private volatile boolean isDestroyedFlag = false;
 
     private TextToSpeech tts;
@@ -106,6 +109,33 @@ public class MainActivity extends AppCompatActivity {
                     }
                     pendingFilePathCallback.onReceiveValue(results);
                     pendingFilePathCallback = null;
+                }
+        );
+
+        // Register native Save As launcher for backup .json file export
+        createBackupFileLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    boolean savedOk = false;
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null && result.getData().getData() != null) {
+                        Uri uri = result.getData().getData();
+                        if (pendingBackupContent != null) {
+                            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                                if (os != null) {
+                                    os.write(pendingBackupContent.getBytes(StandardCharsets.UTF_8));
+                                    os.flush();
+                                    savedOk = true;
+                                }
+                            } catch (Exception e) {
+                                runOnUiThread(() -> Toast.makeText(this, "백업 파일 저장 실패: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                            }
+                        }
+                    }
+                    pendingBackupContent = null;
+                    if (savedOk) {
+                        runOnUiThread(() -> Toast.makeText(this, "백업 파일을 저장했어요!", Toast.LENGTH_SHORT).show());
+                    }
+                    notifyJsBackupResult(savedOk);
                 }
         );
 
@@ -166,10 +196,20 @@ public class MainActivity extends AppCompatActivity {
                 }
                 pendingFilePathCallback = filePathCallback;
 
+                boolean wantsImageOnly = false;
+                if (fileChooserParams != null && fileChooserParams.getAcceptTypes() != null) {
+                    for (String t : fileChooserParams.getAcceptTypes()) {
+                        if (t != null && t.trim().startsWith("image/")) {
+                            wantsImageOnly = true;
+                            break;
+                        }
+                    }
+                }
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("image/*");
-                Intent chooser = Intent.createChooser(intent, "캐릭터 사진 선택");
+                intent.setType(wantsImageOnly ? "image/*" : "*/*");
+                String chooserTitle = wantsImageOnly ? "캐릭터 사진 선택" : "백업 파일 선택";
+                Intent chooser = Intent.createChooser(intent, chooserTitle);
                 try {
                     fileChooserLauncher.launch(chooser);
                 } catch (Exception e) {
@@ -183,6 +223,7 @@ public class MainActivity extends AppCompatActivity {
 
         webView.addJavascriptInterface(new AndroidTtsBridge(), "AndroidTTS");
         webView.addJavascriptInterface(new AndroidHapticBridge(), "AndroidHaptic");
+        webView.addJavascriptInterface(new AndroidBackupBridge(), "AndroidBackup");
         webView.loadUrl(APP_URL);
 
         // Background check for GitHub index.html updates (offline-safe)
@@ -378,6 +419,40 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             runOnUiThread(() -> vibrateNative(timings));
+        }
+    }
+
+    private void notifyJsBackupResult(boolean ok) {
+        runOnUiThread(() -> {
+            if (!isDestroyedFlag && webView != null) {
+                webView.evaluateJavascript(
+                        "window.__onAndroidBackupSaved && window.__onAndroidBackupSaved(" + ok + ");",
+                        null
+                );
+            }
+        });
+    }
+
+    public class AndroidBackupBridge {
+        @JavascriptInterface
+        public void saveFile(String suggestedName, String content) {
+            runOnUiThread(() -> {
+                pendingBackupContent = content != null ? content : "";
+                String safeName = (suggestedName != null && !suggestedName.trim().isEmpty())
+                        ? suggestedName.trim()
+                        : "hangul-pokemon-backup.json";
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                try {
+                    createBackupFileLauncher.launch(intent);
+                } catch (Exception e) {
+                    pendingBackupContent = null;
+                    Toast.makeText(MainActivity.this, "저장 창을 열 수 없어요.", Toast.LENGTH_SHORT).show();
+                    notifyJsBackupResult(false);
+                }
+            });
         }
     }
 

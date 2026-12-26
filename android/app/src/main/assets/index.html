@@ -3269,6 +3269,390 @@
       padding: 0;
     }
 
+    #battleModal {
+      z-index: 215;
+    }
+
+    /* Team GO Rocket Hot-Air Balloon on 3D Map */
+    .map-rocket-balloon {
+      position: absolute;
+      left: 14px;
+      top: 62px;
+      z-index: 28;
+      width: 68px;
+      height: 82px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 12px rgba(220, 38, 38, 0.45));
+      animation: rocketBalloonBob 2.4s ease-in-out infinite;
+    }
+
+    .map-rocket-balloon:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes rocketBalloonBob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-9px) rotate(3deg); }
+    }
+
+    /* Pokemon GO Style Tap/Special/Shield Battle Arena */
+    .battle-panel {
+      width: 100%;
+      max-width: 430px;
+      max-height: 92vh;
+      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 52%, #0f172a 100%);
+      border-radius: 26px;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.2s ease;
+    }
+
+    .battle-panel.raid-mode {
+      background: linear-gradient(180deg, #3b0764 0%, #1e1b4b 55%, #0f172a 100%);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+
+    .battle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 8px;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .battle-title {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .battle-select-view,
+    .battle-result-view {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .battle-enemy-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .battle-enemy-preview img,
+    .battle-enemy-preview > div {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 14px rgba(248, 113, 113, 0.65));
+    }
+
+    .battle-fighter-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .battle-fighter-chip {
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .battle-fighter-chip.selected {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.24);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
+
+    .battle-fighter-chip img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .battle-fighter-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .battle-fighter-cp {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: #fde047;
+    }
+
+    .battle-arena-view {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 470px;
+      padding: 12px 14px 14px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .battle-tap-area {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .battle-unit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+    }
+
+    .battle-unit-row.enemy {
+      justify-content: space-between;
+    }
+
+    .battle-unit-row.player {
+      justify-content: space-between;
+    }
+
+    .battle-hp-card {
+      flex: 1;
+      max-width: 210px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      border-radius: 14px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .battle-hp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    .battle-hp-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .battle-hp-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #86efac);
+      transition: width 0.16s ease, background 0.2s ease;
+    }
+
+    .battle-hp-fill.mid {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+    }
+
+    .battle-hp-fill.low {
+      background: linear-gradient(90deg, #ef4444, #fb7185);
+    }
+
+    .battle-sprite-box {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .battle-sprite-box img,
+    .battle-sprite-box > div {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .battle-sprite-box.lunge-player {
+      animation: battleLungePlayer 0.2s ease;
+    }
+
+    .battle-sprite-box.lunge-enemy {
+      animation: battleLungeEnemy 0.22s ease;
+    }
+
+    .battle-sprite-box.hit-flash img,
+    .battle-sprite-box.hit-flash > div {
+      filter: brightness(2.2) drop-shadow(0 0 18px #facc15);
+    }
+
+    @keyframes battleLungePlayer {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(24px, -24px) scale(1.1); }
+    }
+
+    @keyframes battleLungeEnemy {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-24px, 24px) scale(1.1); }
+    }
+
+    .battle-shield-dome {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 4px solid #38bdf8;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(56, 189, 248, 0.55) 100%);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.85);
+      pointer-events: none;
+    }
+
+    .battle-dmg-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .battle-dmg-pop {
+      position: absolute;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      animation: battleDmgFloat 0.6s ease-out forwards;
+    }
+
+    .battle-dmg-pop.special {
+      font-size: 1.7rem;
+      color: #f472b6;
+    }
+
+    .battle-dmg-pop.enemy {
+      color: #f87171;
+    }
+
+    @keyframes battleDmgFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(1.25); }
+    }
+
+    .battle-shield-prompt {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 12;
+      border: 3px solid #ffffff;
+      border-radius: 999px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.9);
+      cursor: pointer;
+      animation: shieldPromptPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes shieldPromptPulse {
+      from { transform: translate(-50%, -50%) scale(1); }
+      to { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    .battle-bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 5;
+    }
+
+    .battle-tap-hint {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+
+    .battle-special-btn {
+      position: relative;
+      min-width: 126px;
+      height: 54px;
+      border-radius: 999px;
+      border: 2.5px solid rgba(255, 255, 255, 0.45);
+      background: rgba(30, 41, 59, 0.9);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      overflow: hidden;
+      cursor: not-allowed;
+      padding: 0 14px;
+    }
+
+    .battle-special-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #ec4899);
+      transition: width 0.12s ease;
+    }
+
+    .battle-special-text {
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .battle-special-btn.ready {
+      cursor: pointer;
+      border-color: #fde047;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.85);
+      animation: evoBadgePulse 0.9s ease-in-out infinite;
+    }
+
     .parent-btn.has-evo::after {
       content: '✨';
       position: absolute;
@@ -3608,6 +3992,11 @@
       object-fit: contain;
       filter: brightness(0) drop-shadow(0 0 14px rgba(196, 181, 253, 0.95));
       animation: evoSilFloat 2s ease-in-out infinite;
+    }
+
+    .evo-exam-silhouette.evo-exam-ready img,
+    .evo-exam-silhouette.evo-exam-ready > div {
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.85)) drop-shadow(0 6px 12px rgba(15, 23, 42, 0.35));
     }
 
     @keyframes evoSilFloat {
@@ -4533,6 +4922,17 @@
         <button id="mapZoomOutBtn" type="button" class="map-cam-btn" aria-label="축소" title="축소">－</button>
       </div>
 
+      <button id="mapRocketBalloon" type="button" class="map-rocket-balloon hidden" aria-label="로켓단 열기구 배틀" title="로켓단 배틀!">
+        <svg viewBox="0 0 80 96" style="width:100%;height:100%;" aria-hidden="true">
+          <ellipse cx="40" cy="34" rx="30" ry="31" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+          <path d="M18,22 Q40,8 62,22 Q68,42 54,60 Q40,68 26,60 Q12,42 18,22 Z" fill="#334155" opacity="0.45"/>
+          <text x="40" y="45" text-anchor="middle" font-size="34" font-weight="900" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" font-family="sans-serif">R</text>
+          <line x1="28" y1="62" x2="31" y2="76" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="52" y1="62" x2="49" y2="76" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="27" y="75" width="26" height="14" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+        </svg>
+      </button>
+
       <div id="mapField" class="map-field">
         <div id="mapTrainerHub" class="map-trainer-hub" aria-hidden="true">
           <div class="map-trainer-body">
@@ -4679,7 +5079,8 @@
           </p>
           <div class="btn-row">
             <button id="parentStartDemoBtn" type="button" class="small-btn blue" style="background:#4f46e5;border-color:#4338ca;color:#ffffff;">🧪 체험 모드 시작하기</button>
-            <button id="parentTestBossBtn" type="button" class="small-btn" style="background:#7c3aed;border-color:#5b21b6;color:#ffffff;">⚡ 전설(에너지 바) 체험</button>
+            <button id="parentTestBossBtn" type="button" class="small-btn" style="background:#7c3aed;border-color:#5b21b6;color:#ffffff;">⚡ 전설 레이드+포획 체험</button>
+            <button id="parentTestRocketBtn" type="button" class="small-btn" style="background:#dc2626;border-color:#991b1b;color:#ffffff;">🚀 로켓단 배틀 체험</button>
             <button id="parentExitDemoBtn" type="button" class="small-btn red hidden">🛡️ 체험 종료 &amp; 아이 기록 복귀</button>
           </div>
         </div>
@@ -5184,6 +5585,86 @@
         </div>
       </div>
       <div id="evoFlashOverlay" class="evo-flash-overlay"></div>
+    </div>
+  </div>
+
+  <!-- Team GO Rocket & Legendary Raid Battle Arena Modal -->
+  <div id="battleModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="battlePanel" class="battle-panel">
+      <div class="battle-header">
+        <span id="battleTitle" class="battle-title">🚀 로켓단 배틀!</span>
+        <button id="closeBattleBtn" type="button" class="close-btn" style="background:rgba(255,255,255,0.2);color:#ffffff;">✕</button>
+      </div>
+
+      <div id="battleSelectView" class="battle-select-view">
+        <div class="battle-enemy-preview">
+          <img id="battleEnemyPreviewImg" class="hidden" alt="상대 포켓몬" />
+          <div id="battleEnemyPreviewSvg" class="hidden"></div>
+          <div id="battleEnemyPreviewName" style="font-size:1.15rem;font-weight:900;">아보</div>
+          <div id="battleEnemyPreviewCp" style="font-size:0.84rem;font-weight:800;color:#fca5a5;">CP 420</div>
+        </div>
+        <div style="font-size:0.84rem;font-weight:800;color:#e2e8f0;">⚔️ 싸울 내 포켓몬을 골라 보세요!</div>
+        <div id="battleFighterGrid" class="battle-fighter-grid"></div>
+        <button id="battleStartBtn" type="button" class="big-action-btn" style="width:100%;background:linear-gradient(135deg,#ef4444,#f97316);box-shadow:0 5px 0 #9a3412;">⚔️ 배틀 시작!</button>
+      </div>
+
+      <div id="battleArenaView" class="battle-arena-view hidden">
+        <div id="battleTapArea" class="battle-tap-area">
+          <div id="battleDmgLayer" class="battle-dmg-layer"></div>
+
+          <div class="battle-unit-row enemy">
+            <div class="battle-hp-card">
+              <div class="battle-hp-head">
+                <span id="battleEnemyName">아보</span>
+                <span id="battleEnemyHpText" style="color:#fca5a5;">100</span>
+              </div>
+              <div class="battle-hp-track">
+                <div id="battleEnemyHpFill" class="battle-hp-fill" style="width:100%;"></div>
+              </div>
+            </div>
+            <div id="battleEnemySpriteBox" class="battle-sprite-box">
+              <img id="battleEnemySpriteImg" class="hidden" alt="상대 포켓몬" />
+              <div id="battleEnemySpriteSvg" class="hidden"></div>
+            </div>
+          </div>
+
+          <button id="battleShieldPromptBtn" type="button" class="battle-shield-prompt hidden">🛡️ 막아라!</button>
+
+          <div class="battle-unit-row player">
+            <div id="battlePlayerSpriteBox" class="battle-sprite-box">
+              <div id="battleShieldDome" class="battle-shield-dome hidden"></div>
+              <img id="battlePlayerSpriteImg" class="hidden" alt="내 포켓몬" />
+              <div id="battlePlayerSpriteSvg" class="hidden"></div>
+            </div>
+            <div class="battle-hp-card">
+              <div class="battle-hp-head">
+                <span id="battlePlayerName">피카츄</span>
+                <span id="battlePlayerHpText" style="color:#86efac;">100</span>
+              </div>
+              <div class="battle-hp-track">
+                <div id="battlePlayerHpFill" class="battle-hp-fill" style="width:100%;"></div>
+              </div>
+              <div id="battleShieldIcons" style="font-size:0.86rem;line-height:1;">🛡️🛡️</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-bottom-bar">
+          <span class="battle-tap-hint">화면을 톡톡 쳐서<br>공격하세요!</span>
+          <button id="battleSpecialBtn" type="button" class="battle-special-btn" disabled>
+            <span id="battleSpecialFill" class="battle-special-fill"></span>
+            <span id="battleSpecialText" class="battle-special-text">⚡ 필살기 0%</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="battleResultView" class="battle-result-view hidden">
+        <div id="battleResultTitle" style="font-size:1.5rem;font-weight:900;color:#fde047;">🎉 배틀 승리!</div>
+        <div id="battleResultDesc" style="font-size:0.92rem;font-weight:700;color:#e2e8f0;text-align:center;line-height:1.5;"></div>
+        <button id="battlePrimaryActionBtn" type="button" class="big-action-btn" style="width:100%;background:linear-gradient(135deg,#22c55e,#16a34a);box-shadow:0 5px 0 #15803d;">🔴 포켓몬 잡으러 가기!</button>
+        <button id="battleRetryBtn" type="button" class="big-action-btn hidden" style="width:100%;background:linear-gradient(135deg,#38bdf8,#0284c7);box-shadow:0 5px 0 #0369a1;">🔄 다시 도전하기</button>
+        <button id="battleCloseResultBtn" type="button" class="small-btn" style="width:100%;padding:10px;background:rgba(255,255,255,0.16);color:#ffffff;border-color:rgba(255,255,255,0.3);">🗺️ 지도로 돌아가기</button>
+      </div>
     </div>
   </div>
 
@@ -6640,6 +7121,7 @@
         trainerOutfit: 'casual', // 'casual' | 'taekwondo'
         dailyQueue: null, // { deckVersion, date, stageFilter, limit, items: [{ name, blankIdx, wasWrong }] }
         dailyTime: null,  // { date, remainingSec }
+        rocketBalloon: null, // { enemyName, recommendedName }
         inventoryDate: null,
         inventory: {
           balls: { poke: 999, great: 99, ultra: 49, master: 3 },
@@ -6774,6 +7256,17 @@
             trainerOutfit,
             dailyQueue: parsed.dailyQueue && typeof parsed.dailyQueue === 'object' ? parsed.dailyQueue : null,
             dailyTime: parsedDailyTime,
+            rocketBalloon: (
+              parsed.rocketBalloon &&
+              typeof parsed.rocketBalloon === 'object' &&
+              typeof parsed.rocketBalloon.enemyName === 'string' &&
+              parsed.rocketBalloon.enemyName
+            )
+              ? {
+                  enemyName: parsed.rocketBalloon.enemyName,
+                  recommendedName: typeof parsed.rocketBalloon.recommendedName === 'string' ? parsed.rocketBalloon.recommendedName : '피카츄',
+                }
+              : null,
             inventoryDate: typeof parsed.inventoryDate === 'string' ? parsed.inventoryDate : null,
             inventory: {
               balls: parsedBalls ? {
@@ -7887,6 +8380,7 @@
         mapCompassNeedle: document.getElementById('mapCompassNeedle'),
         mapZoomInBtn: document.getElementById('mapZoomInBtn'),
         mapZoomOutBtn: document.getElementById('mapZoomOutBtn'),
+        mapRocketBalloon: document.getElementById('mapRocketBalloon'),
         mapTopBanner: document.getElementById('mapTopBanner'),
         mapRemainPill: document.getElementById('mapRemainPill'),
         mapField: document.getElementById('mapField'),
@@ -7995,6 +8489,44 @@
         evoSetPartnerBtn: document.getElementById('evoSetPartnerBtn'),
         evoDoneBtn: document.getElementById('evoDoneBtn'),
         evoFlashOverlay: document.getElementById('evoFlashOverlay'),
+        battleModal: document.getElementById('battleModal'),
+        battlePanel: document.getElementById('battlePanel'),
+        battleTitle: document.getElementById('battleTitle'),
+        closeBattleBtn: document.getElementById('closeBattleBtn'),
+        battleSelectView: document.getElementById('battleSelectView'),
+        battleEnemyPreviewImg: document.getElementById('battleEnemyPreviewImg'),
+        battleEnemyPreviewSvg: document.getElementById('battleEnemyPreviewSvg'),
+        battleEnemyPreviewName: document.getElementById('battleEnemyPreviewName'),
+        battleEnemyPreviewCp: document.getElementById('battleEnemyPreviewCp'),
+        battleFighterGrid: document.getElementById('battleFighterGrid'),
+        battleStartBtn: document.getElementById('battleStartBtn'),
+        battleArenaView: document.getElementById('battleArenaView'),
+        battleTapArea: document.getElementById('battleTapArea'),
+        battleDmgLayer: document.getElementById('battleDmgLayer'),
+        battleEnemyName: document.getElementById('battleEnemyName'),
+        battleEnemyHpText: document.getElementById('battleEnemyHpText'),
+        battleEnemyHpFill: document.getElementById('battleEnemyHpFill'),
+        battleEnemySpriteBox: document.getElementById('battleEnemySpriteBox'),
+        battleEnemySpriteImg: document.getElementById('battleEnemySpriteImg'),
+        battleEnemySpriteSvg: document.getElementById('battleEnemySpriteSvg'),
+        battleShieldPromptBtn: document.getElementById('battleShieldPromptBtn'),
+        battlePlayerSpriteBox: document.getElementById('battlePlayerSpriteBox'),
+        battleShieldDome: document.getElementById('battleShieldDome'),
+        battlePlayerSpriteImg: document.getElementById('battlePlayerSpriteImg'),
+        battlePlayerSpriteSvg: document.getElementById('battlePlayerSpriteSvg'),
+        battlePlayerName: document.getElementById('battlePlayerName'),
+        battlePlayerHpText: document.getElementById('battlePlayerHpText'),
+        battlePlayerHpFill: document.getElementById('battlePlayerHpFill'),
+        battleShieldIcons: document.getElementById('battleShieldIcons'),
+        battleSpecialBtn: document.getElementById('battleSpecialBtn'),
+        battleSpecialFill: document.getElementById('battleSpecialFill'),
+        battleSpecialText: document.getElementById('battleSpecialText'),
+        battleResultView: document.getElementById('battleResultView'),
+        battleResultTitle: document.getElementById('battleResultTitle'),
+        battleResultDesc: document.getElementById('battleResultDesc'),
+        battlePrimaryActionBtn: document.getElementById('battlePrimaryActionBtn'),
+        battleRetryBtn: document.getElementById('battleRetryBtn'),
+        battleCloseResultBtn: document.getElementById('battleCloseResultBtn'),
         catchModal: document.getElementById('catchModal'),
         catchArena: document.getElementById('catchArena'),
         catchRunBtn: document.getElementById('catchRunBtn'),
@@ -8041,6 +8573,7 @@
         closeParentBtn: document.getElementById('closeParentBtn'),
         parentStartDemoBtn: document.getElementById('parentStartDemoBtn'),
         parentTestBossBtn: document.getElementById('parentTestBossBtn'),
+        parentTestRocketBtn: document.getElementById('parentTestRocketBtn'),
         parentExitDemoBtn: document.getElementById('parentExitDemoBtn'),
         stageFilterGroup: document.getElementById('stageFilterGroup'),
         dailyLimitBadge: document.getElementById('dailyLimitBadge'),
@@ -8684,6 +9217,14 @@
           els.mapRemainPill.textContent = `남은 ${dq.items.length}마리`;
         }
         els.mapShuffleBtn.classList.toggle('hidden', !freePracticeMode);
+        if (els.mapRocketBalloon) {
+          const showBalloon = Boolean(appState.rocketBalloon && !isTimeLimitExpired());
+          const wasHidden = els.mapRocketBalloon.classList.contains('hidden');
+          els.mapRocketBalloon.classList.toggle('hidden', !showBalloon);
+          if (showBalloon && wasHidden) {
+            vibrateDevice([45, 50, 70]);
+          }
+        }
 
         els.mapSpawnsLayer.innerHTML = '';
         mapCam.spawnNodes = [];
@@ -8741,6 +9282,7 @@
           btn.addEventListener('click', () => {
             if (mapTransitioning || performance.now() < mapCam.suppressClickUntil) return;
             mapTransitioning = true;
+            vibrateDevice(22);
             playChime(659.25, 0.08);
             els.mapScreen.style.transformOrigin = `${btn.style.left || slot.left} ${btn.style.top || slot.top}`;
             els.mapScreen.classList.add('encounter-zoom');
@@ -8909,14 +9451,25 @@
           }
 
           renderEnergyAndHeader();
+          vibrateDevice([25, 30, 45]);
 
-          feedbackSpeakTimer = setTimeout(() => {
-            speakKo(`정답! ${q.char.name}! 포켓볼을 던져서 잡아볼까요?`, 0.92);
-          }, 260);
+          if (isRareLegendaryPokemon(q.char)) {
+            feedbackSpeakTimer = setTimeout(() => {
+              vibrateDevice([45, 50, 70]);
+              speakKo(`우와! 전설 포켓몬 ${q.char.name}! 내 포켓몬으로 배틀해서 이겨볼까요?`, 0.92);
+            }, 260);
+            advanceTimer = setTimeout(() => {
+              openBattleModal('raid', q.char, { pendingHangulReward });
+            }, 950);
+          } else {
+            feedbackSpeakTimer = setTimeout(() => {
+              speakKo(`정답! ${q.char.name}! 포켓볼을 던져서 잡아볼까요?`, 0.92);
+            }, 260);
 
-          advanceTimer = setTimeout(() => {
-            openCatchModal(q.char, 0, pendingHangulReward);
-          }, 850);
+            advanceTimer = setTimeout(() => {
+              openCatchModal(q.char, 0, pendingHangulReward);
+            }, 850);
+          }
         } else {
           // Wrong choice: reveal answer, move THIS SAME CARD & BLANK to the back of today's queue (no point loss)
           btn.classList.add('wrong');
@@ -9249,9 +9802,10 @@
         stopWritingTimer(true);
         clearEvoCinemaTimers();
 
-        ['catchModal', 'writingModal', 'pokedexModal', 'pokedexTransferModal', 'pokeDetailModal', 'evoExamModal', 'evoCinemaModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
+        ['catchModal', 'writingModal', 'pokedexModal', 'pokedexTransferModal', 'pokeDetailModal', 'evoExamModal', 'evoCinemaModal', 'battleModal', 'profileModal', 'celebrationModal', 'parentModal', 'lockModal'].forEach((k) => {
           if (els[k]) els[k].classList.remove('open');
         });
+        clearBattleTimers();
         pokedexState.adminMode = false;
 
         appState = savedRealStateBackup ? structuredCloneCompat(savedRealStateBackup) : loadState();
@@ -9326,7 +9880,7 @@
         let totalWrong = 0;
 
         for (const ch of allChars) {
-          const st = getCardState(ch.name);
+          const st = (appState.cards && appState.cards[ch.name]) || { correct: 0, wrong: 0 };
           const cnt = appState.caughtCounts[ch.name] || 0;
           if (cnt > 0) caughtSpecies++;
           totalCaught += cnt;
@@ -9367,7 +9921,7 @@
         els.charManagerList.innerHTML = '';
 
         for (const ch of filtered) {
-          const st = getCardState(ch.name);
+          const st = (appState.cards && appState.cards[ch.name]) || { correct: 0, wrong: 0 };
           const customUrl = ImageStore.get(ch.name);
           const pokeUrl = ch.pokeId
             ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${ch.pokeId}.png`
@@ -9810,17 +10364,463 @@
           return;
         }
         const bossChar = bossPool[Math.floor(Math.random() * bossPool.length)];
-        openCatchModal(bossChar, 0, null);
-        showToast(`⚡ 전설 테스트: ${bossChar.name}! 에너지 바를 0으로 만들어 보세요.`);
+        openBattleModal('raid', bossChar, { pendingHangulReward: null });
+        showToast(`⚡ 전설 레이드 테스트: ${bossChar.name}! 이긴 뒤 포획으로 이어져요.`);
       });
 
-      // Backup & Restore (KakaoTalk HG1 code + JSON file)
+      els.parentTestRocketBtn.addEventListener('click', () => {
+        if (!parentDemoMode) {
+          enterParentDemoMode();
+        }
+        els.parentModal.classList.remove('open');
+        const rocketPool = getAllCharacters().filter((c) => ROCKET_POKEMON_NAMES.includes(c.name));
+        const enemy = rocketPool[Math.floor(Math.random() * rocketPool.length)];
+        if (!enemy) {
+          showToast('로켓단 포켓몬을 찾지 못했어요.');
+          return;
+        }
+        openBattleModal('rocket', enemy, { recommendedName: '피카츄' });
+        showToast(`🚀 로켓단 배틀 테스트: ${enemy.name}!`);
+      });
+
+      // =========================================================
+      // Team GO Rocket & Legendary Raid Battle Arena (Option B)
+      // =========================================================
+      const ROCKET_POKEMON_NAMES = [
+        '아보', '또가스', '나옹', '주뱃', '고오스', '슬리프',
+        '질퍽이', '델빌', '포챠나', '스컹뿡', '깜눈크', '단칼빙',
+      ];
+
+      const battleState = {
+        active: false,
+        mode: 'rocket', // 'rocket' | 'raid'
+        enemyChar: null,
+        playerChar: null,
+        enemyCp: 400,
+        playerCp: 320,
+        enemyMaxHp: 100,
+        enemyHp: 100,
+        playerMaxHp: 100,
+        playerHp: 100,
+        fastDmg: 10,
+        specialDmg: 35,
+        enemyLightDmg: 6,
+        enemySpecialDmg: 22,
+        charge: 0,
+        shields: 2,
+        enemySpecialIncoming: false,
+        pendingHangulReward: null,
+        loopId: null,
+        specialTimerId: null,
+        strikeTimerId: null,
+        tickCount: 0,
+      };
+
+      function clearBattleTimers() {
+        if (battleState.loopId) {
+          clearInterval(battleState.loopId);
+          battleState.loopId = null;
+        }
+        if (battleState.specialTimerId) {
+          clearTimeout(battleState.specialTimerId);
+          battleState.specialTimerId = null;
+        }
+        if (battleState.strikeTimerId) {
+          clearTimeout(battleState.strikeTimerId);
+          battleState.strikeTimerId = null;
+        }
+      }
+
+      function spawnBattleDmgPop(text, xPct, yPct, extraClass = '') {
+        if (!els.battleDmgLayer) return;
+        const el = document.createElement('span');
+        el.className = `battle-dmg-pop ${extraClass}`;
+        el.style.left = `${xPct}%`;
+        el.style.top = `${yPct}%`;
+        el.textContent = text;
+        els.battleDmgLayer.appendChild(el);
+        setTimeout(() => el.remove(), 620);
+      }
+
+      function updateBattleHpUi() {
+        const setBar = (fillEl, txtEl, cur, max) => {
+          const pct = Math.max(0, Math.min(100, Math.round((cur / Math.max(1, max)) * 100)));
+          fillEl.style.width = `${pct}%`;
+          fillEl.classList.remove('mid', 'low');
+          if (pct <= 28) fillEl.classList.add('low');
+          else if (pct <= 58) fillEl.classList.add('mid');
+          txtEl.textContent = `${Math.max(0, Math.round(cur))}`;
+        };
+        setBar(els.battleEnemyHpFill, els.battleEnemyHpText, battleState.enemyHp, battleState.enemyMaxHp);
+        setBar(els.battlePlayerHpFill, els.battlePlayerHpText, battleState.playerHp, battleState.playerMaxHp);
+        els.battleShieldIcons.textContent = '🛡️'.repeat(Math.max(0, battleState.shields));
+        const pctCharge = Math.max(0, Math.min(100, Math.round(battleState.charge)));
+        els.battleSpecialFill.style.width = `${pctCharge}%`;
+        const isReady = pctCharge >= 100;
+        els.battleSpecialBtn.disabled = !isReady;
+        els.battleSpecialBtn.classList.toggle('ready', isReady);
+        els.battleSpecialText.textContent = isReady ? '⚡ 필살기 발사!' : `⚡ 필살기 ${pctCharge}%`;
+      }
+
+      function openBattleModal(mode, enemyChar, opts = {}) {
+        clearBattleTimers();
+        battleState.mode = mode;
+        battleState.enemyChar = enemyChar;
+        battleState.pendingHangulReward = opts.pendingHangulReward || null;
+        battleState.active = false;
+
+        const isRaid = mode === 'raid';
+        els.battlePanel.classList.toggle('raid-mode', isRaid);
+        els.battleTitle.textContent = isRaid ? '⚡ 전설 레이드 배틀!' : '🚀 로켓단 배틀!';
+        const baseEnemyCp = getDisplayCpForPokemon(enemyChar);
+        battleState.enemyCp = isRaid ? Math.max(950, baseEnemyCp) : Math.max(380, baseEnemyCp);
+
+        applySpriteToPair(enemyChar, els.battleEnemyPreviewImg, els.battleEnemyPreviewSvg, 100);
+        els.battleEnemyPreviewName.textContent = enemyChar.name;
+        els.battleEnemyPreviewCp.textContent = `CP ${battleState.enemyCp}`;
+
+        const all = getAllCharacters();
+        const lvMap = getPokemonHiddenLevelMap();
+        let roster = all.filter((c) => (appState.caughtCounts[c.name] || 0) > 0);
+        if (roster.length === 0) {
+          const pika = all.find((c) => c.name === '피카츄') || all[0];
+          if (pika) roster = [pika];
+        }
+        const preferredName = opts.recommendedName || appState.partnerName || '피카츄';
+        roster.sort((a, b) => {
+          const pa = a.name === preferredName ? 1 : 0;
+          const pb = b.name === preferredName ? 1 : 0;
+          if (pa !== pb) return pb - pa;
+          return getDisplayCpForPokemon(b, lvMap) - getDisplayCpForPokemon(a, lvMap);
+        });
+        roster = roster.slice(0, 8);
+        battleState.playerChar = roster[0];
+
+        els.battleFighterGrid.innerHTML = '';
+        roster.forEach((ch, idx) => {
+          const cp = getDisplayCpForPokemon(ch, lvMap);
+          const src = getPokemonArtworkSrc(ch);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'battle-fighter-chip' + (idx === 0 ? ' selected' : '');
+          chip.innerHTML = `
+            ${src ? `<img src="${src}" alt="${escapeHtml(ch.name)}" />` : `<div style="width:48px;height:48px;">${renderFallbackIllustration(ch)}</div>`}
+            <span class="battle-fighter-name">${escapeHtml(ch.name)}</span>
+            <span class="battle-fighter-cp">CP ${cp}</span>
+          `;
+          chip.addEventListener('click', () => {
+            battleState.playerChar = ch;
+            vibrateDevice(18);
+            playChime(659.25, 0.06);
+            els.battleFighterGrid.querySelectorAll('.battle-fighter-chip').forEach((b) => b.classList.remove('selected'));
+            chip.classList.add('selected');
+          });
+          els.battleFighterGrid.appendChild(chip);
+        });
+
+        els.battleSelectView.classList.remove('hidden');
+        els.battleArenaView.classList.add('hidden');
+        els.battleResultView.classList.add('hidden');
+        els.battleModal.classList.add('open');
+        playChime(isRaid ? 523.25 : 330, 0.12);
+      }
+
+      function finishBattle(won) {
+        clearBattleTimers();
+        battleState.active = false;
+        battleState.enemySpecialIncoming = false;
+        els.battleShieldPromptBtn.classList.add('hidden');
+        els.battleShieldDome.classList.add('hidden');
+
+        els.battleArenaView.classList.add('hidden');
+        els.battleResultView.classList.remove('hidden');
+
+        if (won) {
+          const isRaid = battleState.mode === 'raid';
+          vibrateDevice([60, 40, 60, 40, 140]);
+          launchConfetti();
+          playChime(523.25, 0.1);
+          setTimeout(() => playChime(659.25, 0.1), 100);
+          setTimeout(() => playChime(783.99, 0.12), 200);
+          setTimeout(() => playChime(1046.5, 0.25), 320);
+
+          if (!isRaid) {
+            appState.rocketBalloon = null;
+            ensureDailyInventory();
+            appState.inventory.balls.ultra = (appState.inventory.balls.ultra || 0) + 2;
+            appState.inventory.berries.razz = (appState.inventory.berries.razz || 0) + 2;
+            const fighterName = battleState.playerChar ? battleState.playerChar.name : '';
+            if (fighterName) {
+              appState.candies[fighterName] = (appState.candies[fighterName] || 0) + 3;
+            }
+            saveState();
+            renderEnergyAndHeader();
+            renderMapScreen();
+            els.battleResultTitle.textContent = '🎉 로켓단 격퇴 승리!';
+            els.battleResultDesc.textContent = `보상: 하이퍼볼 +2, 라즈열매 +2, ${fighterName} 사탕 +3\n이제 ${battleState.enemyChar.name}(을)를 구출해 잡아보세요!`;
+            els.battlePrimaryActionBtn.textContent = `🔴 ${battleState.enemyChar.name} 잡으러 가기!`;
+          } else {
+            els.battleResultTitle.textContent = '🎉 전설 레이드 승리!';
+            els.battleResultDesc.textContent = `멋져요! ${battleState.enemyChar.name}(을)를 이겼어요!\n이제 포켓볼을 던져 에너지 바를 0으로 만들어 보세요!`;
+            els.battlePrimaryActionBtn.textContent = `🔴 전설 ${battleState.enemyChar.name} 잡으러 가기!`;
+          }
+          els.battlePrimaryActionBtn.classList.remove('hidden');
+          els.battleRetryBtn.classList.add('hidden');
+          speakKo('신난다! 배틀에서 이겼어요!', 0.94);
+        } else {
+          vibrateDevice([90, 50, 120]);
+          playChime(240, 0.18);
+          els.battleResultTitle.textContent = '아쉬워요! 다시 도전해 봐요!';
+          els.battleResultDesc.textContent = '방어막(🛡️)으로 상대 필살기를 막고 필살기 버튼을 빨리 눌러 보세요!';
+          els.battlePrimaryActionBtn.classList.add('hidden');
+          els.battleRetryBtn.classList.remove('hidden');
+          speakKo('조금 아쉽네요! 다시 도전해 볼까요?', 0.92);
+        }
+      }
+
+      function executeEnemySpecialHit(blocked) {
+        if (!battleState.active) return;
+        battleState.enemySpecialIncoming = false;
+        els.battleShieldPromptBtn.classList.add('hidden');
+        els.battleEnemySpriteBox.classList.remove('lunge-enemy');
+        void els.battleEnemySpriteBox.offsetWidth;
+        els.battleEnemySpriteBox.classList.add('lunge-enemy');
+
+        if (blocked) {
+          const dmg = Math.max(2, Math.round(battleState.enemySpecialDmg * 0.12));
+          battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
+          els.battleShieldDome.classList.remove('hidden');
+          setTimeout(() => els.battleShieldDome.classList.add('hidden'), 420);
+          spawnBattleDmgPop(`🛡️ -${dmg}`, 26, 70, '');
+          vibrateDevice([40, 25, 40]);
+          playChime(880, 0.1);
+        } else {
+          const dmg = battleState.enemySpecialDmg;
+          battleState.playerHp = Math.max(0, battleState.playerHp - dmg);
+          els.battlePlayerSpriteBox.classList.add('hit-flash');
+          setTimeout(() => els.battlePlayerSpriteBox.classList.remove('hit-flash'), 160);
+          spawnBattleDmgPop(`-${dmg}!`, 26, 70, 'enemy special');
+          vibrateDevice(95);
+          playChime(190, 0.18);
+        }
+        updateBattleHpUi();
+        if (battleState.playerHp <= 0) {
+          finishBattle(false);
+        }
+      }
+
+      function startLiveBattle() {
+        clearBattleTimers();
+        const playerChar = battleState.playerChar;
+        const enemyChar = battleState.enemyChar;
+        if (!playerChar || !enemyChar) return;
+
+        battleState.playerCp = getDisplayCpForPokemon(playerChar);
+        const cpRatio = Math.max(0.75, Math.min(1.65, battleState.playerCp / Math.max(180, battleState.enemyCp * 0.85)));
+        const isRaid = battleState.mode === 'raid';
+
+        battleState.enemyMaxHp = isRaid ? 190 : 130;
+        battleState.enemyHp = battleState.enemyMaxHp;
+        battleState.playerMaxHp = Math.round(125 * (0.9 + cpRatio * 0.25));
+        battleState.playerHp = battleState.playerMaxHp;
+        battleState.fastDmg = Math.max(5, Math.round(7 * cpRatio));
+        battleState.specialDmg = Math.max(26, Math.round((isRaid ? 48 : 38) * (0.85 + cpRatio * 0.25)));
+        battleState.enemyLightDmg = isRaid ? 7 : 5;
+        battleState.enemySpecialDmg = isRaid ? 28 : 22;
+        battleState.charge = 0;
+        battleState.shields = 2;
+        battleState.enemySpecialIncoming = false;
+        battleState.tickCount = 0;
+        battleState.active = true;
+
+        applySpriteToPair(enemyChar, els.battleEnemySpriteImg, els.battleEnemySpriteSvg, 110);
+        applySpriteToPair(playerChar, els.battlePlayerSpriteImg, els.battlePlayerSpriteSvg, 110);
+        els.battleEnemyName.textContent = enemyChar.name;
+        els.battlePlayerName.textContent = playerChar.name;
+        els.battleDmgLayer.innerHTML = '';
+        els.battleShieldPromptBtn.classList.add('hidden');
+        els.battleShieldDome.classList.add('hidden');
+
+        els.battleSelectView.classList.add('hidden');
+        els.battleResultView.classList.add('hidden');
+        els.battleArenaView.classList.remove('hidden');
+        updateBattleHpUi();
+        vibrateDevice([35, 30, 50]);
+        playChime(587.33, 0.12);
+
+        battleState.loopId = setInterval(() => {
+          if (!battleState.active) return;
+          battleState.tickCount += 1;
+          if (battleState.tickCount % 4 === 0 && !battleState.enemySpecialIncoming) {
+            // Telegraph enemy special attack!
+            battleState.enemySpecialIncoming = true;
+            els.battleShieldPromptBtn.classList.toggle('hidden', battleState.shields <= 0);
+            vibrateDevice([55, 55, 55]);
+            playChime(310, 0.14);
+            battleState.strikeTimerId = setTimeout(() => {
+              if (battleState.enemySpecialIncoming) {
+                executeEnemySpecialHit(false);
+              }
+            }, 2200);
+          } else if (!battleState.enemySpecialIncoming) {
+            battleState.playerHp = Math.max(0, battleState.playerHp - battleState.enemyLightDmg);
+            els.battleEnemySpriteBox.classList.remove('lunge-enemy');
+            void els.battleEnemySpriteBox.offsetWidth;
+            els.battleEnemySpriteBox.classList.add('lunge-enemy');
+            spawnBattleDmgPop(`-${battleState.enemyLightDmg}`, 24, 72, 'enemy');
+            updateBattleHpUi();
+            if (battleState.playerHp <= 0) {
+              finishBattle(false);
+            }
+          }
+        }, 1500);
+      }
+
+      function closeBattleModal() {
+        clearBattleTimers();
+        battleState.active = false;
+        els.battleModal.classList.remove('open');
+      }
+
+      if (els.mapRocketBalloon) {
+        els.mapRocketBalloon.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!appState.rocketBalloon) return;
+          vibrateDevice(30);
+          const all = getAllCharacters();
+          const enemy = all.find((c) => c.name === appState.rocketBalloon.enemyName) || all.find((c) => ROCKET_POKEMON_NAMES.includes(c.name));
+          if (!enemy) return;
+          openBattleModal('rocket', enemy, { recommendedName: appState.rocketBalloon.recommendedName });
+        });
+      }
+
+      els.battleStartBtn.addEventListener('click', startLiveBattle);
+      els.closeBattleBtn.addEventListener('click', closeBattleModal);
+      els.battleCloseResultBtn.addEventListener('click', () => {
+        closeBattleModal();
+        renderMapScreen();
+      });
+      els.battleRetryBtn.addEventListener('click', startLiveBattle);
+      els.battlePrimaryActionBtn.addEventListener('click', () => {
+        const enemy = battleState.enemyChar;
+        const reward = battleState.pendingHangulReward;
+        closeBattleModal();
+        if (enemy) {
+          openCatchModal(enemy, 0, reward);
+        }
+      });
+
+      els.battleTapArea.addEventListener('pointerdown', (e) => {
+        if (!battleState.active || e.target.closest('#battleShieldPromptBtn')) return;
+        const prevCharge = battleState.charge;
+        battleState.charge = Math.min(100, battleState.charge + 14);
+        battleState.enemyHp = Math.max(0, battleState.enemyHp - battleState.fastDmg);
+
+        els.battlePlayerSpriteBox.classList.remove('lunge-player');
+        void els.battlePlayerSpriteBox.offsetWidth;
+        els.battlePlayerSpriteBox.classList.add('lunge-player');
+        els.battleEnemySpriteBox.classList.add('hit-flash');
+        setTimeout(() => els.battleEnemySpriteBox.classList.remove('hit-flash'), 110);
+
+        const rx = 64 + (Math.random() - 0.5) * 20;
+        const ry = 20 + (Math.random() - 0.5) * 14;
+        spawnBattleDmgPop(`-${battleState.fastDmg}`, rx, ry, '');
+        playChime(480 + Math.random() * 140, 0.045);
+        if (prevCharge < 100 && battleState.charge >= 100) {
+          vibrateDevice([35, 35, 50]);
+          playChime(880, 0.08);
+        } else {
+          vibrateDevice(16);
+        }
+        updateBattleHpUi();
+        if (battleState.enemyHp <= 0) {
+          finishBattle(true);
+        }
+      });
+
+      els.battleSpecialBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!battleState.active || battleState.charge < 100) return;
+        battleState.charge = 0;
+        battleState.enemyHp = Math.max(0, battleState.enemyHp - battleState.specialDmg);
+        els.battlePlayerSpriteBox.classList.remove('lunge-player');
+        void els.battlePlayerSpriteBox.offsetWidth;
+        els.battlePlayerSpriteBox.classList.add('lunge-player');
+        els.battleEnemySpriteBox.classList.add('hit-flash');
+        setTimeout(() => els.battleEnemySpriteBox.classList.remove('hit-flash'), 220);
+        spawnBattleDmgPop(`⚡ -${battleState.specialDmg}!`, 66, 20, 'special');
+        vibrateDevice([70, 35, 110]);
+        playChime(783.99, 0.09);
+        setTimeout(() => playChime(1046.5, 0.14), 80);
+        updateBattleHpUi();
+        if (battleState.enemyHp <= 0) {
+          finishBattle(true);
+        }
+      });
+
+      els.battleShieldPromptBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!battleState.active || !battleState.enemySpecialIncoming || battleState.shields <= 0) return;
+        if (battleState.strikeTimerId) {
+          clearTimeout(battleState.strikeTimerId);
+          battleState.strikeTimerId = null;
+        }
+        battleState.shields -= 1;
+        executeEnemySpecialHit(true);
+      });
+
+      function buildCompactBackupState(stateObj) {
+        const src = stateObj || {};
+        const cards = {};
+        for (const [k, v] of Object.entries(src.cards || {})) {
+          if (v && ((v.correct || 0) > 0 || (v.wrong || 0) > 0 || (v.blankCursor || 0) > 0)) {
+            cards[k] = {
+              correct: Number(v.correct) || 0,
+              wrong: Number(v.wrong) || 0,
+              blankCursor: Number(v.blankCursor) || 0,
+            };
+          }
+        }
+        const filterPos = (obj) => {
+          const out = {};
+          for (const [k, v] of Object.entries(obj || {})) {
+            const n = Number(v) || 0;
+            if (n > 0) out[k] = n;
+          }
+          return out;
+        };
+        const favorites = {};
+        for (const [k, v] of Object.entries(src.favorites || {})) {
+          if (v) favorites[k] = true;
+        }
+        return {
+          trainerLevel: src.trainerLevel || 1,
+          trainerXp: src.trainerXp || 0,
+          energyMinutes: src.energyMinutes || 0,
+          celebrated30: Boolean(src.celebrated30),
+          settings: src.settings ? { ...src.settings } : {},
+          cards,
+          customWords: Array.isArray(src.customWords) ? src.customWords : [],
+          caughtCounts: filterPos(src.caughtCounts),
+          candies: filterPos(src.candies),
+          favorites,
+          bestCps: filterPos(src.bestCps),
+          partnerName: src.partnerName || '피카츄',
+          trainerOutfit: src.trainerOutfit || 'casual',
+          inventoryDate: src.inventoryDate || null,
+          inventory: src.inventory || null,
+          dailyTime: src.dailyTime || null,
+          rocketBalloon: src.rocketBalloon || null,
+        };
+      }
+
+      // Backup & Restore (Compact KakaoTalk HG1 code + Native Android / Web JSON file)
       function encodeBackupCode(stateObj) {
         const payload = JSON.stringify({
           format: 'hangul-pokemon-backup',
           version: 1,
           exportedAt: new Date().toISOString(),
-          state: stateObj,
+          state: buildCompactBackupState(stateObj),
         });
         const bytes = new TextEncoder().encode(payload);
         let bin = '';
@@ -9921,8 +10921,8 @@
         const copied = await copyTextReliable(code);
         playChime(659.25, 0.09);
         showToast(copied
-          ? '📋 백업 코드를 복사했어요! 카톡으로 다른 폰에 보내 붙여넣으세요.'
-          : '아래 칸에 백업 코드를 만들었어요! 길게 눌러 복사해 주세요.');
+          ? `📋 백업 코드를 복사했어요! (${code.length}자 · 카톡으로 바로 보내세요)`
+          : `아래 칸에 백업 코드를 만들었어요! (${code.length}자) 길게 눌러 복사해 주세요.`);
       });
 
       els.exportBackupFileBtn.addEventListener('click', async () => {
@@ -9931,13 +10931,23 @@
           return;
         }
         const fileName = `hangul-pokemon-backup-${getTodayStr()}.json`;
+        const compactState = buildCompactBackupState(appState);
         const jsonPayload = JSON.stringify({
           format: 'hangul-pokemon-backup',
           version: 1,
           exportedAt: new Date().toISOString(),
-          state: appState,
+          state: compactState,
         }, null, 2);
         els.backupCodeInput.value = encodeBackupCode(appState);
+
+        // Native Android Save As dialog (lets user choose exact folder & filename)
+        if (window.AndroidBackup && typeof window.AndroidBackup.saveFile === 'function') {
+          window.__onAndroidBackupSaved = (ok) => {
+            showToast(ok ? '💾 지정한 위치에 백업 파일을 저장했어요!' : '파일 저장이 취소되었어요.');
+          };
+          window.AndroidBackup.saveFile(fileName, jsonPayload);
+          return;
+        }
 
         try {
           const file = new File([jsonPayload], fileName, { type: 'application/json' });
@@ -11200,6 +12210,7 @@
 
         els.catchBallWrap.style.transition = 'opacity 0.15s ease';
         els.catchBallWrap.style.opacity = '0';
+        vibrateDevice([28, 35, 28]);
         playChime(659.25, 0.07);
         setTimeout(() => {
           playChime(880, 0.11);
@@ -12179,6 +13190,7 @@
           catchState.spinDir = catchState.spinAccumRad >= 0 ? 1 : -1;
           els.catchBallWrap.classList.add('curve-charged');
           els.catchBallWrap.classList.toggle('curve-ccw', catchState.spinDir < 0);
+          vibrateDevice(18);
           playChime(740, 0.08);
         } else if (catchState.isCurveCharged && Math.abs(catchState.spinAccumRad) >= 1.5) {
           const newDir = catchState.spinAccumRad >= 0 ? 1 : -1;
@@ -12875,7 +13887,7 @@
       }
 
       function openEvoExamModal(fromChar, toChar, cost, adminFree) {
-        const slots = [...toChar.name].map((ch) => {
+        const slots = [...fromChar.name].map((ch) => {
           const isHangul = /^[가-힣]$/.test(ch);
           return { ch, isHangul, filled: !isHangul };
         });
@@ -12897,20 +13909,23 @@
         };
 
         els.evoExamSubtitle.textContent = adminFree
-          ? `🔓 무료 진화 시험 (${fromChar.name} → ?)`
-          : `✨ 진화 시험 (${fromChar.name} → ?)`;
-        applySpriteToPair(toChar, els.evoExamSilhouetteImg, els.evoExamSilhouetteSvg, 108);
-        els.evoExamHint.textContent = '소리를 듣고 이름 전체를 순서대로 눌러 보세요!';
+          ? '🔓 무료 진화 시험!'
+          : '✨ 진화 시험!';
+        const silWrap = els.evoExamSilhouetteImg.parentElement;
+        if (silWrap) silWrap.classList.add('evo-exam-ready');
+        applySpriteToPair(fromChar, els.evoExamSilhouetteImg, els.evoExamSilhouetteSvg, 108);
+        els.evoExamHint.textContent = '소리를 듣고 이 포켓몬 이름을 순서대로 눌러 보세요!';
         renderEvoExamSlots();
 
-        const choices = buildEvoExamChoices(toChar.name);
+        const choices = buildEvoExamChoices(fromChar.name);
         els.evoExamChoices.innerHTML = choices.map((syl) => (
           `<button type="button" class="evo-choice-btn" data-syl="${syl}">${syl}</button>`
         )).join('');
 
         els.evoExamModal.classList.add('open');
         playChime(659.25, 0.09);
-        speakKo(`${toChar.name}! 진화할 포켓몬 이름을 순서대로 눌러 보세요!`, 0.9);
+        vibrateDevice([30, 30, 45]);
+        speakKo(`${fromChar.name}! 진화하려면 이름을 순서대로 눌러 보세요!`, 0.9);
       }
 
       els.closeEvoExamBtn.addEventListener('click', () => {
@@ -12920,7 +13935,7 @@
 
       els.evoExamSpeakBtn.addEventListener('click', () => {
         if (!evoState.exam) return;
-        speakKo(`${evoState.exam.toChar.name}!`, 0.88);
+        speakKo(`${evoState.exam.fromChar.name}!`, 0.88);
       });
 
       els.evoExamChoices.addEventListener('click', (e) => {
@@ -12943,9 +13958,10 @@
             ex.locked = true;
             ex.cursor = -1;
             renderEvoExamSlots();
-            els.evoExamHint.textContent = `🎉 정답! ${ex.toChar.name}(으)로 진화해요!`;
+            els.evoExamHint.textContent = `🎉 정답! ${ex.fromChar.name}(이)가 진화해요!`;
             playChime(783.99, 0.1);
             setTimeout(() => playChime(1046.5, 0.2), 110);
+            vibrateDevice([40, 35, 70]);
             const { fromChar, toChar, cost, adminFree } = ex;
             setTimeout(() => {
               evoState.exam = null;
@@ -13062,9 +14078,16 @@
           if (!appState.bestCps || typeof appState.bestCps !== 'object') appState.bestCps = {};
           appState.bestCps[toChar.name] = Math.max(appState.bestCps[toChar.name] || 0, newCp);
           addTrainerXp(1);
+          // Spawn a Team GO Rocket Balloon after every evolution so kid can test their evolved Pokemon!
+          const rocketPool = getAllCharacters().filter((c) => ROCKET_POKEMON_NAMES.includes(c.name));
+          if (rocketPool.length > 0) {
+            const enemy = rocketPool[Math.floor(Math.random() * rocketPool.length)];
+            appState.rocketBalloon = { enemyName: enemy.name, recommendedName: toChar.name };
+          }
           saveState();
           renderEnergyAndHeader();
           renderPokedexGrid();
+          renderMapScreen();
 
           els.evoFlashOverlay.classList.add('flash');
           els.evoShockwave.classList.remove('boom');
