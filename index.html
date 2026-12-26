@@ -2908,8 +2908,8 @@
 
     .pokedex-go-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 12px 12px 0;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 10px 8px 0;
       background: #f8fffb;
       border-bottom: 1.5px solid #e2f5ec;
       flex-shrink: 0;
@@ -2936,8 +2936,13 @@
     }
 
     .pokedex-tab-main {
-      font-size: 0.92rem;
+      font-size: 0.78rem;
       font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pokedex-go-tab.has-evo-tab:not(.active) .pokedex-tab-main {
+      color: #7c3aed;
     }
 
     .pokedex-tab-sub {
@@ -3672,6 +3677,12 @@
       50% { transform: scale(1.16); opacity: 0.88; }
     }
 
+    .pokedex-card.can-evolve {
+      border-color: #a855f7 !important;
+      background: linear-gradient(180deg, #faf5ff 0%, #ffffff 68%, #fefce8 100%) !important;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.28) !important;
+    }
+
     .pokedex-evo-badge {
       position: absolute;
       top: 4px;
@@ -3680,12 +3691,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      padding: 2px 6px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #fef08a, #c084fc);
-      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.35);
-      font-size: 0.72rem;
+      background: linear-gradient(135deg, #7c3aed, #db2777);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.42);
+      font-size: 0.6rem;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
       pointer-events: none;
       animation: evoBadgePulse 1.45s ease-in-out infinite;
     }
@@ -5564,6 +5578,10 @@
         <button id="pokedexTabCaught" type="button" class="pokedex-go-tab active">
           <span class="pokedex-tab-main">포켓몬</span>
           <span id="pokedexModalCount" class="pokedex-tab-sub">0 / 358</span>
+        </button>
+        <button id="pokedexTabEvo" type="button" class="pokedex-go-tab">
+          <span class="pokedex-tab-main">✨ 진화</span>
+          <span id="pokedexEvoCount" class="pokedex-tab-sub">0</span>
         </button>
         <button id="pokedexTabFav" type="button" class="pokedex-go-tab">
           <span class="pokedex-tab-main">★ 즐겨찾기</span>
@@ -8540,9 +8558,11 @@
         pokedexModal: document.getElementById('pokedexModal'),
         pokedexGoPanel: document.getElementById('pokedexGoPanel'),
         pokedexModalCount: document.getElementById('pokedexModalCount'),
+        pokedexEvoCount: document.getElementById('pokedexEvoCount'),
         pokedexFavCount: document.getElementById('pokedexFavCount'),
         pokedexAllCount: document.getElementById('pokedexAllCount'),
         pokedexTabCaught: document.getElementById('pokedexTabCaught'),
+        pokedexTabEvo: document.getElementById('pokedexTabEvo'),
         pokedexTabFav: document.getElementById('pokedexTabFav'),
         pokedexTabAll: document.getElementById('pokedexTabAll'),
         pokedexSearchInput: document.getElementById('pokedexSearchInput'),
@@ -13565,10 +13585,11 @@
 
         if (isCaught) {
           if (canPokemonEvolveNow(ch, pokedexState.adminMode)) {
+            card.classList.add('can-evolve');
             const evoBadge = document.createElement('span');
             evoBadge.className = 'pokedex-evo-badge';
             evoBadge.title = '진화 가능';
-            evoBadge.textContent = '✨';
+            evoBadge.textContent = '✨진화';
             card.appendChild(evoBadge);
           }
           const starBtn = document.createElement('button');
@@ -13658,13 +13679,20 @@
 
         const favMap = appState.favorites && typeof appState.favorites === 'object' ? appState.favorites : {};
         const caughtChars = allChars.filter((c) => (appState.caughtCounts[c.name] || 0) > 0);
+        const evoChars = caughtChars.filter((c) => canPokemonEvolveNow(c, pokedexState.adminMode));
+        const realEvoReadySet = new Set(caughtChars.filter((c) => canPokemonEvolveNow(c, false)).map((c) => c.name));
         const favChars = caughtChars.filter((c) => Boolean(favMap[c.name]));
 
         els.pokedexModalCount.textContent = `${caughtChars.length} / ${allChars.length}`;
+        if (els.pokedexEvoCount) els.pokedexEvoCount.textContent = String(evoChars.length);
         els.pokedexFavCount.textContent = String(favChars.length);
         els.pokedexAllCount.textContent = String(allChars.length);
 
         els.pokedexTabCaught.classList.toggle('active', pokedexState.tab === 'caught');
+        if (els.pokedexTabEvo) {
+          els.pokedexTabEvo.classList.toggle('active', pokedexState.tab === 'evo');
+          els.pokedexTabEvo.classList.toggle('has-evo-tab', evoChars.length > 0);
+        }
         els.pokedexTabFav.classList.toggle('active', pokedexState.tab === 'fav');
         els.pokedexTabAll.classList.toggle('active', pokedexState.tab === 'all');
 
@@ -13673,9 +13701,11 @@
 
         let list = pokedexState.tab === 'caught'
           ? [...caughtChars]
-          : pokedexState.tab === 'fav'
-            ? [...favChars]
-            : [...allChars];
+          : pokedexState.tab === 'evo'
+            ? [...evoChars]
+            : pokedexState.tab === 'fav'
+              ? [...favChars]
+              : [...allChars];
 
         const q = (pokedexState.query || '').trim().toLowerCase();
         if (q) {
@@ -13692,23 +13722,28 @@
           if (els.pokedexLoading) els.pokedexLoading.classList.add('hidden');
           const empty = document.createElement('div');
           empty.className = 'pokedex-empty';
-          empty.textContent = pokedexState.tab === 'fav'
-            ? '★ 별표를 눌러 좋아하는 포켓몬을 맨 위에 올려보세요!'
-            : pokedexState.tab === 'caught'
-              ? '아직 잡은 포켓몬이 없어요! 잡으러 가볼까요?'
-              : '검색 결과가 없어요!';
+          empty.textContent = pokedexState.tab === 'evo'
+            ? '아직 사탕이 다 모인 진화 가능 포켓몬이 없어요! 🍬'
+            : pokedexState.tab === 'fav'
+              ? '★ 별표를 눌러 좋아하는 포켓몬을 맨 위에 올려보세요!'
+              : pokedexState.tab === 'caught'
+                ? '아직 잡은 포켓몬이 없어요! 잡으러 가볼까요?'
+                : '검색 결과가 없어요!';
           els.pokedexGrid.appendChild(empty);
           return;
         }
 
         const finishRender = () => {
-          // Always pin ★ favorites at the very top, then caught ahead of locked
+          // Always pin ★ favorites at the very top, then real candy-ready evolutions, then caught ahead of locked
           list.sort((a, b) => {
             const ca = (appState.caughtCounts[a.name] || 0) > 0 ? 1 : 0;
             const cb = (appState.caughtCounts[b.name] || 0) > 0 ? 1 : 0;
             const fa = ca && favMap[a.name] ? 1 : 0;
             const fb = cb && favMap[b.name] ? 1 : 0;
             if (fa !== fb) return fb - fa;
+            const ea = ca && realEvoReadySet.has(a.name) ? 1 : 0;
+            const eb = cb && realEvoReadySet.has(b.name) ? 1 : 0;
+            if (ea !== eb) return eb - ea;
             if (ca !== cb) return cb - ca;
 
             if (pokedexState.sort === 'id') {
@@ -14319,6 +14354,12 @@
         pokedexState.tab = 'caught';
         renderPokedexGrid();
       });
+      if (els.pokedexTabEvo) {
+        els.pokedexTabEvo.addEventListener('click', () => {
+          pokedexState.tab = 'evo';
+          renderPokedexGrid();
+        });
+      }
       els.pokedexTabFav.addEventListener('click', () => {
         pokedexState.tab = 'fav';
         renderPokedexGrid();
