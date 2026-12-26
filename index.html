@@ -8390,17 +8390,17 @@
         const len = q.char.name.length;
         let hint = '';
         if (len === 1) {
-          hint = `이 친구의 이름은 ${q.char.name}! 어떤 글자일까요?`;
+          hint = `이 친구의 이름은... ${q.char.name}... 어떤 글자일까요?`;
         } else if (q.blankIdx === 0) {
-          hint = `${q.char.name}! 첫 번째 글자는 무엇일까요?`;
+          hint = `${q.char.name}... 첫 번째 글자는 무엇일까요?`;
         } else if (q.blankIdx === len - 1) {
-          hint = `${q.char.name}! 마지막 글자는 무엇일까요?`;
+          hint = `${q.char.name}... 마지막 글자는 무엇일까요?`;
         } else if (len === 3 && q.blankIdx === 1) {
-          hint = `${q.char.name}! 가운데 글자는 무엇일까요?`;
+          hint = `${q.char.name}... 가운데 글자는 무엇일까요?`;
         } else {
-          hint = `${q.char.name}! ${q.blankIdx + 1}번째 글자는 무엇일까요?`;
+          hint = `${q.char.name}... ${q.blankIdx + 1}번째 글자는 무엇일까요?`;
         }
-        speakKo(hint, 0.88);
+        speakKo(hint, 0.68);
       }
 
       // =========================================================
@@ -9525,7 +9525,7 @@
         });
 
         // Always read the tapped letter aloud so child connects letter & sound
-        speakKo(chosenChar, 0.85);
+        speakKo(chosenChar, 0.70);
 
         const card = getCardState(q.char.name);
         const today = getTodayStr();
@@ -9616,7 +9616,7 @@
           els.postWrongActions.classList.add('visible');
 
           feedbackSpeakTimer = setTimeout(() => {
-            speakKo(`틀렸어요! 정답은 ${q.targetChar}, ${q.char.name}!`, 0.9);
+            speakKo(`틀렸어요! 정답은... ${q.targetChar}... ${q.char.name}!`, 0.72);
           }, 340);
 
           if (appState.settings.autoOpenWrite) {
@@ -10443,7 +10443,7 @@
 
       els.wrongListenBtn.addEventListener('click', () => {
         if (!currentQuestion) return;
-        speakKo(`정답은 ${currentQuestion.targetChar}, ${currentQuestion.char.name}예요!`, 0.88);
+        speakKo(`정답은... ${currentQuestion.targetChar}... ${currentQuestion.char.name}예요!`, 0.72);
       });
 
       els.backToMapBtn.addEventListener('click', () => {
@@ -13836,7 +13836,7 @@
         playChime(659.25, 0.07);
         setTimeout(() => playChime(880, 0.08), 80);
         if (shouldSpeak) {
-          speakKo(`${evoState.detailName}!`, 0.9);
+          speakKo(`${evoState.detailName}!`, 0.74);
         }
       }
 
@@ -14085,7 +14085,7 @@
         els.evoExamModal.classList.add('open');
         playChime(659.25, 0.09);
         vibrateDevice([30, 30, 45]);
-        speakKo(`${fromChar.name}! 진화하려면 이름을 순서대로 눌러 보세요!`, 0.9);
+        speakKo(`${fromChar.name}... 진화하려면 이름을 순서대로 눌러 보세요!`, 0.70);
       }
 
       els.closeEvoExamBtn.addEventListener('click', () => {
@@ -14095,7 +14095,7 @@
 
       els.evoExamSpeakBtn.addEventListener('click', () => {
         if (!evoState.exam) return;
-        speakKo(`${evoState.exam.fromChar.name}!`, 0.88);
+        speakKo(`${evoState.exam.fromChar.name}!`, 0.68);
       });
 
       els.evoExamChoices.addEventListener('click', (e) => {
@@ -14104,7 +14104,7 @@
         if (!btn || !ex || ex.locked) return;
 
         const syl = btn.getAttribute('data-syl') || '';
-        speakKo(syl, 0.95);
+        speakKo(syl, 0.72);
 
         const targetSlot = ex.slots[ex.cursor];
         if (targetSlot && syl === targetSlot.ch) {
