@@ -3749,18 +3749,94 @@
     }
 
     .poke-detail-art {
-      width: 132px;
-      height: 132px;
+      position: relative;
+      width: 140px;
+      height: 140px;
       display: flex;
       align-items: center;
       justify-content: center;
-      filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.16));
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.14));
+      user-select: none;
     }
 
-    .poke-detail-art img {
+    .poke-detail-art img,
+    .poke-detail-art > div {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
+      position: relative;
+      z-index: 2;
+      transform-origin: 50% 88%;
+      animation: pokeDetailIdle 2.3s ease-in-out infinite;
+    }
+
+    .poke-detail-shadow {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      width: 78px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.18);
+      filter: blur(2px);
+      transform: translateX(-50%);
+      z-index: 1;
+      pointer-events: none;
+      animation: pokeDetailShadowIdle 2.3s ease-in-out infinite;
+    }
+
+    .poke-detail-art.hopping img,
+    .poke-detail-art.hopping > div {
+      animation: pokeDetailHop 0.56s cubic-bezier(0.28, 0.9, 0.42, 1) forwards;
+    }
+
+    .poke-detail-art.hopping .poke-detail-shadow {
+      animation: pokeDetailShadowHop 0.56s cubic-bezier(0.28, 0.9, 0.42, 1) forwards;
+    }
+
+    @keyframes pokeDetailIdle {
+      0%, 100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+      25% { transform: translateY(-4px) scale(1.02, 0.98) rotate(-2deg); }
+      50% { transform: translateY(-7px) scale(0.99, 1.03) rotate(0deg); }
+      75% { transform: translateY(-3px) scale(1.02, 0.98) rotate(2deg); }
+    }
+
+    @keyframes pokeDetailShadowIdle {
+      0%, 100% { transform: translateX(-50%) scaleX(1); opacity: 0.22; }
+      50% { transform: translateX(-50%) scaleX(0.84); opacity: 0.13; }
+    }
+
+    @keyframes pokeDetailHop {
+      0% { transform: translateY(2px) scale(1.1, 0.88) rotate(0deg); }
+      28% { transform: translateY(-28px) scale(0.94, 1.1) rotate(-7deg); }
+      52% { transform: translateY(-18px) scale(1.02, 1.02) rotate(7deg); }
+      78% { transform: translateY(3px) scale(1.09, 0.9) rotate(-2deg); }
+      100% { transform: translateY(0px) scale(1, 1) rotate(0deg); }
+    }
+
+    @keyframes pokeDetailShadowHop {
+      0% { transform: translateX(-50%) scaleX(1.08); opacity: 0.26; }
+      35% { transform: translateX(-50%) scaleX(0.62); opacity: 0.08; }
+      78% { transform: translateX(-50%) scaleX(1.06); opacity: 0.25; }
+      100% { transform: translateX(-50%) scaleX(1); opacity: 0.22; }
+    }
+
+    .poke-detail-spark {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 1.25rem;
+      pointer-events: none;
+      z-index: 4;
+      animation: pokeDetailSparkPop 0.62s ease-out forwards;
+    }
+
+    @keyframes pokeDetailSparkPop {
+      0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+      35% { opacity: 1; transform: translateY(-6px) scale(1.18); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.95); }
     }
 
     .poke-detail-cp {
@@ -3772,11 +3848,39 @@
       border-radius: 999px;
     }
 
+    .poke-detail-name-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
     .poke-detail-name {
-      font-size: 1.4rem;
+      font-size: 1.42rem;
       font-weight: 900;
       color: #0f172a;
-      margin-top: 2px;
+    }
+
+    .detail-name-speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 2px solid #f59e0b;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #451a03;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #d97706;
+    }
+
+    .detail-name-speak-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d97706;
     }
 
     .poke-detail-meta {
@@ -5526,12 +5630,16 @@
       </div>
       <div class="poke-detail-body">
         <div class="poke-detail-hero">
-          <div class="poke-detail-art">
+          <div id="detailPokeArt" class="poke-detail-art" role="button" tabindex="0" aria-label="포켓몬 누르면 점프하고 이름 들려줘요">
             <img id="detailPokeImg" class="hidden" alt="포켓몬" />
             <div id="detailPokeSvg" class="hidden" style="width:116px;height:116px;"></div>
+            <span class="poke-detail-shadow" aria-hidden="true"></span>
           </div>
           <div id="detailPokeCp" class="poke-detail-cp">CP 320</div>
-          <div id="detailPokeName" class="poke-detail-name">피카츄</div>
+          <div class="poke-detail-name-row">
+            <div id="detailPokeName" class="poke-detail-name">피카츄</div>
+            <button id="detailNameSpeakBtn" type="button" class="detail-name-speak-btn" aria-label="포켓몬 이름 듣기">🔊 듣기</button>
+          </div>
           <div id="detailPokeCount" class="poke-detail-meta">보유 1마리</div>
         </div>
         <div id="detailCandySummary" class="detail-candy-box"></div>
@@ -8456,10 +8564,12 @@
         detailFavBtn: document.getElementById('detailFavBtn'),
         detailSpeakBtn: document.getElementById('detailSpeakBtn'),
         closePokeDetailBtn: document.getElementById('closePokeDetailBtn'),
+        detailPokeArt: document.getElementById('detailPokeArt'),
         detailPokeImg: document.getElementById('detailPokeImg'),
         detailPokeSvg: document.getElementById('detailPokeSvg'),
         detailPokeCp: document.getElementById('detailPokeCp'),
         detailPokeName: document.getElementById('detailPokeName'),
+        detailNameSpeakBtn: document.getElementById('detailNameSpeakBtn'),
         detailPokeCount: document.getElementById('detailPokeCount'),
         detailCandySummary: document.getElementById('detailCandySummary'),
         detailEvoList: document.getElementById('detailEvoList'),
@@ -13695,7 +13805,30 @@
         }
       }
 
-      function openPokeDetailModal(name) {
+      function triggerDetailPokeHop(shouldSpeak = true) {
+        if (!evoState.detailName) return;
+        if (els.detailPokeArt) {
+          els.detailPokeArt.classList.remove('hopping');
+          void els.detailPokeArt.offsetWidth;
+          els.detailPokeArt.classList.add('hopping');
+          const spark = document.createElement('span');
+          spark.className = 'poke-detail-spark';
+          spark.textContent = Math.random() < 0.5 ? '✨' : '🎵';
+          els.detailPokeArt.appendChild(spark);
+          setTimeout(() => spark.remove(), 640);
+          setTimeout(() => {
+            if (els.detailPokeArt) els.detailPokeArt.classList.remove('hopping');
+          }, 580);
+        }
+        vibrateDevice([22, 30, 38]);
+        playChime(659.25, 0.07);
+        setTimeout(() => playChime(880, 0.08), 80);
+        if (shouldSpeak) {
+          speakKo(`${evoState.detailName}!`, 0.9);
+        }
+      }
+
+      function openPokeDetailModal(name, speakName = true) {
         const all = getAllCharacters();
         const ch = all.find((c) => c.name === name);
         const cnt = appState.caughtCounts[name] || 0;
@@ -13781,7 +13914,11 @@
 
         els.detailTransferBtn.classList.toggle('hidden', !isAdmin);
         els.pokeDetailModal.classList.add('open');
-        playChime(587.33, 0.08);
+        if (speakName) {
+          triggerDetailPokeHop(true);
+        } else {
+          playChime(587.33, 0.08);
+        }
       }
 
       els.closePokeDetailBtn.addEventListener('click', () => {
@@ -13790,9 +13927,20 @@
       });
 
       els.detailSpeakBtn.addEventListener('click', () => {
-        if (!evoState.detailName) return;
-        speakKo(`${evoState.detailName}!`, 0.92);
+        triggerDetailPokeHop(true);
       });
+
+      if (els.detailNameSpeakBtn) {
+        els.detailNameSpeakBtn.addEventListener('click', () => {
+          triggerDetailPokeHop(true);
+        });
+      }
+
+      if (els.detailPokeArt) {
+        els.detailPokeArt.addEventListener('click', () => {
+          triggerDetailPokeHop(true);
+        });
+      }
 
       els.detailFavBtn.addEventListener('click', () => {
         const name = evoState.detailName;
@@ -13808,7 +13956,7 @@
         }
         saveState();
         renderPokedexGrid();
-        openPokeDetailModal(name);
+        openPokeDetailModal(name, false);
       });
 
       els.detailPartnerBtn.addEventListener('click', () => {
