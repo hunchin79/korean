@@ -5145,6 +5145,7 @@
         오늘 준비된 문제를 멋지게 다 맞췄어요!
       </p>
       <div id="doneTomorrowPill" class="done-tomorrow-pill">📅 내일 새 문제가 자동으로 열려요!</div>
+      <button id="doneRocketBattleBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 5px 0 #991b1b;" type="button">🚀 로켓단 열기구 배틀하기!</button>
       <button id="donePokedexBtn" class="big-action-btn" style="background: linear-gradient(180deg, #facc15 0%, #eab308 100%); color: #422006; box-shadow: 0 5px 0 #a16207;" type="button">📖 내가 잡은 포켓몬 도감 보기</button>
       <button id="doneWriteReviewBtn" class="big-action-btn hidden" style="background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); box-shadow: 0 5px 0 #c2410c;" type="button">✏️ 틀린 글자 따라 쓰기</button>
       <div class="done-parent-divider">
@@ -5705,6 +5706,7 @@
         <div style="font-size:0.86rem;font-weight:900;color:#7c3aed;">✨ 진화 성공!</div>
         <div id="evoResultName" class="evo-result-name">라이츄</div>
         <div id="evoResultCp" class="evo-result-cp">CP 320 → CP 580</div>
+        <button id="evoRocketBattleBtn" type="button" class="small-btn red hidden" style="width:100%;padding:11px;margin-top:4px;background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#991b1b;color:#ffffff;font-size:0.94rem;font-weight:900;">🚀 로켓단 열기구 배틀하기!</button>
         <div class="evo-result-actions">
           <button id="evoSetPartnerBtn" type="button" class="small-btn blue" style="flex:1;padding:11px;">🤝 파트너로 데려가기</button>
           <button id="evoDoneBtn" type="button" class="small-btn green" style="flex:1;padding:11px;">📖 도감으로</button>
@@ -8527,6 +8529,7 @@
         doneTitleText: document.getElementById('doneTitleText'),
         doneSummaryText: document.getElementById('doneSummaryText'),
         doneTomorrowPill: document.getElementById('doneTomorrowPill'),
+        doneRocketBattleBtn: document.getElementById('doneRocketBattleBtn'),
         donePokedexBtn: document.getElementById('donePokedexBtn'),
         doneWriteReviewBtn: document.getElementById('doneWriteReviewBtn'),
         parentUnlockMoreBtn: document.getElementById('parentUnlockMoreBtn'),
@@ -8616,6 +8619,7 @@
         evoResultCard: document.getElementById('evoResultCard'),
         evoResultName: document.getElementById('evoResultName'),
         evoResultCp: document.getElementById('evoResultCp'),
+        evoRocketBattleBtn: document.getElementById('evoRocketBattleBtn'),
         evoSetPartnerBtn: document.getElementById('evoSetPartnerBtn'),
         evoDoneBtn: document.getElementById('evoDoneBtn'),
         evoFlashOverlay: document.getElementById('evoFlashOverlay'),
@@ -9292,6 +9296,13 @@
           // Always re-lock extra play buttons until parent explicitly unlocks
           els.doneParentUnlockedBox.classList.add('hidden');
           els.parentUnlockMoreBtn.classList.remove('hidden');
+          if (els.doneRocketBattleBtn) {
+            const showDoneRocket = Boolean(appState.rocketBalloon && !timeExpired);
+            els.doneRocketBattleBtn.classList.toggle('hidden', !showDoneRocket);
+            if (showDoneRocket && appState.rocketBalloon.enemyName) {
+              els.doneRocketBattleBtn.textContent = `🚀 로켓단 배틀하기! (${appState.rocketBalloon.enemyName})`;
+            }
+          }
 
           const filterLabel = appState.settings.stageFilter === '1'
             ? '1단계'
@@ -10812,15 +10823,26 @@
         els.battleModal.classList.remove('open');
       }
 
+      function launchActiveRocketBattle() {
+        if (!appState.rocketBalloon) return false;
+        const all = getAllCharacters();
+        const enemy = all.find((c) => c.name === appState.rocketBalloon.enemyName) || all.find((c) => ROCKET_POKEMON_NAMES.includes(c.name));
+        if (!enemy) return false;
+        vibrateDevice(30);
+        openBattleModal('rocket', enemy, { recommendedName: appState.rocketBalloon.recommendedName });
+        return true;
+      }
+
       if (els.mapRocketBalloon) {
         els.mapRocketBalloon.addEventListener('click', (e) => {
           e.stopPropagation();
-          if (!appState.rocketBalloon) return;
-          vibrateDevice(30);
-          const all = getAllCharacters();
-          const enemy = all.find((c) => c.name === appState.rocketBalloon.enemyName) || all.find((c) => ROCKET_POKEMON_NAMES.includes(c.name));
-          if (!enemy) return;
-          openBattleModal('rocket', enemy, { recommendedName: appState.rocketBalloon.recommendedName });
+          launchActiveRocketBattle();
+        });
+      }
+
+      if (els.doneRocketBattleBtn) {
+        els.doneRocketBattleBtn.addEventListener('click', () => {
+          launchActiveRocketBattle();
         });
       }
 
@@ -14302,6 +14324,10 @@
           els.evoCinemaTitle.textContent = `🎉 축하해요! ${toChar.name}(으)로 진화했어요!`;
           els.evoResultName.textContent = toChar.name;
           els.evoResultCp.textContent = `CP ${oldCp} → CP ${newCp}`;
+          if (els.evoRocketBattleBtn) {
+            const hasRocket = Boolean(appState.rocketBalloon && !isTimeLimitExpired());
+            els.evoRocketBattleBtn.classList.toggle('hidden', !hasRocket);
+          }
           els.evoResultCard.classList.remove('hidden');
 
           playChime(523.25, 0.11);
@@ -14324,6 +14350,15 @@
       }
 
       els.evoDoneBtn.addEventListener('click', closeEvoCinemaModal);
+
+      if (els.evoRocketBattleBtn) {
+        els.evoRocketBattleBtn.addEventListener('click', () => {
+          closeEvoCinemaModal();
+          if (els.pokeDetailModal) els.pokeDetailModal.classList.remove('open');
+          if (els.pokedexModal) els.pokedexModal.classList.remove('open');
+          launchActiveRocketBattle();
+        });
+      }
 
       els.evoSetPartnerBtn.addEventListener('click', () => {
         if (evoState.lastEvolvedName) {
