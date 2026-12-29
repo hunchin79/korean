@@ -595,16 +595,17 @@
     }
 
     .quiz-hint-art {
-      width: 60px;
-      height: 60px;
+      width: 72px;
+      height: 72px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.85);
-      border: 2px solid #fcd34d;
-      border-radius: 14px;
-      padding: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2.5px solid #fcd34d;
+      border-radius: 16px;
+      padding: 5px;
+      cursor: pointer;
     }
 
     .quiz-hint-art img,
@@ -668,29 +669,10 @@
     }
 
     .quiz-hint-desc {
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       font-weight: 800;
       color: #78350f;
-      line-height: 1.35;
-    }
-
-    .quiz-hint-reveal-btn {
-      align-self: flex-start;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 12px;
-      background: linear-gradient(135deg, #fb923c, #ea580c);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 2px 0 #9a3412;
-    }
-
-    .quiz-hint-reveal-btn:active {
-      transform: translateY(2px);
-      box-shadow: none;
+      line-height: 1.38;
     }
 
     .feedback-msg {
@@ -6377,14 +6359,13 @@
           </button>
         </div>
         <div id="quizHintCard" class="quiz-hint-card hidden" aria-live="polite">
-          <div class="quiz-hint-art">
+          <div id="quizHintArt" class="quiz-hint-art" role="button" tabindex="0" aria-label="힌트 다시 듣기">
             <img id="quizHintImg" class="hidden" alt="힌트 포켓몬" />
             <div id="quizHintSvg" class="hidden"></div>
           </div>
           <div class="quiz-hint-body">
             <div id="quizHintTiles" class="quiz-hint-tiles"></div>
             <div id="quizHintDesc" class="quiz-hint-desc"></div>
-            <button id="quizHintRevealBtn" class="quiz-hint-reveal-btn" type="button">👀 글자 보기</button>
           </div>
         </div>
         <div id="feedbackMsg" class="feedback-msg">빈칸에 들어갈 글자를 눌러보세요!</div>
@@ -9917,11 +9898,11 @@
         listenBtn: document.getElementById('listenBtn'),
         quizHintBtn: document.getElementById('quizHintBtn'),
         quizHintCard: document.getElementById('quizHintCard'),
+        quizHintArt: document.getElementById('quizHintArt'),
         quizHintImg: document.getElementById('quizHintImg'),
         quizHintSvg: document.getElementById('quizHintSvg'),
         quizHintTiles: document.getElementById('quizHintTiles'),
         quizHintDesc: document.getElementById('quizHintDesc'),
-        quizHintRevealBtn: document.getElementById('quizHintRevealBtn'),
         feedbackMsg: document.getElementById('feedbackMsg'),
         postWrongActions: document.getElementById('postWrongActions'),
         wrongWriteBtn: document.getElementById('wrongWriteBtn'),
@@ -10935,7 +10916,7 @@
         return `${idx + 1}번째`;
       }
 
-      function renderQuizHint(step = 1) {
+      function renderQuizHint() {
         if (!currentQuestion || currentQuestion.solved) return;
         clearTimeout(hintNudgeTimer);
         hintNudgeTimer = null;
@@ -10945,127 +10926,62 @@
           currentQuestion.hintData = findHintForSyllable(currentQuestion.targetChar, currentQuestion.char.name);
         }
         const hint = currentQuestion.hintData;
-        const targetChar = currentQuestion.targetChar;
-        currentQuestion.hintStep = step;
+        currentQuestion.hintStep = 1;
 
         if (hint.pokemon) {
-          applySpriteToPair(hint.pokemon, els.quizHintImg, els.quizHintSvg, 52);
+          applySpriteToPair(hint.pokemon, els.quizHintImg, els.quizHintSvg, 62);
         } else {
           els.quizHintImg.classList.add('hidden');
           els.quizHintSvg.classList.remove('hidden');
-          els.quizHintSvg.innerHTML = `<div style="font-size:2rem;line-height:1;">📖</div>`;
+          els.quizHintSvg.innerHTML = `<div style="font-size:2.2rem;line-height:1;">📖</div>`;
         }
 
+        // Picture + voice ONLY (no Korean letters or Pokémon name text on screen!)
         els.quizHintTiles.innerHTML = '';
         let desc = '';
         let speech = '';
 
-        if (step === 1) {
-          els.quizHintRevealBtn.classList.remove('hidden');
-          if (hint.kind === 'exact') {
-            const pChars = [...hint.pokemon.name];
-            const posText = getHintPositionText(pChars.length, hint.matchIdx);
-            pChars.forEach((ch, idx) => {
-              const t = document.createElement('span');
-              t.className = idx === hint.matchIdx ? 'quiz-hint-tile blank' : 'quiz-hint-tile';
-              t.textContent = idx === hint.matchIdx ? '?' : ch;
-              els.quizHintTiles.appendChild(t);
-            });
-            desc = `📖 "${hint.pokemon.name}"의 ${posText} 글자와 똑같아요! 책에서 ${hint.pokemon.name}(을)를 찾아볼까요?`;
-            speech = `힌트! ${hint.pokemon.name}의 ${posText} 글자와 똑같아요! ${hint.pokemon.name}을 찾아볼까요?`;
-          } else if (hint.kind === 'base') {
-            const pChars = [...hint.pokemon.name];
-            pChars.forEach((ch, idx) => {
-              const t = document.createElement('span');
-              t.className = idx === hint.matchIdx ? 'quiz-hint-tile match' : 'quiz-hint-tile';
-              t.textContent = ch;
-              els.quizHintTiles.appendChild(t);
-            });
-            desc = `📖 "${hint.pokemon.name}"의 '${hint.jamo.baseNoJong}'에 받침 '${hint.jamo.jong}'이 붙은 글자예요!`;
-            speech = `힌트! ${hint.pokemon.name}의 ${hint.jamo.baseNoJong}에 받침이 붙은 글자예요!`;
-          } else if (hint.kind === 'cho') {
-            const pChars = [...hint.pokemon.name];
-            pChars.forEach((ch, idx) => {
-              const t = document.createElement('span');
-              t.className = idx === 0 ? 'quiz-hint-tile match' : 'quiz-hint-tile';
-              t.textContent = ch;
-              els.quizHintTiles.appendChild(t);
-            });
-            desc = `📖 "${hint.pokemon.name}"와 같은 첫소리 '${hint.jamo.cho}'으로 시작해요!`;
-            speech = `힌트! ${hint.pokemon.name}와 같은 첫소리예요!`;
-          } else if (hint.jamo) {
-            const parts = [hint.jamo.cho, hint.jamo.jung].concat(hint.jamo.jong ? [hint.jamo.jong] : []);
-            parts.forEach((p, idx) => {
-              if (idx > 0) {
-                const sep = document.createElement('span');
-                sep.className = 'quiz-hint-jamo-sep';
-                sep.textContent = '+';
-                els.quizHintTiles.appendChild(sep);
-              }
-              const t = document.createElement('span');
-              t.className = 'quiz-hint-tile match';
-              t.textContent = p;
-              els.quizHintTiles.appendChild(t);
-            });
-            desc = `📖 이 글자는 '${parts.join(' + ')}'을 합쳐 만든 글자예요!`;
-            speech = `힌트! 소리를 잘 들어보고 아래에서 찾아보세요!`;
-          } else {
-            desc = `📖 소리를 천천히 듣고 아래에서 찾아보세요!`;
-            speech = `소리를 천천히 다시 들어보세요! ${currentQuestion.char.name}!`;
+        if (hint.kind === 'exact' && hint.pokemon) {
+          const pLen = [...hint.pokemon.name].length;
+          const posText = getHintPositionText(pLen, hint.matchIdx);
+          for (let i = 0; i < pLen; i++) {
+            const t = document.createElement('span');
+            t.className = i === hint.matchIdx ? 'quiz-hint-tile blank' : 'quiz-hint-tile';
+            t.textContent = i === hint.matchIdx ? '?' : '○';
+            els.quizHintTiles.appendChild(t);
           }
+          desc = `📖 책에서 이 친구를 찾아 ${posText} 글자를 보세요!`;
+          speech = `힌트! ${hint.pokemon.name}... ${posText} 글자와 똑같아요! 책에서 ${hint.pokemon.name}을 찾아볼까요?`;
+        } else if (hint.kind === 'base' && hint.pokemon) {
+          const pLen = [...hint.pokemon.name].length;
+          const posText = getHintPositionText(pLen, hint.matchIdx);
+          for (let i = 0; i < pLen; i++) {
+            const t = document.createElement('span');
+            t.className = i === hint.matchIdx ? 'quiz-hint-tile blank' : 'quiz-hint-tile';
+            t.textContent = i === hint.matchIdx ? '?' : '○';
+            els.quizHintTiles.appendChild(t);
+          }
+          desc = `📖 책에서 이 친구를 찾아보세요! (${posText} 글자 + 받침)`;
+          speech = `힌트! ${hint.pokemon.name}... ${posText} 글자에 받침이 붙은 글자예요!`;
+        } else if (hint.kind === 'cho' && hint.pokemon) {
+          const pLen = [...hint.pokemon.name].length;
+          for (let i = 0; i < pLen; i++) {
+            const t = document.createElement('span');
+            t.className = i === 0 ? 'quiz-hint-tile blank' : 'quiz-hint-tile';
+            t.textContent = i === 0 ? '?' : '○';
+            els.quizHintTiles.appendChild(t);
+          }
+          desc = `📖 이 친구와 첫소리가 같아요! 소리를 잘 들어보세요!`;
+          speech = `힌트! ${hint.pokemon.name}와 첫소리가 같아요! 소리를 잘 들어보세요!`;
         } else {
-          // Step 2: Direct visual reveal
-          els.quizHintRevealBtn.classList.add('hidden');
-          if (hint.kind === 'exact' && hint.pokemon) {
-            const pChars = [...hint.pokemon.name];
-            pChars.forEach((ch, idx) => {
-              const t = document.createElement('span');
-              t.className = idx === hint.matchIdx ? 'quiz-hint-tile match' : 'quiz-hint-tile';
-              t.textContent = ch;
-              els.quizHintTiles.appendChild(t);
-            });
-            desc = `✨ ${hint.pokemon.name}의 '${targetChar}'! 똑같은 글자를 아래에서 눌러보세요!`;
-            speech = `${hint.pokemon.name}의... ${targetChar}! 똑같은 글자를 찾아 눌러보세요!`;
-          } else if (hint.jamo) {
-            const parts = [hint.jamo.cho, hint.jamo.jung].concat(hint.jamo.jong ? [hint.jamo.jong] : []);
-            parts.forEach((p, idx) => {
-              if (idx > 0) {
-                const sep = document.createElement('span');
-                sep.className = 'quiz-hint-jamo-sep';
-                sep.textContent = '+';
-                els.quizHintTiles.appendChild(sep);
-              }
-              const t = document.createElement('span');
-              t.className = 'quiz-hint-tile';
-              t.textContent = p;
-              els.quizHintTiles.appendChild(t);
-            });
-            const eq = document.createElement('span');
-            eq.className = 'quiz-hint-jamo-sep';
-            eq.textContent = '=';
-            els.quizHintTiles.appendChild(eq);
-            const ans = document.createElement('span');
-            ans.className = 'quiz-hint-tile match';
-            ans.textContent = targetChar;
-            els.quizHintTiles.appendChild(ans);
-            desc = hint.pokemon
-              ? `✨ ${hint.pokemon.name} 친구! 정답 글자는 '${targetChar}'예요!`
-              : `✨ 정답 글자는 '${targetChar}'예요! 아래에서 찾아 눌러보세요!`;
-            speech = `${hint.pokemon ? hint.pokemon.name + ' 친구! ' : ''}정답 글자는... ${targetChar}! 똑같은 글자를 눌러보세요!`;
-          } else {
-            const ans = document.createElement('span');
-            ans.className = 'quiz-hint-tile match';
-            ans.textContent = targetChar;
-            els.quizHintTiles.appendChild(ans);
-            desc = `✨ 똑같은 글자 '${targetChar}'를 아래에서 눌러보세요!`;
-            speech = `정답 글자는... ${targetChar}!`;
-          }
+          desc = `🔊 소리를 천천히 다시 들어보세요!`;
+          speech = `힌트! 소리를 천천히 다시 들어보세요... ${currentQuestion.char.name}!`;
         }
 
         els.quizHintDesc.textContent = desc;
         els.quizHintCard.classList.remove('hidden');
-        vibrateDevice(step === 1 ? 22 : [20, 20, 30]);
-        playChime(step === 1 ? 659.25 : 880, 0.1);
+        vibrateDevice(22);
+        playChime(659.25, 0.1);
         speakKo(speech, 0.72);
       }
 
@@ -12110,18 +12026,14 @@
       if (els.quizHintBtn) {
         els.quizHintBtn.addEventListener('click', () => {
           if (!currentQuestion || currentQuestion.solved) return;
-          if ((currentQuestion.hintStep || 0) === 0) {
-            renderQuizHint(1);
-          } else {
-            renderQuizHint(2);
-          }
+          renderQuizHint();
         });
       }
 
-      if (els.quizHintRevealBtn) {
-        els.quizHintRevealBtn.addEventListener('click', () => {
+      if (els.quizHintArt) {
+        els.quizHintArt.addEventListener('click', () => {
           if (!currentQuestion || currentQuestion.solved) return;
-          renderQuizHint(2);
+          renderQuizHint();
         });
       }
 
