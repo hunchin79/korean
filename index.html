@@ -12386,7 +12386,17 @@
           }
           els.battlePrimaryActionBtn.classList.remove('hidden');
           els.battleRetryBtn.classList.add('hidden');
+          els.battleCloseResultBtn.classList.add('hidden');
           speakKo('우와! 배틀에서 멋지게 이겼어요!', 0.94);
+
+          scheduleBattleTimeout(() => {
+            const enemy = battleState.enemyChar;
+            const reward = battleState.pendingHangulReward;
+            closeBattleModal();
+            if (enemy) {
+              openCatchModal(enemy, 0, reward);
+            }
+          }, 2200);
         } else {
           vibrateDevice([90, 50, 120]);
           playChime(240, 0.18);
@@ -12394,6 +12404,7 @@
           els.battleResultDesc.textContent = '방어막(🛡️)으로 상대 필살기를 막고, 필살기 방울을 많이 터뜨려 보세요!';
           els.battlePrimaryActionBtn.classList.add('hidden');
           els.battleRetryBtn.classList.remove('hidden');
+          els.battleCloseResultBtn.classList.remove('hidden');
           speakKo('조금 아쉽네요! 다시 도전해 볼까요?', 0.92);
         }
       }
