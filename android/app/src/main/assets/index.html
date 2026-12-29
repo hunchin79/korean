@@ -3521,6 +3521,18 @@
       letter-spacing: 0.01em;
     }
 
+    .battle-raid-timer {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      border: 1.5px solid #fde047;
+      color: #fde047;
+      font-size: 0.82rem;
+      font-weight: 900;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
     .battle-select-view,
     .battle-result-view {
       padding: 12px 14px 16px;
@@ -6570,6 +6582,7 @@
     <div id="battlePanel" class="battle-panel">
       <div class="battle-header">
         <span id="battleTitle" class="battle-title">🚀 로켓단 배틀!</span>
+        <span id="battleRaidTimerPill" class="battle-raid-timer hidden">⏱️ 120</span>
         <button id="closeBattleBtn" type="button" class="close-btn" style="background:rgba(255,255,255,0.2);color:#ffffff;">✕</button>
       </div>
 
@@ -9518,6 +9531,7 @@
         battleModal: document.getElementById('battleModal'),
         battlePanel: document.getElementById('battlePanel'),
         battleTitle: document.getElementById('battleTitle'),
+        battleRaidTimerPill: document.getElementById('battleRaidTimerPill'),
         closeBattleBtn: document.getElementById('closeBattleBtn'),
         battleSelectView: document.getElementById('battleSelectView'),
         battleEnemyTeamStrip: document.getElementById('battleEnemyTeamStrip'),
@@ -11878,6 +11892,7 @@
         lastTapMs: 0,
         switchCooldownUntil: 0,
         dodgeUntil: 0,
+        raidTimeLeft: 120,
         enemyTickCount: 0,
         chargeBubblesPopped: 0,
         chargeEnded: false,
@@ -12170,6 +12185,7 @@
         const isRaid = mode === 'raid';
         els.battlePanel.classList.toggle('raid-mode', isRaid);
         els.battleTitle.textContent = isRaid ? '⚡ 전설 레이드 배틀!' : '🚀 로켓단 3 vs 3 배틀!';
+        if (els.battleRaidTimerPill) els.battleRaidTimerPill.classList.add('hidden');
 
         const all = getAllCharacters();
         const lvMap = getPokemonHiddenLevelMap();
@@ -12179,8 +12195,8 @@
           battleState.enemyTeam = [{
             char: enemyChar,
             cp: bossCp,
-            maxHp: 360,
-            hp: 360,
+            maxHp: 950,
+            hp: 950,
             theme: getPokemonBattleTheme(enemyChar),
             isAce: true,
           }];
@@ -12199,9 +12215,9 @@
           }
           const aceCp = Math.max(420, getDisplayCpForPokemon(enemyChar, lvMap));
           battleState.enemyTeam = [
-            { char: minions[0], cp: Math.max(260, Math.round(aceCp * 0.78)), maxHp: 115, hp: 115, theme: getPokemonBattleTheme(minions[0]), isAce: false },
-            { char: minions[1], cp: Math.max(310, Math.round(aceCp * 0.9)), maxHp: 135, hp: 135, theme: getPokemonBattleTheme(minions[1]), isAce: false },
-            { char: enemyChar, cp: aceCp, maxHp: 165, hp: 165, theme: getPokemonBattleTheme(enemyChar), isAce: true },
+            { char: minions[0], cp: Math.max(260, Math.round(aceCp * 0.78)), maxHp: 260, hp: 260, theme: getPokemonBattleTheme(minions[0]), isAce: false },
+            { char: minions[1], cp: Math.max(310, Math.round(aceCp * 0.9)), maxHp: 330, hp: 330, theme: getPokemonBattleTheme(minions[1]), isAce: false },
+            { char: enemyChar, cp: aceCp, maxHp: 420, hp: 420, theme: getPokemonBattleTheme(enemyChar), isAce: true },
           ];
           els.battleEnemyPreviewName.textContent = `${enemyChar.name} 외 2마리`;
           els.battleEnemyPreviewCp.textContent = `3마리 모두 이기면 🎁 ${enemyChar.name} 구출!`;
@@ -12280,9 +12296,10 @@
         playChime(isRaid ? 523.25 : 330, 0.12);
       }
 
-      function finishBattle(won) {
+      function finishBattle(won, timedOut = false) {
         clearBattleTimers();
         battleState.phase = 'ended';
+        if (els.battleRaidTimerPill) els.battleRaidTimerPill.classList.add('hidden');
         els.battleChargeOverlay.classList.add('hidden');
         els.battleShieldOverlay.classList.add('hidden');
         els.battleShieldDome.classList.add('hidden');
@@ -12326,7 +12343,7 @@
         } else {
           vibrateDevice([90, 50, 120]);
           playChime(240, 0.18);
-          els.battleResultTitle.textContent = '아쉬워요! 다시 도전해 봐요!';
+          els.battleResultTitle.textContent = timedOut ? '⏱️ 시간 초과! 다시 도전해 봐요!' : '아쉬워요! 다시 도전해 봐요!';
           els.battleResultDesc.textContent = '방어막(🛡️)으로 상대 필살기를 막고, 필살기 방울을 많이 터뜨려 보세요!';
           els.battlePrimaryActionBtn.classList.add('hidden');
           els.battleRetryBtn.classList.remove('hidden');
@@ -12452,7 +12469,7 @@
         els.battleEnemySpriteBox.classList.add('lunge-enemy');
 
         const isRaid = battleState.mode === 'raid';
-        const enemySpecialDmg = isRaid ? 36 : (enemy.isAce ? 30 : 24);
+        const enemySpecialDmg = isRaid ? 32 : (enemy.isAce ? 28 : 22);
         const dodged = !blocked && isRaid && Date.now() < battleState.dodgeUntil;
 
         spawnBattleMegaBeam(false, enemy.theme);
@@ -12669,14 +12686,16 @@
         battleState.playerTeam = selected.map((ch) => {
           const cp = getDisplayCpForPokemon(ch, lvMap);
           const cpRatio = Math.max(0.82, Math.min(1.45, cp / Math.max(220, refEnemyCp * 0.88)));
-          const maxHp = Math.round(135 + (cpRatio - 0.82) * 70);
+          const teamSizeBoost = selected.length === 1 ? 2.1 : selected.length === 2 ? 1.35 : 1.0;
+          const baseHp = Math.min(220, Math.max(165, Math.round(165 + (cpRatio - 0.82) * 85)));
+          const maxHp = Math.round(baseHp * teamSizeBoost);
           return {
             char: ch,
             cp,
-            maxHp: Math.min(180, Math.max(135, maxHp)),
-            hp: Math.min(180, Math.max(135, maxHp)),
-            fastDmg: Math.min(14, Math.max(10, Math.round(11 * cpRatio))),
-            specialDmg: Math.min(56, Math.max(44, Math.round((isRaid ? 52 : 46) * (0.9 + cpRatio * 0.16)))),
+            maxHp,
+            hp: maxHp,
+            fastDmg: Math.min(10, Math.max(7, Math.round(8.2 * cpRatio))),
+            specialDmg: Math.min(82, Math.max(64, Math.round((isRaid ? 76 : 70) * (0.92 + cpRatio * 0.14)))),
             charge: 0,
             theme: getPokemonBattleTheme(ch),
           };
@@ -12686,8 +12705,14 @@
         battleState.lastTapMs = 0;
         battleState.switchCooldownUntil = 0;
         battleState.dodgeUntil = 0;
+        battleState.raidTimeLeft = 120;
         battleState.enemyTickCount = 0;
         battleState.phase = 'intro';
+
+        if (els.battleRaidTimerPill) {
+          els.battleRaidTimerPill.classList.toggle('hidden', !isRaid);
+          els.battleRaidTimerPill.textContent = `⏱️ ${battleState.raidTimeLeft}`;
+        }
 
         els.battleDmgLayer.innerHTML = '';
         els.battleFxLayer.innerHTML = '';
@@ -12720,6 +12745,20 @@
           }, i * 380);
         });
 
+        // Raid countdown timer (120s, pauses during overlays/transitions)
+        if (isRaid) {
+          scheduleBattleInterval(() => {
+            if (battleState.phase !== 'fighting') return;
+            battleState.raidTimeLeft = Math.max(0, battleState.raidTimeLeft - 1);
+            if (els.battleRaidTimerPill) {
+              els.battleRaidTimerPill.textContent = `⏱️ ${battleState.raidTimeLeft}`;
+            }
+            if (battleState.raidTimeLeft <= 0) {
+              finishBattle(false, true);
+            }
+          }, 1000);
+        }
+
         // Enemy AI rhythm loop
         scheduleBattleInterval(() => {
           if (battleState.phase !== 'fighting') return;
@@ -12728,13 +12767,13 @@
           if (!enemy || !player) return;
 
           battleState.enemyTickCount += 1;
-          if (battleState.enemyTickCount % 5 === 0) {
+          if (battleState.enemyTickCount % 4 === 0) {
             triggerEnemySpecialPrompt();
             return;
           }
 
           const dodged = isRaid && Date.now() < battleState.dodgeUntil;
-          const rawDmg = isRaid ? 10 : (enemy.isAce ? 9 : 7);
+          const rawDmg = isRaid ? 8 : (enemy.isAce ? 8 : 6);
           const dmg = dodged ? 2 : rawDmg;
           player.hp = Math.max(0, player.hp - dmg);
           els.battleEnemySpriteBox.classList.remove('lunge-enemy');
@@ -12761,6 +12800,7 @@
       function closeBattleModal() {
         clearBattleTimers();
         battleState.phase = 'ended';
+        if (els.battleRaidTimerPill) els.battleRaidTimerPill.classList.add('hidden');
         els.battleChargeOverlay.classList.add('hidden');
         els.battleShieldOverlay.classList.add('hidden');
         hideBattleBanner();
@@ -12817,7 +12857,7 @@
         if (!player || !enemy) return;
 
         const prevCharge = player.charge;
-        player.charge = Math.min(100, player.charge + 16);
+        player.charge = Math.min(100, player.charge + 10);
         enemy.hp = Math.max(0, enemy.hp - player.fastDmg);
 
         els.battlePlayerSpriteBox.classList.remove('lunge-player');
