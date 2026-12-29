@@ -4096,6 +4096,53 @@
       100% { opacity: 0.9; transform: scale(1.02); }
     }
 
+    .battle-shield-dome.shield-impact {
+      animation: battleShieldImpact 0.32s ease-out forwards;
+    }
+
+    @keyframes battleShieldImpact {
+      0% { transform: scale(1.02); box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), inset 0 0 22px rgba(255, 255, 255, 0.5); filter: brightness(1); }
+      35% { transform: scale(1.22); box-shadow: 0 0 48px #ffffff, 0 0 64px #38bdf8, inset 0 0 34px #ffffff; filter: brightness(1.85); }
+      100% { transform: scale(1.05); box-shadow: 0 0 32px rgba(56, 189, 248, 0.85), inset 0 0 18px rgba(255, 255, 255, 0.45); filter: brightness(1); }
+    }
+
+    .battle-special-orb {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--fx-color, #fde047) 52%, var(--fx-color2, #f97316) 100%);
+      box-shadow: 0 0 26px var(--fx-color, #fde047), 0 0 46px var(--fx-color2, #f97316);
+      transform: translate(-50%, -50%) scale(1);
+      transition: left 0.3s ease-in, top 0.3s ease-in, transform 0.3s ease-in, opacity 0.25s ease-out;
+      pointer-events: none;
+    }
+
+    .battle-special-orb.deflected {
+      transition: left 0.34s ease-out, top 0.34s ease-out, transform 0.34s ease-out, opacity 0.32s ease-out;
+    }
+
+    .battle-deflect-spark {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #e0f2fe;
+      box-shadow: 0 0 10px #38bdf8, 0 0 18px #ffffff;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: battleSparkFly 0.42s ease-out forwards;
+    }
+
+    @keyframes battleSparkFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(0.2); }
+    }
+
     .battle-dmg-layer {
       position: absolute;
       inset: 0;
@@ -12374,8 +12421,8 @@
       }
 
       function handleEnemyKo() {
-        if (battleState.phase === 'ended' || battleState.phase === 'transition') return;
-        battleState.phase = 'transition';
+        if (battleState.phase === 'ended' || battleState.phase === 'ko_transition') return;
+        battleState.phase = 'ko_transition';
         els.battleShieldOverlay.classList.add('hidden');
         els.battleChargeOverlay.classList.add('hidden');
         els.battleEnemySpriteBox.classList.add('ko-shrink');
@@ -12393,7 +12440,7 @@
             showBattleBanner(`🚀 로켓단 ${battleState.enemyIdx + 1}번째! ${nextEnemy.char.name}`, 850, 'small');
             updateBattleHpUi();
             scheduleBattleTimeout(() => {
-              battleState.phase = 'fighting';
+              if (battleState.phase === 'ko_transition') battleState.phase = 'fighting';
               updateBattleHpUi();
             }, 620);
           } else {
@@ -12403,8 +12450,8 @@
       }
 
       function handlePlayerKo() {
-        if (battleState.phase === 'ended' || battleState.phase === 'transition') return;
-        battleState.phase = 'transition';
+        if (battleState.phase === 'ended' || battleState.phase === 'ko_transition') return;
+        battleState.phase = 'ko_transition';
         els.battleShieldOverlay.classList.add('hidden');
         els.battleChargeOverlay.classList.add('hidden');
         els.battlePlayerSpriteBox.classList.add('ko-shrink');
@@ -12422,7 +12469,7 @@
             showBattleBanner(`가라, ${nextPlayer.char.name}!`, 820, 'small');
             updateBattleHpUi();
             scheduleBattleTimeout(() => {
-              battleState.phase = 'fighting';
+              if (battleState.phase === 'ko_transition') battleState.phase = 'fighting';
               updateBattleHpUi();
             }, 600);
           } else {
@@ -12437,7 +12484,7 @@
         const target = battleState.playerTeam[targetIdx];
         if (!target || target.hp <= 0 || targetIdx === battleState.playerIdx) return;
 
-        battleState.phase = 'transition';
+        battleState.phase = 'switch_transition';
         battleState.switchCooldownUntil = Date.now() + SWITCH_COOLDOWN_MS;
         spawnBattleBallPop(22, 74);
         els.battlePlayerSpriteBox.classList.add('ko-shrink');
@@ -12450,10 +12497,38 @@
           showBattleBanner(`교체! ${target.char.name}!`, 620, 'small');
           updateBattleHpUi();
           scheduleBattleTimeout(() => {
-            battleState.phase = 'fighting';
+            if (battleState.phase === 'switch_transition') battleState.phase = 'fighting';
             updateBattleHpUi();
           }, 300);
         }, 280);
+      }
+
+      function spawnShieldDeflectFx(xPct, yPct, theme) {
+        if (!els.battleFxLayer) return;
+        const ring = document.createElement('div');
+        ring.className = 'battle-ring-burst';
+        ring.style.left = `${xPct}%`;
+        ring.style.top = `${yPct}%`;
+        ring.style.setProperty('--fx-color', '#38bdf8');
+        els.battleFxLayer.appendChild(ring);
+        scheduleBattleTimeout(() => ring.remove(), 380);
+
+        const count = 8;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count;
+          const dist = 58 + Math.random() * 24;
+          const spark = document.createElement('div');
+          spark.className = 'battle-deflect-spark';
+          spark.style.left = `${xPct}%`;
+          spark.style.top = `${yPct}%`;
+          spark.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
+          spark.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist)}px`);
+          if (i % 2 === 1 && theme) {
+            spark.style.background = theme.primary;
+          }
+          els.battleFxLayer.appendChild(spark);
+          scheduleBattleTimeout(() => spark.remove(), 440);
+        }
       }
 
       function resolveEnemySpecialAttack(blocked) {
@@ -12462,48 +12537,107 @@
         if (!enemy || !player || battleState.phase === 'ended') return;
 
         els.battleShieldOverlay.classList.add('hidden');
-        battleState.phase = 'fighting';
-
-        els.battleEnemySpriteBox.classList.remove('lunge-enemy');
-        void els.battleEnemySpriteBox.offsetWidth;
-        els.battleEnemySpriteBox.classList.add('lunge-enemy');
-
+        battleState.phase = 'enemy_special_fire';
         const isRaid = battleState.mode === 'raid';
         const enemySpecialDmg = isRaid ? 32 : (enemy.isAce ? 28 : 22);
         const dodged = !blocked && isRaid && Date.now() < battleState.dodgeUntil;
 
-        spawnBattleMegaBeam(false, enemy.theme);
-
+        // Beat 1 (0ms): Raise shield (if blocking) & enemy charges up
         if (blocked) {
-          const dmg = 2;
-          player.hp = Math.max(1, player.hp - dmg);
-          els.battleShieldDome.classList.remove('hidden', 'shield-expand');
+          els.battleShieldDome.classList.remove('hidden', 'shield-expand', 'shield-impact');
           void els.battleShieldDome.offsetWidth;
           els.battleShieldDome.classList.add('shield-expand');
-          scheduleBattleTimeout(() => els.battleShieldDome.classList.add('hidden'), 520);
-          spawnBattleDmgPop('🛡️ 막았다!', 26, 66, 'block');
-          playBattleSfx('shieldBlock');
-          vibrateDevice([40, 25, 45]);
-        } else if (dodged) {
-          const dmg = 4;
-          player.hp = Math.max(1, player.hp - dmg);
-          spawnBattleDmgPop('💨 회피!', 26, 66, 'block');
-          playBattleSfx('dodge');
-          vibrateDevice(30);
-        } else {
-          player.hp = Math.max(0, player.hp - enemySpecialDmg);
-          els.battlePlayerSpriteBox.classList.add('hit-flash');
-          scheduleBattleTimeout(() => els.battlePlayerSpriteBox.classList.remove('hit-flash'), 220);
-          triggerBattleShake(true);
-          spawnBattleDmgPop(`-${enemySpecialDmg}!`, 26, 68, 'enemy special');
-          playBattleSfx('specialBoom');
-          vibrateDevice([85, 30, 110]);
+          playBattleSfx('swap');
+          vibrateDevice(25);
         }
+        els.battleEnemySpriteBox.classList.add('special-glow');
+        showBattleBanner(`⚠️ ${enemy.char.name}의 ${enemy.theme.moveName}!`, 620, 'small', enemy.theme);
 
-        updateBattleHpUi();
-        if (player.hp <= 0) {
-          handlePlayerKo();
-        }
+        // Beat 2 (360ms): Enemy lunges and launches glowing special orb toward player
+        let orb = null;
+        scheduleBattleTimeout(() => {
+          if (battleState.phase === 'ended') return;
+          els.battleEnemySpriteBox.classList.remove('special-glow', 'lunge-enemy');
+          void els.battleEnemySpriteBox.offsetWidth;
+          els.battleEnemySpriteBox.classList.add('lunge-enemy');
+
+          if (els.battleFxLayer) {
+            orb = document.createElement('div');
+            orb.className = 'battle-special-orb';
+            orb.style.left = '78%';
+            orb.style.top = '24%';
+            orb.style.setProperty('--fx-color', enemy.theme.primary);
+            orb.style.setProperty('--fx-color2', enemy.theme.secondary);
+            orb.textContent = enemy.theme.emoji;
+            els.battleFxLayer.appendChild(orb);
+            requestAnimationFrame(() => {
+              if (!orb) return;
+              orb.style.left = '24%';
+              orb.style.top = '72%';
+              orb.style.transform = 'translate(-50%, -50%) scale(1.28)';
+            });
+          }
+          if (!blocked) {
+            spawnBattleMegaBeam(false, enemy.theme);
+          }
+        }, 360);
+
+        // Beat 3 (680ms): Impact — Shield visibly deflects OR dodge OR direct hit
+        scheduleBattleTimeout(() => {
+          if (battleState.phase === 'ended') return;
+          if (blocked) {
+            if (orb) {
+              orb.classList.add('deflected');
+              orb.style.left = '52%';
+              orb.style.top = '44%';
+              orb.style.transform = 'translate(-50%, -50%) scale(1.6) rotate(120deg)';
+              orb.style.opacity = '0';
+              const refOrb = orb;
+              scheduleBattleTimeout(() => refOrb.remove(), 350);
+              orb = null;
+            }
+            const dmg = 2;
+            player.hp = Math.max(1, player.hp - dmg);
+            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact');
+            void els.battleShieldDome.offsetWidth;
+            els.battleShieldDome.classList.add('shield-impact');
+            spawnShieldDeflectFx(26, 70, enemy.theme);
+            triggerBattleShake(false);
+            spawnBattleDmgPop('🛡️ 완벽 방어! (-2)', 26, 64, 'block');
+            playBattleSfx('shieldBlock');
+            vibrateDevice([45, 25, 55]);
+          } else if (dodged) {
+            if (orb) { orb.remove(); orb = null; }
+            const dmg = 4;
+            player.hp = Math.max(1, player.hp - dmg);
+            spawnBattleDmgPop('💨 완벽 회피! (-4)', 26, 66, 'block');
+            playBattleSfx('dodge');
+            vibrateDevice(30);
+          } else {
+            if (orb) { orb.remove(); orb = null; }
+            player.hp = Math.max(0, player.hp - enemySpecialDmg);
+            els.battlePlayerSpriteBox.classList.add('hit-flash');
+            scheduleBattleTimeout(() => els.battlePlayerSpriteBox.classList.remove('hit-flash'), 220);
+            triggerBattleShake(true);
+            spawnBattleDmgPop(`-${enemySpecialDmg}!`, 26, 68, 'enemy special');
+            playBattleSfx('specialBoom');
+            vibrateDevice([85, 30, 110]);
+          }
+          updateBattleHpUi();
+        }, 680);
+
+        // Beat 4 (1220ms): Lower shield & resume battle or handle KO
+        scheduleBattleTimeout(() => {
+          if (orb) { orb.remove(); orb = null; }
+          els.battleShieldDome.classList.add('hidden');
+          els.battleShieldDome.classList.remove('shield-expand', 'shield-impact');
+          if (player.hp <= 0) {
+            handlePlayerKo();
+          } else if (battleState.phase === 'enemy_special_fire') {
+            battleState.phase = 'fighting';
+            updateBattleHpUi();
+          }
+        }, 1220);
       }
 
       function triggerEnemySpecialPrompt() {
@@ -12530,13 +12664,7 @@
             }
           }, SHIELD_DECISION_MS);
         } else {
-          battleState.phase = 'transition';
-          showBattleBanner(`⚠️ ${enemy.char.name}의 필살기!`, 680, 'small', enemy.theme);
-          playBattleSfx('shieldWarn');
-          vibrateDevice([45, 45]);
-          scheduleBattleTimeout(() => {
-            resolveEnemySpecialAttack(false);
-          }, 700);
+          resolveEnemySpecialAttack(false);
         }
       }
 
@@ -12638,7 +12766,7 @@
           if (popped >= 12) { mult = 1.45; gradeWord = 'EXCELLENT!'; }
           else if (popped >= 6) { mult = 1.15; gradeWord = 'GREAT!'; }
 
-          battleState.phase = 'transition';
+          battleState.phase = 'special_fire';
           els.battlePlayerSpriteBox.classList.add('special-glow');
           showBattleBanner(`${player.theme.emoji} ${player.char.name}의 ${player.theme.moveName}!<br><span style="font-size:0.98rem;color:#fde047;">${gradeWord}</span>`, 850, 'cutin', player.theme);
 
@@ -12662,7 +12790,7 @@
               handleEnemyKo();
             } else {
               scheduleBattleTimeout(() => {
-                if (battleState.phase === 'transition') battleState.phase = 'fighting';
+                if (battleState.phase === 'special_fire') battleState.phase = 'fighting';
                 updateBattleHpUi();
               }, 260);
             }
