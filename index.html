@@ -4075,35 +4075,81 @@
 
     .battle-shield-dome {
       position: absolute;
-      inset: -12px;
-      border-radius: 50%;
-      border: 4px solid #38bdf8;
-      background:
-        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), rgba(56, 189, 248, 0.25) 42%, rgba(2, 132, 199, 0.62) 100%),
-        repeating-linear-gradient(60deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 14px),
-        repeating-linear-gradient(-60deg, rgba(255,255,255,0.16) 0 2px, transparent 2px 14px);
-      box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), inset 0 0 22px rgba(255, 255, 255, 0.5);
+      left: 10px;
+      top: -18px;
+      width: 148px;
+      height: 156px;
+      z-index: 6;
       pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+    }
+
+    .battle-shield-svg {
+      width: 100%;
+      height: 100%;
+      filter:
+        drop-shadow(0 0 18px rgba(236, 72, 153, 0.92))
+        drop-shadow(0 0 34px rgba(192, 132, 252, 0.65));
     }
 
     .battle-shield-dome.shield-expand {
-      animation: battleShieldExpand 0.46s ease-out forwards;
+      animation: battleShieldExpand 0.36s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
     }
 
     @keyframes battleShieldExpand {
-      0% { opacity: 0; transform: scale(0.45); }
-      35% { opacity: 1; transform: scale(1.12); }
-      100% { opacity: 0.9; transform: scale(1.02); }
+      0% { opacity: 0; transform: perspective(360px) rotateY(-24deg) scale(0.18); filter: brightness(2.2); }
+      65% { opacity: 1; transform: perspective(360px) rotateY(-12deg) scale(1.1); filter: brightness(1.3); }
+      100% { opacity: 0.96; transform: perspective(360px) rotateY(-14deg) scale(1); filter: brightness(1); }
     }
 
     .battle-shield-dome.shield-impact {
-      animation: battleShieldImpact 0.32s ease-out forwards;
+      animation: battleShieldImpact 0.36s ease-out forwards;
     }
 
     @keyframes battleShieldImpact {
-      0% { transform: scale(1.02); box-shadow: 0 0 30px rgba(56, 189, 248, 0.95), inset 0 0 22px rgba(255, 255, 255, 0.5); filter: brightness(1); }
-      35% { transform: scale(1.22); box-shadow: 0 0 48px #ffffff, 0 0 64px #38bdf8, inset 0 0 34px #ffffff; filter: brightness(1.85); }
-      100% { transform: scale(1.05); box-shadow: 0 0 32px rgba(56, 189, 248, 0.85), inset 0 0 18px rgba(255, 255, 255, 0.45); filter: brightness(1); }
+      0% { opacity: 0.96; transform: perspective(360px) rotateY(-14deg) scale(1); filter: brightness(1); }
+      30% { opacity: 1; transform: perspective(360px) rotateY(-8deg) scale(1.22); filter: brightness(2.1) drop-shadow(0 0 30px #ffffff) drop-shadow(0 0 42px #ec4899); }
+      100% { opacity: 0.95; transform: perspective(360px) rotateY(-14deg) scale(1.03); filter: brightness(1.15); }
+    }
+
+    .battle-shield-dome.shield-shatter {
+      animation: battleShieldShatter 0.32s ease-in forwards;
+    }
+
+    @keyframes battleShieldShatter {
+      0% { opacity: 0.95; transform: perspective(360px) rotateY(-14deg) scale(1.03); filter: brightness(1.4); }
+      100% { opacity: 0; transform: perspective(360px) rotateY(-14deg) scale(1.35); filter: brightness(2.4); }
+    }
+
+    .battle-shield-flyer {
+      position: absolute;
+      width: 68px;
+      height: 76px;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1);
+      transition: left 0.22s ease-in, top 0.22s ease-in, transform 0.22s ease-in, opacity 0.22s ease-out;
+      filter: drop-shadow(0 0 22px rgba(236, 72, 153, 0.95)) drop-shadow(0 0 10px #ffffff);
+      z-index: 15;
+    }
+
+    .battle-hex-shard {
+      position: absolute;
+      width: 18px;
+      height: 20px;
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      background: linear-gradient(135deg, #fdf2f8, #f472b6 55%, #a855f7);
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.95);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: battleHexScatter 0.52s ease-out forwards;
+    }
+
+    @keyframes battleHexScatter {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(0.25) rotate(140deg); }
     }
 
     .battle-special-orb {
@@ -4171,8 +4217,9 @@
     }
 
     .battle-dmg-pop.block {
-      font-size: 1.35rem;
-      color: #7dd3fc;
+      font-size: 1.32rem;
+      color: #f9a8d4;
+      text-shadow: 0 0 10px #ec4899, 0 2px 6px rgba(0, 0, 0, 0.9);
     }
 
     @keyframes battleDmgFloat {
@@ -4385,23 +4432,24 @@
     }
 
     .battle-shield-use-btn {
-      width: 128px;
-      height: 128px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
-      border: 4px solid #ffffff;
-      background: radial-gradient(circle at 35% 28%, #bae6fd 0%, #38bdf8 45%, #0284c7 100%);
+      border: 4px solid #fdf2f8;
+      background: radial-gradient(circle at 35% 28%, #fdf2f8 0%, #f472b6 42%, #db2777 78%, #9d174d 100%);
       color: #ffffff;
       font-family: inherit;
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 900;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      box-shadow: 0 0 36px rgba(56, 189, 248, 0.95);
+      gap: 3px;
+      box-shadow: 0 0 38px rgba(236, 72, 153, 0.95), inset 0 0 16px rgba(255, 255, 255, 0.5);
       animation: shieldOrbPulse 0.52s ease-in-out infinite alternate;
+      text-shadow: 0 2px 6px rgba(131, 24, 67, 0.85);
     }
 
     @keyframes shieldOrbPulse {
@@ -6672,7 +6720,38 @@
 
           <div class="battle-unit-row player">
             <div id="battlePlayerSpriteBox" class="battle-sprite-box">
-              <div id="battleShieldDome" class="battle-shield-dome hidden"></div>
+              <div id="battleShieldDome" class="battle-shield-dome hidden" aria-hidden="true">
+                <svg class="battle-shield-svg" viewBox="0 0 140 156" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="goShieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fdf2f8" stop-opacity="0.82"/>
+                      <stop offset="35%" stop-color="#f472b6" stop-opacity="0.62"/>
+                      <stop offset="72%" stop-color="#c084fc" stop-opacity="0.58"/>
+                      <stop offset="100%" stop-color="#db2777" stop-opacity="0.78"/>
+                    </linearGradient>
+                    <linearGradient id="goShieldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="50%" stop-color="#f9a8d4"/>
+                      <stop offset="100%" stop-color="#e879f9"/>
+                    </linearGradient>
+                    <clipPath id="goShieldClip">
+                      <path d="M70,6 L128,28 L120,88 C114,120 94,140 70,150 C46,140 26,120 20,88 L12,28 Z"/>
+                    </clipPath>
+                  </defs>
+                  <path d="M70,6 L128,28 L120,88 C114,120 94,140 70,150 C46,140 26,120 20,88 L12,28 Z" fill="url(#goShieldGrad)" stroke="url(#goShieldRim)" stroke-width="5"/>
+                  <g clip-path="url(#goShieldClip)" opacity="0.72" stroke="#fdf2f8" stroke-width="2" fill="rgba(255,255,255,0.1)">
+                    <polygon points="70,18 92,31 92,56 70,69 48,56 48,31"/>
+                    <polygon points="26,31 48,44 48,69 26,82 4,69 4,44"/>
+                    <polygon points="114,31 136,44 136,69 114,82 92,69 92,44"/>
+                    <polygon points="48,56 70,69 70,94 48,107 26,94 26,69"/>
+                    <polygon points="92,56 114,69 114,94 92,107 70,94 70,69"/>
+                    <polygon points="70,94 92,107 92,132 70,145 48,132 48,107"/>
+                    <polygon points="26,94 48,107 48,132 26,145 4,132 4,107"/>
+                    <polygon points="0,12 150,42 150,62 0,32" fill="rgba(255,255,255,0.34)" stroke="none"/>
+                  </g>
+                  <path d="M70,14 L119,33 L112,85 C107,112 90,130 70,140 C50,130 33,112 28,85 L21,33 Z" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+                </svg>
+              </div>
               <img id="battlePlayerSpriteImg" class="hidden" alt="내 포켓몬" />
               <div id="battlePlayerSpriteSvg" class="hidden"></div>
             </div>
@@ -6707,15 +6786,18 @@
           </div>
 
           <div id="battleShieldOverlay" class="battle-shield-overlay hidden">
-            <div id="battleShieldWarnText" class="battle-shield-warn">⚠️ 상대 필살기! 방어막을 쓸까요?</div>
+            <div id="battleShieldWarnText" class="battle-shield-warn">⚠️ 공격이 온다! 방어막을 쓸까요?</div>
             <button id="battleShieldUseBtn" type="button" class="battle-shield-use-btn">
-              <span style="font-size:2.1rem;line-height:1;">🛡️</span>
-              <span>막기!</span>
+              <svg viewBox="0 0 64 72" width="54" height="60" aria-hidden="true" style="filter:drop-shadow(0 2px 6px rgba(131,24,67,0.65));">
+                <path d="M32,4 L58,14 L54,40 C51,54 42,63 32,68 C22,63 13,54 10,40 L6,14 Z" fill="rgba(255,255,255,0.28)" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>
+                <polygon points="32,16 44,23 44,37 32,44 20,37 20,23" fill="rgba(255,255,255,0.45)" stroke="#fdf2f8" stroke-width="2"/>
+              </svg>
+              <span>방어막 쓰기!</span>
             </button>
             <div class="battle-overlay-timer-track">
               <div id="battleShieldTimerFill" class="battle-overlay-timer-fill"></div>
             </div>
-            <button id="battleShieldSkipBtn" type="button" class="battle-shield-skip-btn">안 쓰고 버티기</button>
+            <button id="battleShieldSkipBtn" type="button" class="battle-shield-skip-btn">사용하지 않기</button>
           </div>
         </div>
 
@@ -12514,31 +12596,70 @@
         }, 280);
       }
 
+      function spawnFlyingShieldToPlayer() {
+        if (!els.battleFxLayer) return;
+        const flyer = document.createElement('div');
+        flyer.className = 'battle-shield-flyer';
+        flyer.style.left = '50%';
+        flyer.style.top = '50%';
+        flyer.innerHTML = `<svg viewBox="0 0 64 72" width="100%" height="100%" aria-hidden="true">
+          <path d="M32,4 L58,14 L54,40 C51,54 42,63 32,68 C22,63 13,54 10,40 L6,14 Z" fill="rgba(244,114,182,0.82)" stroke="#fdf2f8" stroke-width="4" stroke-linejoin="round"/>
+          <polygon points="32,16 44,23 44,37 32,44 20,37 20,23" fill="rgba(255,255,255,0.45)" stroke="#ffffff" stroke-width="2"/>
+        </svg>`;
+        els.battleFxLayer.appendChild(flyer);
+        requestAnimationFrame(() => {
+          flyer.style.left = '32%';
+          flyer.style.top = '62%';
+          flyer.style.transform = 'translate(-50%, -50%) scale(1.45)';
+          flyer.style.opacity = '0.9';
+        });
+        scheduleBattleTimeout(() => flyer.remove(), 250);
+      }
+
       function spawnShieldDeflectFx(xPct, yPct, theme) {
         if (!els.battleFxLayer) return;
-        const ring = document.createElement('div');
-        ring.className = 'battle-ring-burst';
-        ring.style.left = `${xPct}%`;
-        ring.style.top = `${yPct}%`;
-        ring.style.setProperty('--fx-color', '#38bdf8');
-        els.battleFxLayer.appendChild(ring);
-        scheduleBattleTimeout(() => ring.remove(), 380);
+        ['#f472b6', '#ffffff'].forEach((col, rIdx) => {
+          scheduleBattleTimeout(() => {
+            const ring = document.createElement('div');
+            ring.className = 'battle-ring-burst';
+            ring.style.left = `${xPct}%`;
+            ring.style.top = `${yPct}%`;
+            ring.style.setProperty('--fx-color', col);
+            els.battleFxLayer.appendChild(ring);
+            scheduleBattleTimeout(() => ring.remove(), 380);
+          }, rIdx * 80);
+        });
 
-        const count = 8;
+        const count = 10;
         for (let i = 0; i < count; i++) {
           const ang = (Math.PI * 2 * i) / count;
-          const dist = 58 + Math.random() * 24;
+          const dist = 62 + Math.random() * 28;
           const spark = document.createElement('div');
           spark.className = 'battle-deflect-spark';
           spark.style.left = `${xPct}%`;
           spark.style.top = `${yPct}%`;
           spark.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
           spark.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist)}px`);
-          if (i % 2 === 1 && theme) {
-            spark.style.background = theme.primary;
-          }
+          spark.style.background = i % 3 === 0 ? '#f472b6' : (i % 3 === 1 ? '#ffffff' : (theme ? theme.primary : '#e879f9'));
           els.battleFxLayer.appendChild(spark);
           scheduleBattleTimeout(() => spark.remove(), 440);
+        }
+      }
+
+      function spawnShieldHexShards(xPct, yPct) {
+        if (!els.battleFxLayer) return;
+        const count = 12;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const dist = 50 + Math.random() * 44;
+          const shard = document.createElement('div');
+          shard.className = 'battle-hex-shard';
+          shard.style.left = `${xPct}%`;
+          shard.style.top = `${yPct}%`;
+          shard.style.setProperty('--sx', `${Math.round(Math.cos(ang) * dist)}px`);
+          shard.style.setProperty('--sy', `${Math.round(Math.sin(ang) * dist)}px`);
+          els.battleFxLayer.appendChild(shard);
+          scheduleBattleTimeout(() => shard.remove(), 560);
         }
       }
 
@@ -12553,18 +12674,26 @@
         const enemySpecialDmg = isRaid ? 32 : (enemy.isAce ? 28 : 22);
         const dodged = !blocked && isRaid && Date.now() < battleState.dodgeUntil;
 
-        // Beat 1 (0ms): Raise shield (if blocking) & enemy charges up
+        // Beat 1 (0ms): Fly shield emblem from center toward player & enemy charges up
         if (blocked) {
-          els.battleShieldDome.classList.remove('hidden', 'shield-expand', 'shield-impact');
-          void els.battleShieldDome.offsetWidth;
-          els.battleShieldDome.classList.add('shield-expand');
+          spawnFlyingShieldToPlayer();
           playBattleSfx('swap');
           vibrateDevice(25);
         }
         els.battleEnemySpriteBox.classList.add('special-glow');
         showBattleBanner(`⚠️ ${enemy.char.name}의 ${enemy.theme.moveName}!`, 620, 'small', enemy.theme);
 
-        // Beat 2 (360ms): Enemy lunges and launches glowing special orb toward player
+        // Beat 2 (220ms): Unfold Pokémon GO magenta hexagonal honeycomb barrier wall
+        if (blocked) {
+          scheduleBattleTimeout(() => {
+            if (battleState.phase === 'ended') return;
+            els.battleShieldDome.classList.remove('hidden', 'shield-expand', 'shield-impact', 'shield-shatter');
+            void els.battleShieldDome.offsetWidth;
+            els.battleShieldDome.classList.add('shield-expand');
+          }, 220);
+        }
+
+        // Beat 3 (420ms): Enemy lunges and launches glowing special orb toward barrier front
         let orb = null;
         scheduleBattleTimeout(() => {
           if (battleState.phase === 'ended') return;
@@ -12583,38 +12712,38 @@
             els.battleFxLayer.appendChild(orb);
             requestAnimationFrame(() => {
               if (!orb) return;
-              orb.style.left = '24%';
-              orb.style.top = '72%';
+              orb.style.left = blocked ? '32%' : '24%';
+              orb.style.top = blocked ? '62%' : '72%';
               orb.style.transform = 'translate(-50%, -50%) scale(1.28)';
             });
           }
           if (!blocked) {
             spawnBattleMegaBeam(false, enemy.theme);
           }
-        }, 360);
+        }, 420);
 
-        // Beat 3 (680ms): Impact — Shield visibly deflects OR dodge OR direct hit
+        // Beat 4 (740ms): Impact — Shield ripple absorbs & deflects (-1 HP) OR dodge OR direct hit
         scheduleBattleTimeout(() => {
           if (battleState.phase === 'ended') return;
           if (blocked) {
             if (orb) {
               orb.classList.add('deflected');
-              orb.style.left = '52%';
-              orb.style.top = '44%';
-              orb.style.transform = 'translate(-50%, -50%) scale(1.6) rotate(120deg)';
+              orb.style.left = '54%';
+              orb.style.top = '42%';
+              orb.style.transform = 'translate(-50%, -50%) scale(1.65) rotate(120deg)';
               orb.style.opacity = '0';
               const refOrb = orb;
               scheduleBattleTimeout(() => refOrb.remove(), 350);
               orb = null;
             }
-            const dmg = 2;
+            const dmg = 1;
             player.hp = Math.max(1, player.hp - dmg);
-            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact');
+            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact', 'shield-shatter');
             void els.battleShieldDome.offsetWidth;
             els.battleShieldDome.classList.add('shield-impact');
-            spawnShieldDeflectFx(26, 70, enemy.theme);
+            spawnShieldDeflectFx(32, 62, enemy.theme);
             triggerBattleShake(false);
-            spawnBattleDmgPop('🛡️ 완벽 방어! (-2)', 26, 64, 'block');
+            spawnBattleDmgPop('🛡️ 공격을 막았다! (-1)', 30, 58, 'block');
             playBattleSfx('shieldBlock');
             vibrateDevice([45, 25, 55]);
           } else if (dodged) {
@@ -12635,20 +12764,41 @@
             vibrateDevice([85, 30, 110]);
           }
           updateBattleHpUi();
-        }, 680);
+        }, 740);
 
-        // Beat 4 (1220ms): Lower shield & resume battle or handle KO
-        scheduleBattleTimeout(() => {
-          if (orb) { orb.remove(); orb = null; }
-          els.battleShieldDome.classList.add('hidden');
-          els.battleShieldDome.classList.remove('shield-expand', 'shield-impact');
-          if (player.hp <= 0) {
-            handlePlayerKo();
-          } else if (battleState.phase === 'enemy_special_fire') {
-            battleState.phase = 'fighting';
-            updateBattleHpUi();
-          }
-        }, 1220);
+        // Beat 5 (1160ms): Dissolve barrier into hexagonal shards & resume battle
+        if (blocked) {
+          scheduleBattleTimeout(() => {
+            if (battleState.phase === 'ended') return;
+            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact');
+            void els.battleShieldDome.offsetWidth;
+            els.battleShieldDome.classList.add('shield-shatter');
+            spawnShieldHexShards(32, 62);
+          }, 1160);
+          scheduleBattleTimeout(() => {
+            if (orb) { orb.remove(); orb = null; }
+            els.battleShieldDome.classList.add('hidden');
+            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact', 'shield-shatter');
+            if (player.hp <= 0) {
+              handlePlayerKo();
+            } else if (battleState.phase === 'enemy_special_fire') {
+              battleState.phase = 'fighting';
+              updateBattleHpUi();
+            }
+          }, 1480);
+        } else {
+          scheduleBattleTimeout(() => {
+            if (orb) { orb.remove(); orb = null; }
+            els.battleShieldDome.classList.add('hidden');
+            els.battleShieldDome.classList.remove('shield-expand', 'shield-impact', 'shield-shatter');
+            if (player.hp <= 0) {
+              handlePlayerKo();
+            } else if (battleState.phase === 'enemy_special_fire') {
+              battleState.phase = 'fighting';
+              updateBattleHpUi();
+            }
+          }, 1220);
+        }
       }
 
       function triggerEnemySpecialPrompt() {
@@ -12657,7 +12807,7 @@
 
         if (battleState.shields > 0) {
           battleState.phase = 'shield_prompt';
-          els.battleShieldWarnText.textContent = `⚠️ ${enemy.char.name}의 ${enemy.theme.moveName}! (남은 방어막 ${battleState.shields})`;
+          els.battleShieldWarnText.textContent = `⚠️ 공격이 온다! ${enemy.char.name}의 ${enemy.theme.moveName} (🛡️×${battleState.shields})`;
           els.battleShieldTimerFill.style.transition = 'none';
           els.battleShieldTimerFill.style.transform = 'scaleX(1)';
           els.battleShieldOverlay.classList.remove('hidden');
