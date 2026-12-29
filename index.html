@@ -4926,6 +4926,30 @@
       animation: evoBadgePulse 1.45s ease-in-out infinite;
     }
 
+    .pokedex-card.is-new-today {
+      border-color: #38bdf8;
+      background: radial-gradient(circle at 50% 44%, rgba(125, 211, 252, 0.42) 0%, #f0f9ff 58%, #ffffff 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.36);
+    }
+
+    .pokedex-new-badge {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      z-index: 3;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.45);
+      pointer-events: none;
+    }
+
     .poke-detail-panel {
       width: 100%;
       max-width: 420px;
@@ -8557,6 +8581,7 @@
         favorites: {}, // { [name]: true }
         shadowPokemon: {}, // { [name]: true }
         purifiedPokemon: {}, // { [name]: true }
+        recentCaught: {}, // { [name]: { ts: number, date: 'YYYY-MM-DD' } }
         bestCps: {}, // { [name]: number }
         partnerName: '피카츄',
         trainerOutfit: 'casual', // 'casual' | 'taekwondo'
@@ -8604,6 +8629,14 @@
           const favorites = parsed.favorites && typeof parsed.favorites === 'object' ? { ...parsed.favorites } : {};
           const shadowPokemon = parsed.shadowPokemon && typeof parsed.shadowPokemon === 'object' ? { ...parsed.shadowPokemon } : {};
           const purifiedPokemon = parsed.purifiedPokemon && typeof parsed.purifiedPokemon === 'object' ? { ...parsed.purifiedPokemon } : {};
+          const recentCaught = {};
+          if (parsed.recentCaught && typeof parsed.recentCaught === 'object') {
+            for (const [rk, rv] of Object.entries(parsed.recentCaught)) {
+              if (rv && typeof rv === 'object' && Number.isFinite(Number(rv.ts)) && typeof rv.date === 'string') {
+                recentCaught[rk] = { ts: Number(rv.ts), date: rv.date };
+              }
+            }
+          }
           const bestCps = parsed.bestCps && typeof parsed.bestCps === 'object' ? { ...parsed.bestCps } : {};
           let partnerName = typeof parsed.partnerName === 'string' && parsed.partnerName ? parsed.partnerName : '피카츄';
           const trainerOutfit = parsed.trainerOutfit === 'taekwondo' ? 'taekwondo' : 'casual';
@@ -8630,6 +8663,12 @@
             if (Object.prototype.hasOwnProperty.call(purifiedPokemon, oldName)) {
               if (purifiedPokemon[oldName]) purifiedPokemon[newName] = true;
               delete purifiedPokemon[oldName];
+            }
+            if (Object.prototype.hasOwnProperty.call(recentCaught, oldName)) {
+              if (!recentCaught[newName] || recentCaught[oldName].ts > recentCaught[newName].ts) {
+                recentCaught[newName] = recentCaught[oldName];
+              }
+              delete recentCaught[oldName];
             }
             if (Object.prototype.hasOwnProperty.call(bestCps, oldName)) {
               bestCps[newName] = Math.max(Number(bestCps[newName]) || 0, Number(bestCps[oldName]) || 0);
@@ -8705,6 +8744,7 @@
             favorites,
             shadowPokemon,
             purifiedPokemon,
+            recentCaught,
             bestCps,
             partnerName,
             trainerOutfit,
@@ -13685,6 +13725,12 @@
         for (const [k, v] of Object.entries(src.purifiedPokemon || {})) {
           if (v) purifiedPokemon[k] = true;
         }
+        const recentCaught = {};
+        for (const [k, v] of Object.entries(src.recentCaught || {})) {
+          if (v && typeof v === 'object' && Number.isFinite(Number(v.ts)) && typeof v.date === 'string') {
+            recentCaught[k] = { ts: Number(v.ts), date: v.date };
+          }
+        }
         return {
           trainerLevel: src.trainerLevel || 1,
           trainerXp: src.trainerXp || 0,
@@ -13698,6 +13744,7 @@
           favorites,
           shadowPokemon,
           purifiedPokemon,
+          recentCaught,
           bestCps: filterPos(src.bestCps),
           partnerName: src.partnerName || '피카츄',
           trainerOutfit: src.trainerOutfit || 'casual',
@@ -15911,6 +15958,7 @@
 
         const caughtTotal = (appState.caughtCounts[name] || 0) + 1;
         appState.caughtCounts[name] = caughtTotal;
+        recordRecentCaught(name);
         if (catchState.isShadow) {
           if (!appState.shadowPokemon || typeof appState.shadowPokemon !== 'object') appState.shadowPokemon = {};
           if (!appState.purifiedPokemon || typeof appState.purifiedPokemon !== 'object') appState.purifiedPokemon = {};
@@ -16398,6 +16446,22 @@
         renderPokedexGrid();
       });
 
+      function recordRecentCaught(name) {
+        if (!name) return;
+        if (!appState.recentCaught || typeof appState.recentCaught !== 'object') appState.recentCaught = {};
+        appState.recentCaught[name] = { ts: Date.now(), date: getTodayStr() };
+      }
+
+      function isCaughtTodayNew(name, todayStr = getTodayStr()) {
+        const entry = appState.recentCaught && appState.recentCaught[name];
+        return Boolean(entry && entry.date === todayStr);
+      }
+
+      function getRecentCaughtTs(name) {
+        const entry = appState.recentCaught && appState.recentCaught[name];
+        return entry ? (Number(entry.ts) || 0) : 0;
+      }
+
       function getDisplayCpForPokemon(ch, lvMap = null) {
         if (appState.bestCps && appState.bestCps[ch.name]) {
           return appState.bestCps[ch.name];
@@ -16407,14 +16471,15 @@
         return 80 + lv * 46 + ((pid * 17) % 85);
       }
 
-      function buildPokedexCard(ch, cpMap, favMap) {
+      function buildPokedexCard(ch, cpMap, favMap, todayStr = getTodayStr()) {
         const cnt = appState.caughtCounts[ch.name] || 0;
         const isCaught = cnt > 0;
         const isFav = isCaught && Boolean(favMap[ch.name]);
+        const isNewToday = isCaught && isCaughtTodayNew(ch.name, todayStr);
         const cp = cpMap.get(ch.name) || 0;
 
         const card = document.createElement('div');
-        card.className = 'pokedex-card ' + (isCaught ? 'caught' : 'locked');
+        card.className = 'pokedex-card ' + (isCaught ? 'caught' : 'locked') + (isNewToday ? ' is-new-today' : '');
         card.dataset.name = ch.name;
         card.dataset.caught = isCaught ? '1' : '0';
 
@@ -16478,6 +16543,13 @@
           box.innerHTML = renderFallbackIllustration(ch);
           if (!isCaught) box.style.filter = 'brightness(0) opacity(0.24)';
           spriteWrap.appendChild(box);
+        }
+        if (isNewToday) {
+          const newBadge = document.createElement('span');
+          newBadge.className = 'pokedex-new-badge';
+          newBadge.title = '오늘 잡은 포켓몬';
+          newBadge.textContent = 'NEW';
+          spriteWrap.appendChild(newBadge);
         }
         if (cnt >= 2) {
           const pill = document.createElement('span');
@@ -16557,7 +16629,8 @@
         els.pokedexTabFav.classList.toggle('active', pokedexState.tab === 'fav');
         els.pokedexTabAll.classList.toggle('active', pokedexState.tab === 'all');
 
-        const sortLabels = { cp: 'CP ↓', id: '도감 #', name: '가나다' };
+        const todayStr = getTodayStr();
+        const sortLabels = { cp: 'CP ↓', recent: '🕒 최신', id: '도감 #', name: '가나다' };
         els.pokedexSortBtn.textContent = sortLabels[pokedexState.sort] || 'CP ↓';
 
         let list = pokedexState.tab === 'caught'
@@ -16595,18 +16668,31 @@
         }
 
         const finishRender = () => {
-          // Always pin ★ favorites at the very top, then real candy-ready evolutions, then caught ahead of locked
+          // Always pin ★ favorites, then today's NEW catches (newest first), then real candy-ready evolutions, then caught ahead of locked
           list.sort((a, b) => {
             const ca = (appState.caughtCounts[a.name] || 0) > 0 ? 1 : 0;
             const cb = (appState.caughtCounts[b.name] || 0) > 0 ? 1 : 0;
             const fa = ca && favMap[a.name] ? 1 : 0;
             const fb = cb && favMap[b.name] ? 1 : 0;
             if (fa !== fb) return fb - fa;
+            const na = ca && isCaughtTodayNew(a.name, todayStr) ? 1 : 0;
+            const nb = cb && isCaughtTodayNew(b.name, todayStr) ? 1 : 0;
+            if (na !== nb) return nb - na;
+            if (na && nb) {
+              const td = getRecentCaughtTs(b.name) - getRecentCaughtTs(a.name);
+              if (td !== 0) return td;
+            }
             const ea = ca && realEvoReadySet.has(a.name) ? 1 : 0;
             const eb = cb && realEvoReadySet.has(b.name) ? 1 : 0;
             if (ea !== eb) return eb - ea;
             if (ca !== cb) return cb - ca;
 
+            if (pokedexState.sort === 'recent') {
+              if (ca && cb) {
+                const td = getRecentCaughtTs(b.name) - getRecentCaughtTs(a.name);
+                if (td !== 0) return td;
+              }
+            }
             if (pokedexState.sort === 'id') {
               return (a.pokeId || 9999) - (b.pokeId || 9999);
             }
@@ -16631,7 +16717,7 @@
             const end = Math.min(list.length, offset + CHUNK_SIZE);
             const frag = document.createDocumentFragment();
             for (let i = offset; i < end; i++) {
-              frag.appendChild(buildPokedexCard(list[i], cpMap, favMap));
+              frag.appendChild(buildPokedexCard(list[i], cpMap, favMap, todayStr));
             }
             els.pokedexGrid.appendChild(frag);
             offset = end;
@@ -17196,6 +17282,7 @@
             spendFamilyCandies(fromChar, cost);
           }
           appState.caughtCounts[toChar.name] = (appState.caughtCounts[toChar.name] || 0) + 1;
+          recordRecentCaught(toChar.name);
           if (!appState.bestCps || typeof appState.bestCps !== 'object') appState.bestCps = {};
           appState.bestCps[toChar.name] = Math.max(appState.bestCps[toChar.name] || 0, newCp);
           addTrainerXp(1);
@@ -17312,7 +17399,7 @@
         renderPokedexGrid();
       });
       els.pokedexSortBtn.addEventListener('click', () => {
-        const order = ['cp', 'id', 'name'];
+        const order = ['cp', 'recent', 'id', 'name'];
         pokedexState.sort = order[(order.indexOf(pokedexState.sort) + 1) % order.length];
         playChime(659.25, 0.07);
         renderPokedexGrid();
